@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} — a Qompass hypertext story</title>
+<meta name="description" content="{{TITLE}} — an interactive hypertext story, built with the estate Twine pipeline (Tweego + SugarCube).">
+<style>
+  :root {
+    color-scheme: light dark;
+    --shell-bg: #101418;
+    --shell-panel: #171d24;
+    --shell-text: #e8e4da;
+    --shell-muted: #9aa5b1;
+    --shell-accent: #d9a441;
+    --shell-border: #2b333d;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--shell-bg);
+    color: var(--shell-text);
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    padding: 0.65rem 1rem;
+    background: var(--shell-panel);
+    border-bottom: 1px solid var(--shell-border);
+  }
+  header h1 { font-size: 1.05rem; margin: 0; font-weight: 600; letter-spacing: 0.02em; }
+  header .kind { color: var(--shell-muted); font-size: 0.8rem; font-style: italic; }
+  header .spacer { flex: 1; }
+  nav { display: flex; gap: 0.4rem; align-items: center; }
+  nav button, nav a {
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--shell-text);
+    background: transparent;
+    border: 1px solid var(--shell-border);
+    border-radius: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  nav button:hover, nav a:hover { border-color: var(--shell-accent); color: var(--shell-accent); }
+  nav button:disabled { opacity: 0.45; cursor: wait; }
+  main { flex: 1; display: flex; min-height: 0; }
+  iframe { flex: 1; border: 0; width: 100%; background: #fff; }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding: 0.4rem 1rem;
+    background: var(--shell-panel);
+    border-top: 1px solid var(--shell-border);
+    color: var(--shell-muted);
+    font-size: 0.78rem;
+  }
+  footer .passage { font-style: italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{TITLE}}</h1>
+  <span class="kind">hypertext fiction · Twine / SugarCube</span>
+  <span class="spacer"></span>
+  <nav aria-label="Story controls">
+    <button id="btn-saves" type="button" disabled>Saves</button>
+    <button id="btn-restart" type="button" disabled>Restart</button>
+    <a href="{{STORY_FILE}}" target="_blank" rel="noopener">Open the story alone</a>
+  </nav>
+</header>
+<main>
+  <iframe id="story-frame" src="{{STORY_FILE}}" title="{{TITLE}} — story"
+          sandbox="allow-scripts allow-same-origin allow-modals allow-popups allow-downloads"></iframe>
+</main>
+<footer>
+  <span>IFID {{IFID}}</span>
+  <span class="passage" id="current-passage">Loading…</span>
+  <span>Saves live in this browser, keyed to the story — the Saves dialog also exports a save to disk.</span>
+</footer>
+<noscript><p style="padding:1rem">This story needs JavaScript. You can also <a href="{{STORY_FILE}}">open the compiled story directly</a>.</p></noscript>
+<script>
+(function () {
+  "use strict";
+  var frame = document.getElementById("story-frame");
+  var savesBtn = document.getElementById("btn-saves");
+  var restartBtn = document.getElementById("btn-restart");
+  var passageEl = document.getElementById("current-passage");
+
+  function sugarCube() {
+    try {
+      var w = frame.contentWindow;
+      return (w && w.SugarCube && w.SugarCube.State) ? w.SugarCube : null;
+    } catch (e) {
+      return null; // cross-origin or not ready yet
+    }
+  }
+
+  function refresh() {
+    var sc = sugarCube();
+    var ready = !!sc;
+    savesBtn.disabled = !ready;
+    restartBtn.disabled = !ready;
+    if (ready) {
+      var name = null;
+      try { name = sc.State.passage; } catch (e) { /* older shapes */ }
+      passageEl.textContent = name ? "Now reading: " + name : "Ready";
+    }
+  }
+
+  savesBtn.addEventListener("click", function () {
+    var sc = sugarCube();
+    if (sc && sc.UI && typeof sc.UI.saves === "function") { sc.UI.saves(); }
+  });
+  restartBtn.addEventListener("click", function () {
+    var sc = sugarCube();
+    if (sc && sc.Engine && typeof sc.Engine.restart === "function") { sc.Engine.restart(); }
+  });
+
+  frame.addEventListener("load", refresh);
+  setInterval(refresh, 700);
+})();
+</script>
+</body>
+</html>
