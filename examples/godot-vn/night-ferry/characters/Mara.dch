@@ -1,0 +1,19 @@
+{
+"@path": "res://addons/dialogic/Resources/character.gd",
+"@subpath": NodePath(""),
+"_translation_id": "",
+"color": Color(0.85, 0.55, 0.25, 1),
+"custom_info": {
+"sound_mood_default": "",
+"sound_moods": {},
+"style": ""
+},
+"default_portrait": "",
+"description": "Keeper of the night ferry. Patient, dry-humoured, unbothered by weather.",
+"display_name": "Mara",
+"mirror": false,
+"nicknames": [],
+"offset": Vector2(0, 0),
+"portraits": {},
+"scale": 1.0
+}
