@@ -78,3 +78,17 @@ measured outcomes, progress state a teacher or learner can
 inspect. The four embedding patterns are lesson-as-mechanic,
 lesson-as-gate, assessment-as-encounter, and the narrative quiz
 frame.
+
+## Production pipelines
+
+A pack is data and emitters, not code forks — and as of M2
+(2026-11-30) the Narrative / visual novel pack carries the
+estate's first production pipeline: frozen dialogue records
+emit through `renpy-vn/1` to a runnable Ren'Py project, and
+through `ink-json/1` to the VN-2 ink-JSON interchange
+(`meister_dialogue_import_ink` reads it back). The worked
+example of record is the trial title *The Lantern Keeper*
+(records/m2-renpy-vn/M2-RECORD.md), which also names the
+pack's known gaps: no staging vocabulary yet, branches
+reconverge by authored order, story arcs do not yet sequence
+dialogues.

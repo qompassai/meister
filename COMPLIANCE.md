@@ -140,6 +140,14 @@ through `meister_verdict_record`, read through
 33 tools live; the remaining 12 are the typed seams of
 Groups 6 and 8–10.
 
+M2 status (2026-11-30): the narrative pack carries its first
+production pipeline — `meister_emit` gains the `renpy-vn/1`
+and `ink-json/1` emitters and Group 4 gains
+`meister_dialogue_import_ink` (the VN-2 interchange) —
+22 of 34 tools live; the remaining 12 are the typed seams of
+Groups 6 and 8–10. Record:
+records/m2-renpy-vn/M2-RECORD.md.
+
 Rung 3 status: Groups 4–5 are real (dialogue, reactions,
 story arcs, level narrative composition, deterministic
 playtest), and the freeze/emit pair is real

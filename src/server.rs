@@ -172,6 +172,7 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
         "meister_level_compose" => store_result(store.compose_level(args)),
         "meister_dialogue_author" => store_result(store.author_dialogue(args)),
         "meister_dialogue_get" => store_result(store.get_dialogue(args)),
+        "meister_dialogue_import_ink" => store_result(store.import_ink_dialogue(args)),
         "meister_reaction_set" => store_result(store.set_reaction(args)),
         "meister_story_define" => store_result(store.define_story(args)),
         "meister_playtest_generate" => store_result(store.generate_playtest(args)),
