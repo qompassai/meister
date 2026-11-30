@@ -37,23 +37,29 @@ story.twee ──validate──► meister-twine ──Tweego──► story.htm
   build artifacts, never source.
 - **Compiler: Tweego 2.1.1**, pinned by SHA-256 (binary
   `7270b882…`, release archive `2ed11c3a…`), installed at
-  `~/.local/share/meister/twine-toolchain/2.1.1-sugarcube-2.30.0/`.
+  `~/.local/share/meister/twine-toolchain/2.1.1-sugarcube-2.37.3/`.
   The CLI verifies both hashes before every compile and refuses an
   unpinned tool. (Tweego's `--version`/`--list-formats` print to
   stderr and exit 1; the verifier reads the text, not the code.)
-- **Story format: SugarCube 2.30.0**, pinned by SHA-256
-  (`82dd9079…`), taken from the same Tweego release archive so one
-  archive hash covers compiler + format. Why SugarCube over
-  Harlowe: the estate's host conventions need real state and save
-  machinery — slot saves, autosaves, disk export, a bounded history
-  — and SugarCube is the format that has them as designed features
+- **Story format: SugarCube 2.37.3**, pinned by SHA-256 as its
+  own artifact (format.js `64ccdac8…`; release archive
+  `sugarcube-2.37.3-for-twine-2.1-local.zip`, `da00a8c1…`, from
+  the SugarCube-2 project's v2.37.3 release), installed alongside
+  the unchanged Tweego pin. Why SugarCube over Harlowe: the
+  estate's host conventions need real state and save machinery —
+  slot saves, autosaves, disk export, a bounded history — and
+  SugarCube is the format that has them as designed features
   rather than add-ons; Harlowe's model (passage history as the
   reading model, no comparable save system) cannot carry the
-  conventions in §4. Why 2.30.0 rather than a newer standalone
-  format: it is the version the pinned compiler's own archive
-  ships, which makes the whole toolchain reproducible from one
-  hashed artifact. A format bump is a deliberate re-pin: new
-  archive, new hashes, trial title rebuilt and re-verified.
+  conventions in §4. Pin history: the pipeline originally shipped
+  SugarCube 2.30.0 (2019), the version inside the pinned
+  compiler's own archive, so one archive hash covered compiler +
+  format; it was re-pinned to 2.37.3 on 2026-11-30 — the format
+  as a separately hashed artifact, the compiler pin untouched —
+  to retire the 2019 runtime and its pre-rewrite Save API, with
+  the trial title rebuilt and the full gate re-run under the new
+  pin. A format bump is a deliberate re-pin: new archive, new
+  hashes, trial title rebuilt and re-verified.
 - **Tooling home: the `meister-twine` CLI** in this repo
   (`src/bin/meister-twine.rs`). It is deliberately *not* MCP tools:
   the plan of record's pack rule is that genre packs are data plus
@@ -142,9 +148,10 @@ cargo run --bin meister-twine -- build --source TITLE.twee \
   --output-dir BUILD-DIR --origin-lane qompass --content-label sfw
 ```
 
-Toolchain re-install (from the pinned archive): download
-`tweego-2.1.1-linux-x64.zip` (SHA-256 `2ed11c3a…`), unpack, and
-place `tweego` plus `storyformats/sugarcube-2/` under
-`~/.local/share/meister/twine-toolchain/2.1.1-sugarcube-2.30.0/`
+Toolchain re-install (from the pinned artifacts): download
+`tweego-2.1.1-linux-x64.zip` (SHA-256 `2ed11c3a…`) for the
+`tweego` binary, and `sugarcube-2.37.3-for-twine-2.1-local.zip`
+(SHA-256 `da00a8c1…`) for `storyformats/sugarcube-2/`; place both
+under `~/.local/share/meister/twine-toolchain/2.1.1-sugarcube-2.37.3/`
 in the layout the verifier expects. `MEISTER_TWINE_TOOLCHAIN`
 overrides the location; `--toolchain` overrides it per run.

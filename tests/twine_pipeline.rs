@@ -68,7 +68,7 @@ fn trial_title_validates_clean() {
     assert_eq!(report["counts"]["storyPassages"], 13);
     assert_eq!(report["story"]["title"], "The Glass Observatory");
     assert_eq!(report["story"]["format"], "SugarCube");
-    assert_eq!(report["story"]["formatVersion"], "2.30.0");
+    assert_eq!(report["story"]["formatVersion"], "2.37.3");
 }
 
 #[test]

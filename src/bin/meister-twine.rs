@@ -40,8 +40,13 @@ const TWEEGO_BINARY_SHA256: &str =
 const TWEEGO_ARCHIVE_SHA256: &str =
     "2ed11c3aa66c88ec5382b51061c7782152632b88916777428ab57a66feb7e5aa";
 const FORMAT_NAME: &str = "SugarCube";
-const FORMAT_VERSION: &str = "2.30.0";
-const FORMAT_SHA256: &str = "82dd9079f9730d46766d0b3c96f696c6ff4839837f94c031abeec628ad6c53e9";
+const FORMAT_VERSION: &str = "2.37.3";
+const FORMAT_SHA256: &str = "64ccdac806a162d250273aba3c39aee85765fedab4cf70e6176154a8c34b8820";
+// The format is its own pinned artifact since the 2026-11-30 re-pin:
+// sugarcube-2.37.3-for-twine-2.1-local.zip from the SugarCube-2
+// project's v2.37.3 release. The compiler pin above is unchanged.
+const FORMAT_ARCHIVE_SHA256: &str =
+    "da00a8c15ec4e88a9e231a3ff6c516c57055f84231bb999f869ed34ade353dab";
 
 const MAX_SOURCE_BYTES: usize = 1_048_576;
 const MAX_PASSAGES: usize = 512;
@@ -880,7 +885,7 @@ fn default_toolchain() -> PathBuf {
         return PathBuf::from(v);
     }
     let home = env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
-    home.join(".local/share/meister/twine-toolchain/2.1.1-sugarcube-2.30.0")
+    home.join(".local/share/meister/twine-toolchain/2.1.1-sugarcube-2.37.3")
 }
 
 fn verify_toolchain(root: &Path) -> Result<ToolchainInfo, Issue> {
@@ -965,7 +970,7 @@ fn toolchain_json(info: &ToolchainInfo) -> Value {
     json!({
         "compiler": {"name": "Tweego", "version": TWEEGO_VERSION, "versionLine": info.tweego_version_line,
                      "binarySha256": TWEEGO_BINARY_SHA256, "archiveSha256": TWEEGO_ARCHIVE_SHA256},
-        "storyFormat": {"name": FORMAT_NAME, "version": FORMAT_VERSION, "formatJsSha256": FORMAT_SHA256},
+        "storyFormat": {"name": FORMAT_NAME, "version": FORMAT_VERSION, "formatJsSha256": FORMAT_SHA256, "formatArchiveSha256": FORMAT_ARCHIVE_SHA256},
         "root": info.root.display().to_string(),
     })
 }
@@ -1349,7 +1354,7 @@ mod tests {
     use super::*;
 
     const VALID: &str = r#":: StoryData
-{"ifid":"12345678-1234-4234-9234-1234567890AB","format":"SugarCube","format-version":"2.30.0","start":"Start"}
+{"ifid":"12345678-1234-4234-9234-1234567890AB","format":"SugarCube","format-version":"2.37.3","start":"Start"}
 
 :: StoryTitle
 A Tiny Trial
