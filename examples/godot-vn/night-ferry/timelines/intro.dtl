@@ -1,0 +1,24 @@
+label start
+join Mara
+join Tomo
+Mara: You are standing on my dock, friend, and the fog is standing on everything else.
+Tomo: Then I picked the right dock. Is the ferry running tonight?
+Mara: She runs when the river lets her. Tonight the river is thinking it over.
+Tomo: The last train left without me. I was hoping the river would be kinder.
+Mara: Kind is not her word. Honest is closer. Tell me, what will you do while she decides?
+- Take the mooring rope and help make the ferry fast.
+	jump mooring
+- Ask what the fog is hiding.
+	jump fog/fogbank
+label mooring
+Mara: Ha. A passenger with working hands. Hold her steady against the current, so.
+Tomo: Like this? She pulls harder than she looks.
+Mara: Everything on this river does. You have done this before.
+Tomo: Once. Badly. But I remember the rope burn fondly.
+jump merge
+label merge
+Mara: There. The fog is lifting, and she is ready to cross.
+Tomo: Then I owe the river a thank-you.
+Mara: Thank her by coming back in daylight sometime. She likes to be seen properly.
+leave Mara
+leave Tomo
