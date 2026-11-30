@@ -1,0 +1,121 @@
+:: StoryData
+{
+  "ifid": "7E3A9C41-2B5D-4E8F-A1C3-5D9B2F6E8A04",
+  "format": "SugarCube",
+  "format-version": "2.30.0",
+  "start": "Start",
+  "zoom": 1
+}
+
+:: StoryTitle
+The Glass Observatory
+
+:: StoryInit
+<<set $hasKey to false>>
+<<set $lensAligned to false>>
+<<set $readLog to false>>
+<<set $observations to 0>>
+<<set $ending to "">>
+
+:: Story JavaScript [script]
+Config.saves.autosave = ["autosave"];
+Config.history.maxStates = 40;
+
+:: Story Stylesheet [stylesheet]
+body {
+  background: #0d1420;
+  color: #e8e4da;
+  font-family: Georgia, "Times New Roman", serif;
+}
+#story { max-width: 42rem; margin: 2rem auto; line-height: 1.55; }
+a { color: #d9a441; }
+.passage h1 { font-size: 1.4rem; letter-spacing: 0.03em; }
+
+:: Start [autosave]
+# The Glass Observatory
+
+The ferry has left, the road down the headland is dark, and you have the observatory to yourself until dawn. The dome, the chart table, and one locked cabinet of star charts are yours to work with — if you work carefully.
+
+[[Align the telescope first->Lens Room]]
+[[Read the keeper's logbook first->Logbook]]
+
+:: Lens Room
+You swing the great refractor onto its cradle and turn the fine wheel until the guide star stops swimming. The lens is aligned; anything you look at tonight will be true.
+
+<<set $lensAligned to true>>
+<<set $observations to $observations + 1>>
+
+[[Climb to the dome->Dome Landing]]
+[[Read the logbook before you climb->Logbook]]
+
+:: Logbook
+The last keeper wrote in a hand that gets steadier as the night entries go on: *"Cabinet key hangs by the dome door. Charts lie if the lens is off. Trust the instrument, then the paper."*
+
+<<set $readLog to true>>
+
+[[Align the telescope->Lens Room]]
+[[Climb to the dome->Dome Landing]]
+
+:: Dome Landing [autosave]
+The dome slit stands open on a field of hard, bright stars. By the door, on a nail, hangs a small brass key.
+
+[[Take the brass key->Brass Key]]
+[[Leave the key — your memory is good->Empty Hook]]
+
+:: Brass Key
+The key is cold and heavier than it looks. It rides in your palm like a promise.
+
+<<set $hasKey to true>>
+
+[[Go to the star cabinet->Star Cabinet]]
+
+:: Empty Hook
+You leave the key swinging gently on its nail. The charts, you decide, can be coaxed some other way — or not at all.
+
+[[Go to the star cabinet->Star Cabinet]]
+
+:: Star Cabinet
+The cabinet is oak, iron-bound, and locked. Its little brass plate reads: *Charts — Winter Sky.*
+
+<<if $hasKey>>[[Unlock the cabinet->Cabinet Open]]<</if>>
+<<if not $hasKey>>The lock will not be argued with. [[Give up on the cabinet->Cabinet Shut]]<</if>>
+
+:: Cabinet Open [autosave]
+The key turns like it was oiled yesterday. Inside, the winter charts are stacked in order, each one annotated in the keeper's steady hand.
+
+<<if $lensAligned>>Because the lens is true, the annotations agree with the sky point for point.<</if>>
+<<if not $lensAligned>>Without an aligned lens you cannot check the annotations against the sky — you will have to trust the paper.<</if>>
+
+[[Carry the charts to the chart table->Chart Table]]
+
+:: Cabinet Shut
+You signal the harbour office from the roof instead and ask them to send the keeper up at first light with the spare key. It is honest work, but it is not tonight's work.
+
+<<set $ending to "signal">>
+
+[[Wait on the signal roof->Signal Roof]]
+
+:: Chart Table
+You lay the charts under the lamp and work the winter sky the way the keeper did: instrument first, paper second, eyes last.
+
+<<set $observations to $observations + 2>>
+<<set $ending to "chart">>
+
+[[Finish the night's work->Dawn Ending]]
+
+:: Signal Roof
+The harbour light blinks back: *Keeper at dawn.* You make tea, watch the stars wheel without a chart to name them by, and keep the dome open for whoever comes up the path.
+
+[[See the night out->Dawn Ending]]
+[[Take one last look through the telescope->Keeper Round]]
+
+:: Dawn Ending
+<<if $ending is "chart">>Dawn comes up over the water and your chart of the winter sky is complete — <<print $observations>> careful observations, made in the right order, with the right key in your hand. The keeper, arriving, looks at the table and says only: "You worked it properly."<</if>>
+<<if $ending is "signal">>Dawn comes up over the water. The sky was beautiful and mostly unnamed, and the cabinet stayed shut — a fair night's watching, and a lesson about brass keys and where they hang.<</if>>
+
+**The End.**
+
+:: Keeper Round
+One last look: the guide star, centred and still, exactly where the aligned lens says it should be. Some nights the instrument is the whole story.
+
+**The End.**
