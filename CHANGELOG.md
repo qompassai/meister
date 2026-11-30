@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- M2 — the Ren'Py pure-VN genre pipeline (2026-11-30,
+  branch `pax/m2-renpy-vn-pipeline-20261130`): emitter
+  `renpy-vn/1` (frozen dialogues -> a runnable Ren'Py
+  project), emitter `ink-json/1` and the tool
+  `meister_dialogue_import_ink` (the VN-2 ink-JSON
+  interchange, `docs/INK-INTERCHANGE.md`). Catalog 33 -> 34
+  tools. Proven by the trial title *The Lantern Keeper*
+  (records/m2-renpy-vn/M2-RECORD.md). The theodolite T1
+  Ren'Py stanza re-verification gate passed as the build's
+  opening gate.
+
+
 - `two_model` form kind renamed `adult` -> `grown` (decision D12,
   Owner-ruled 2026-11-17). No stored-record migration: no live
   store carries the kind. PATH-TO-1.0 amended in the same pass

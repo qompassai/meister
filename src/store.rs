@@ -519,7 +519,12 @@ fn record_hash(record: &Value) -> String {
 }
 
 /// The emitters this build carries (EMT-01..03).
-const EMITTERS: [&str; 2] = ["bevy-rust-content/1", "bevy-shell/1"];
+const EMITTERS: [&str; 4] = [
+    "bevy-rust-content/1",
+    "bevy-shell/1",
+    "ink-json/1",
+    "renpy-vn/1",
+];
 
 /// Escape a string into a Rust string literal body.
 fn escape_rust_str(text: &str) -> String {
@@ -574,6 +579,168 @@ fn subject_module(record: &Value) -> (String, String) {
     }
     let const_name = format!("{}_JSON", module.to_uppercase());
     (module, const_name)
+}
+
+/// A Ren'Py/Python identifier for an estate id: non-alphanumeric
+/// runs become `_`; a leading digit gains an `x` prefix.
+fn rpy_ident(id: &str) -> String {
+    let mut out = String::with_capacity(id.len() + 1);
+    for ch in id.chars() {
+        if ch.is_ascii_alphanumeric() || ch == '_' {
+            out.push(ch);
+        } else {
+            out.push('_');
+        }
+    }
+    if out.is_empty() {
+        out.push('x');
+    }
+    if out.chars().next().is_some_and(|c| c.is_ascii_digit()) {
+        out.insert(0, 'x');
+    }
+    out
+}
+
+/// A Python literal for a JSON scalar (flag initials, condition
+/// comparisons, effect assignments).
+fn rpy_literal(value: &Value) -> String {
+    match value {
+        Value::Bool(b) => {
+            if *b {
+                "True".to_string()
+            } else {
+                "False".to_string()
+            }
+        }
+        Value::Number(n) => n.to_string(),
+        Value::String(s) => format!("\"{}\"", rpy_escape_string(s)),
+        _ => "None".to_string(),
+    }
+}
+
+/// Escape a string for a Ren'Py double-quoted string literal.
+fn rpy_escape_string(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        match ch {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' | '\r' => out.push(' '),
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+/// Escape dialogue text for a Ren'Py say statement: string
+/// escapes plus the text-tag openers (`[` interpolates, `{`
+/// opens a text tag; both double to render literally).
+fn rpy_escape_text(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        match ch {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '[' => out.push_str("[["),
+            '{' => out.push_str("{{"),
+            '\n' | '\r' => out.push(' '),
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+/// Render one dialogue line as the body of its Ren'Py label
+/// (the label line itself is the caller's). Conditions guard
+/// the say (and its menu); effects assign after the say; a
+/// line without choices ends in an explicit jump to `next`.
+#[allow(clippy::too_many_arguments)]
+fn render_renpy_line(
+    line: &Value,
+    next: &str,
+    dialogue: &Value,
+    label_of: &dyn Fn(&Value, &Value) -> String,
+    speaker_py: &BTreeMap<String, String>,
+    flag_py: &BTreeMap<String, String>,
+) -> String {
+    let speaker = line["speaker"].as_str().unwrap_or("");
+    let say = format!(
+        "{} \"{}\"",
+        speaker_py.get(speaker).cloned().unwrap_or_default(),
+        rpy_escape_text(line["text"].as_str().unwrap_or(""))
+    );
+    let conditions: Vec<String> = line["conditions"]
+        .as_array()
+        .map(|list| {
+            list.iter()
+                .filter_map(|entry| {
+                    let flag = entry["flag"].as_str()?;
+                    let py = flag_py.get(flag)?;
+                    let equals = entry.get("equals").cloned().unwrap_or(json!(true));
+                    Some(format!("{py} == {}", rpy_literal(&equals)))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let effects: Vec<String> = line["effects"]
+        .as_array()
+        .map(|list| {
+            list.iter()
+                .filter_map(|entry| {
+                    let flag = entry["flag"].as_str()?;
+                    let py = flag_py.get(flag)?;
+                    let set = entry.get("set").cloned().unwrap_or(json!(true));
+                    Some(format!("$ {py} = {}", rpy_literal(&set)))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let choices: Vec<(String, String)> = line["choices"]
+        .as_array()
+        .map(|list| {
+            list.iter()
+                .filter_map(|choice| {
+                    let label = choice["label"].as_str()?.to_string();
+                    let target_id = choice["target"].as_str()?;
+                    let target_line = json!({"id": target_id});
+                    Some((label, label_of(dialogue, &target_line)))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+
+    let mut body: Vec<String> = vec![say];
+    for effect in &effects {
+        body.push(effect.clone());
+    }
+    if !choices.is_empty() {
+        body.push("menu:".to_string());
+        for (label, target) in &choices {
+            body.push(format!("    \"{}\":", rpy_escape_string(label)));
+            body.push(format!("        jump {target}"));
+        }
+    }
+
+    let mut out = String::new();
+    if conditions.is_empty() {
+        for stmt in &body {
+            out.push_str(&format!("    {stmt}\n"));
+        }
+        if choices.is_empty() {
+            out.push_str(&format!("    jump {next}\n"));
+        }
+    } else {
+        out.push_str(&format!("    if {}:\n", conditions.join(" and ")));
+        for stmt in &body {
+            out.push_str(&format!("        {stmt}\n"));
+        }
+        if choices.is_empty() {
+            out.push_str(&format!("    jump {next}\n"));
+        } else {
+            out.push_str(&format!("    else:\n        jump {next}\n"));
+        }
+    }
+    out
 }
 
 /// One generated content module: the frozen record's
@@ -1378,6 +1545,33 @@ impl Store {
     /// `meister_dialogue_author` (NAR-01).
     pub fn author_dialogue(&self, args: &Value) -> StoreResult<Value> {
         self.mutate(|| self.plan_author_dialogue(args))
+    }
+
+    /// `meister_dialogue_import_ink` (VN-2): import one dialogue
+    /// from an ink-JSON interchange document. The knot named by
+    /// `dialogue_id` becomes an authored dialogue through the
+    /// exact validation `meister_dialogue_author` applies — the
+    /// interchange is a transport, never a canon home.
+    pub fn import_ink_dialogue(&self, args: &Value) -> StoreResult<Value> {
+        let dialogue_id = arg_id(args, "dialogue_id")?;
+        let ink = args.get("ink").ok_or_else(|| {
+            StoreError::invalid_record("ink must be an ink-JSON interchange document")
+        })?;
+        let dialogues = crate::ink::ink_json_to_dialogues(ink)
+            .map_err(|e| StoreError::new(e.code, e.message))?;
+        let lines = dialogues
+            .into_iter()
+            .find(|(id, _)| id == &dialogue_id)
+            .map(|(_, lines)| lines)
+            .ok_or_else(|| {
+                StoreError::new(
+                    "ink_knot_unknown",
+                    format!("the document holds no knot named {dialogue_id}"),
+                )
+            })?;
+        let mut author_args = args.clone();
+        author_args["lines"] = Value::Array(lines);
+        self.author_dialogue(&author_args)
     }
 
     fn plan_author_dialogue(&self, args: &Value) -> StoreResult<Planned> {
@@ -2264,6 +2458,13 @@ impl Store {
         records: &[(String, Value)],
         set_hash: &str,
     ) -> StoreResult<Vec<(String, String)>> {
+        // The VN emitters (M2) render from the records
+        // themselves, not from content modules.
+        match emitter {
+            "renpy-vn/1" => return self.render_renpy(project_id, records, set_hash),
+            "ink-json/1" => return self.render_ink_json(project_id, records),
+            _ => {}
+        }
         let mut modules: Vec<(String, String, String)> = records
             .iter()
             .map(|(_, record)| content_module(emitter, set_hash, record))
@@ -2339,6 +2540,279 @@ channel = \"nightly-2026-10-30\"
                 format!("no emitter named {emitter} in this build"),
             )),
         }
+    }
+
+    /// The frozen dialogue subjects of an emission, sorted by
+    /// dialogue id; any other record kind refuses by name.
+    fn dialogue_subjects<'a>(
+        records: &'a [(String, Value)],
+        emitter: &str,
+    ) -> StoreResult<Vec<&'a Value>> {
+        let mut dialogues: Vec<&Value> = Vec::with_capacity(records.len());
+        for (_, record) in records {
+            if record["record_type"].as_str() != Some("meister_dialogue") {
+                return Err(StoreError::new(
+                    "subject_kind",
+                    format!(
+                        "emitter {emitter} takes dialogue records only; subject {} is {}",
+                        record["envelope"]["record_id"].as_str().unwrap_or("?"),
+                        record["record_type"].as_str().unwrap_or("?"),
+                    ),
+                ));
+            }
+            dialogues.push(record);
+        }
+        dialogues.sort_by(|a, b| {
+            a["dialogue_id"]
+                .as_str()
+                .unwrap_or("")
+                .cmp(b["dialogue_id"].as_str().unwrap_or(""))
+        });
+        Ok(dialogues)
+    }
+
+    /// Flag declarations (`id` -> the declaration object) from
+    /// the project's `flags` systems.
+    fn flag_declarations(&self, project_id: &str) -> StoreResult<BTreeMap<String, Value>> {
+        let mut out = BTreeMap::new();
+        for (_, record) in self.read_system_records(project_id)? {
+            if record["kind"].as_str() != Some("flags") {
+                continue;
+            }
+            if let Some(list) = record["spec"]["flags"].as_array() {
+                for flag in list {
+                    if let Some(id) = flag["id"].as_str() {
+                        out.insert(id.to_string(), flag.clone());
+                    }
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    /// Every flag a set of dialogues names in conditions or
+    /// effects, sorted.
+    fn used_flags(dialogues: &[&Value]) -> BTreeSet<String> {
+        let mut used = BTreeSet::new();
+        for dialogue in dialogues {
+            if let Some(lines) = dialogue["lines"].as_array() {
+                for line in lines {
+                    for key in ["conditions", "effects"] {
+                        if let Some(list) = line[key].as_array() {
+                            for entry in list {
+                                if let Some(flag) = entry["flag"].as_str() {
+                                    used.insert(flag.to_string());
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        used
+    }
+
+    /// Emitter `ink-json/1` (VN-2): the subjects as one
+    /// interchange document at `story.ink.json`.
+    fn render_ink_json(
+        &self,
+        project_id: &str,
+        records: &[(String, Value)],
+    ) -> StoreResult<Vec<(String, String)>> {
+        let dialogues = Self::dialogue_subjects(records, "ink-json/1")?;
+        let declarations = self.flag_declarations(project_id)?;
+        let mut variables = serde_json::Map::new();
+        for flag in Self::used_flags(&dialogues) {
+            let declaration = declarations.get(&flag).ok_or_else(|| {
+                StoreError::new(
+                    "flag_undeclared",
+                    format!("flag {flag} is not declared in this project"),
+                )
+            })?;
+            variables.insert(
+                flag,
+                json!({
+                    "type": declaration["type"].as_str().unwrap_or("bool"),
+                    "initial": declaration.get("initial").cloned().unwrap_or(json!(false)),
+                }),
+            );
+        }
+        let doc = crate::ink::dialogues_to_ink_json(&dialogues, &Value::Object(variables))
+            .map_err(|e| StoreError::new(e.code, e.message))?;
+        Ok(vec![(
+            "story.ink.json".to_string(),
+            format!("{}\n", canonical_json(&doc)),
+        )])
+    }
+
+    /// Emitter `renpy-vn/1` (M2): the subjects as a runnable
+    /// Ren'Py project — `game/script.rpy` (one label per line,
+    /// explicit jumps, menus for choices, `default`s for story
+    /// flags), `game/characters.rpy`, `game/options.rpy`.
+    /// Dialogues play in dialogue-id order; a dialogue's last
+    /// line jumps to the next dialogue, and the last dialogue
+    /// jumps to `meister_end`, which returns.
+    fn render_renpy(
+        &self,
+        project_id: &str,
+        records: &[(String, Value)],
+        set_hash: &str,
+    ) -> StoreResult<Vec<(String, String)>> {
+        let dialogues = Self::dialogue_subjects(records, "renpy-vn/1")?;
+        let project = self.read_project(project_id)?;
+        let project_name = project["name"].as_str().unwrap_or(project_id);
+        let declarations = self.flag_declarations(project_id)?;
+
+        // Python-side names for flags, with collisions refused.
+        let mut flag_py: BTreeMap<String, String> = BTreeMap::new();
+        for flag in Self::used_flags(&dialogues) {
+            if !declarations.contains_key(&flag) {
+                return Err(StoreError::new(
+                    "flag_undeclared",
+                    format!("flag {flag} is not declared in this project"),
+                ));
+            }
+            let py = rpy_ident(&flag);
+            if flag_py.values().any(|v| v == &py) {
+                return Err(StoreError::new(
+                    "flag_name_collision",
+                    format!("flag {flag} maps to Python name {py}, already taken"),
+                ));
+            }
+            flag_py.insert(flag, py);
+        }
+
+        // Characters: every speaker, display name from canon.
+        let mut display_names: BTreeMap<String, String> = BTreeMap::new();
+        for record in self.read_cast_records(project_id)? {
+            if let Some(id) = record["character_id"].as_str() {
+                let display = record["identity"]["display_name"]
+                    .as_str()
+                    .unwrap_or(id)
+                    .to_string();
+                display_names.insert(id.to_string(), display);
+            }
+        }
+        let mut speakers: BTreeSet<String> = BTreeSet::new();
+        for dialogue in &dialogues {
+            if let Some(lines) = dialogue["lines"].as_array() {
+                for line in lines {
+                    if let Some(speaker) = line["speaker"].as_str() {
+                        speakers.insert(speaker.to_string());
+                    }
+                }
+            }
+        }
+        let mut speaker_py: BTreeMap<String, String> = BTreeMap::new();
+        for speaker in &speakers {
+            let py = rpy_ident(speaker);
+            if speaker_py.values().any(|v| v == &py) {
+                return Err(StoreError::new(
+                    "speaker_name_collision",
+                    format!("speaker {speaker} maps to Python name {py}, already taken"),
+                ));
+            }
+            speaker_py.insert(speaker.clone(), py);
+        }
+
+        // Labels: one per line, collisions refused.
+        let label_of = |dialogue: &Value, line: &Value| -> String {
+            format!(
+                "{}_{}",
+                rpy_ident(dialogue["dialogue_id"].as_str().unwrap_or("")),
+                rpy_ident(line["id"].as_str().unwrap_or(""))
+            )
+        };
+        let mut labels: BTreeSet<String> = BTreeSet::new();
+        for dialogue in &dialogues {
+            if let Some(lines) = dialogue["lines"].as_array() {
+                for line in lines {
+                    let label = label_of(dialogue, line);
+                    if !labels.insert(label.clone()) {
+                        return Err(StoreError::new(
+                            "label_collision",
+                            format!("two lines map to Ren'Py label {label}"),
+                        ));
+                    }
+                }
+            }
+        }
+        let first_label = dialogues
+            .first()
+            .and_then(|d| d["lines"].as_array())
+            .and_then(|lines| lines.first())
+            .map(|line| label_of(dialogues[0], line))
+            .ok_or_else(|| {
+                StoreError::new("subject_empty", "the subjects hold no lines to emit")
+            })?;
+
+        let mut characters = format!(
+            "# Generated by meister_emit (emitter renpy-vn/1). Do not edit by hand.\n# Subject set: {set_hash}\n\n"
+        );
+        for speaker in &speakers {
+            let display = display_names
+                .get(speaker)
+                .map(String::as_str)
+                .unwrap_or(speaker.as_str());
+            characters.push_str(&format!(
+                "define {} = Character(\"{}\")\n",
+                speaker_py[speaker],
+                rpy_escape_string(display)
+            ));
+        }
+
+        let options = format!(
+            "# Generated by meister_emit (emitter renpy-vn/1). Do not edit by hand.\n# Subject set: {set_hash}\n\ndefine config.name = \"{}\"\ndefine config.version = \"0.1.0\"\n\ndefine build.name = \"{}\"\n",
+            rpy_escape_string(project_name),
+            rpy_ident(project_id),
+        );
+
+        let mut script = format!(
+            "# Generated by meister_emit (emitter renpy-vn/1). Do not edit by hand.\n# Subject set: {set_hash}\n\n"
+        );
+        for (flag, py) in &flag_py {
+            let declaration = &declarations[flag];
+            let initial = declaration.get("initial").cloned().unwrap_or(json!(false));
+            script.push_str(&format!("default {py} = {}\n", rpy_literal(&initial)));
+        }
+        if !flag_py.is_empty() {
+            script.push('\n');
+        }
+        script.push_str(&format!("label start:\n    jump {first_label}\n"));
+        for (di, dialogue) in dialogues.iter().enumerate() {
+            let lines = dialogue["lines"].as_array().cloned().unwrap_or_default();
+            for (li, line) in lines.iter().enumerate() {
+                let label = label_of(dialogue, line);
+                let next = if li + 1 < lines.len() {
+                    label_of(dialogue, &lines[li + 1])
+                } else if di + 1 < dialogues.len() {
+                    let next_dialogue = dialogues[di + 1];
+                    next_dialogue["lines"]
+                        .as_array()
+                        .and_then(|ls| ls.first())
+                        .map(|l| label_of(next_dialogue, l))
+                        .unwrap_or_else(|| "meister_end".to_string())
+                } else {
+                    "meister_end".to_string()
+                };
+                script.push_str(&format!("\nlabel {label}:\n"));
+                script.push_str(&render_renpy_line(
+                    line,
+                    &next,
+                    dialogue,
+                    &label_of,
+                    &speaker_py,
+                    &flag_py,
+                ));
+            }
+        }
+        script.push_str("\nlabel meister_end:\n    return\n");
+
+        Ok(vec![
+            ("game/characters.rpy".to_string(), characters),
+            ("game/options.rpy".to_string(), options),
+            ("game/script.rpy".to_string(), script),
+        ])
     }
 
     fn asset_file(&self, project_id: &str, asset_id: &str) -> PathBuf {
@@ -7561,6 +8035,168 @@ mod tests {
     fn emit_args(emitter: &str, out_dir: &str, subjects: Value) -> Value {
         json!({"envelope": env_id("rec-emit"), "project_id": "first-light",
                "emitter": emitter, "out_dir": out_dir, "subjects": subjects})
+    }
+
+    fn branching_dialogue(store: &Store) {
+        store
+            .author_dialogue(
+                &json!({"envelope": env_id("rec-dlg2"), "project_id": "first-light",
+                "dialogue_id": "gate-words",
+                "lines": [
+                    {"id": "open", "speaker": "warden", "text": "State your errand.",
+                     "choices": [
+                         {"label": "Ask about the gate", "target": "gate"},
+                         {"label": "Leave", "target": "leave"}],
+                     "effects": [{"flag": "met-warden", "set": true}]},
+                    {"id": "gate", "speaker": "warden", "text": "It opens for the proven.",
+                     "conditions": [{"flag": "met-warden", "equals": true}]},
+                    {"id": "leave", "speaker": "warden", "text": "Then go."}
+                ]}),
+            )
+            .unwrap();
+        store
+            .record_verdict(&verdict_args(
+                "pack-1",
+                "adopt",
+                json!([subject_now(store, "first-light", "rec-dlg2")]),
+            ))
+            .unwrap();
+    }
+
+    #[test]
+    fn renpy_emit_renders_the_project_shape() {
+        let (store, _root, emit_root) = emit_store("vn1");
+        branching_dialogue(&store);
+        let body = store
+            .emit(&emit_args("renpy-vn/1", "gate-vn", json!(["rec-dlg2"])))
+            .unwrap();
+        assert_eq!(body["file_count"], 3);
+        let script = fs::read_to_string(emit_root.join("gate-vn/game/script.rpy")).unwrap();
+        for needle in [
+            "default met_warden = False",
+            "label start:",
+            "label gate_words_open:",
+            "menu:",
+            "\"Ask about the gate\":",
+            "jump gate_words_gate",
+            "$ met_warden = True",
+            "if met_warden == True:",
+            "label meister_end:",
+        ] {
+            assert!(
+                script.contains(needle),
+                "script.rpy missing {needle}:\n{script}"
+            );
+        }
+        let characters = fs::read_to_string(emit_root.join("gate-vn/game/characters.rpy")).unwrap();
+        assert!(
+            characters.contains("define warden = Character(\"Warden\")"),
+            "characters.rpy: {characters}"
+        );
+        let options = fs::read_to_string(emit_root.join("gate-vn/game/options.rpy")).unwrap();
+        assert!(
+            options.contains("define config.name ="),
+            "options.rpy: {options}"
+        );
+    }
+
+    #[test]
+    fn renpy_emit_twice_is_byte_identical() {
+        let (store, _root, emit_root) = emit_store("vn2");
+        branching_dialogue(&store);
+        store
+            .emit(&emit_args("renpy-vn/1", "vn-a", json!(["rec-dlg2"])))
+            .unwrap();
+        store
+            .emit(&emit_args("renpy-vn/1", "vn-b", json!(["rec-dlg2"])))
+            .unwrap();
+        for rel in ["game/script.rpy", "game/characters.rpy", "game/options.rpy"] {
+            let a = fs::read(emit_root.join("vn-a").join(rel)).unwrap();
+            let b = fs::read(emit_root.join("vn-b").join(rel)).unwrap();
+            assert_eq!(a, b, "{rel} differs between emissions");
+        }
+    }
+
+    #[test]
+    fn adv_renpy_emit_refuses_a_non_dialogue_subject() {
+        let (store, _root, _emit_root) = emit_store("vn3");
+        // Freeze the cast record and offer it as a subject.
+        store
+            .record_verdict(&verdict_args(
+                "pack-1",
+                "adopt",
+                json!([subject_now(&store, "first-light", "rec-cast-warden")]),
+            ))
+            .unwrap();
+        let err = store
+            .emit(&emit_args("renpy-vn/1", "vn-x", json!(["rec-cast-warden"])))
+            .unwrap_err();
+        assert_eq!(err.code, "subject_kind");
+    }
+
+    #[test]
+    fn ink_emit_then_parse_reproduces_the_lines() {
+        let (store, _root, emit_root) = emit_store("vn4");
+        branching_dialogue(&store);
+        store
+            .emit(&emit_args("ink-json/1", "ink-out", json!(["rec-dlg2"])))
+            .unwrap();
+        let raw = fs::read_to_string(emit_root.join("ink-out/story.ink.json")).unwrap();
+        let doc: Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(doc["format"], "meister-ink-json/1");
+        assert_eq!(
+            doc["variables"]["met-warden"],
+            json!({"type": "bool", "initial": false})
+        );
+        let back = crate::ink::ink_json_to_dialogues(&doc).unwrap();
+        assert_eq!(back.len(), 1);
+        let original = store
+            .get_dialogue(&json!({"project_id": "first-light",
+                                  "dialogue_id": "gate-words"}))
+            .unwrap();
+        assert_eq!(Value::Array(back[0].1.clone()), original["lines"]);
+    }
+
+    #[test]
+    fn ink_import_authors_a_validated_dialogue() {
+        let (store, _root) = nar_store("vn5");
+        let record = json!({
+            "record_type": "meister_dialogue",
+            "dialogue_id": "imported-words",
+            "lines": [
+                {"id": "a", "speaker": "warden", "text": "From elsewhere.",
+                 "choices": [{"label": "On", "target": "b"}]},
+                {"id": "b", "speaker": "warden", "text": "Arrived."}
+            ]
+        });
+        let doc = crate::ink::dialogues_to_ink_json(&[&record], &json!({})).unwrap();
+        let body = store
+            .import_ink_dialogue(&json!({"envelope": env_id("rec-imp"),
+                "project_id": "first-light", "dialogue_id": "imported-words",
+                "ink": doc}))
+            .unwrap();
+        assert_eq!(body["line_count"], 2);
+        let back = store
+            .get_dialogue(&json!({"project_id": "first-light",
+                                  "dialogue_id": "imported-words"}))
+            .unwrap();
+        assert_eq!(back["lines"], record["lines"]);
+    }
+
+    #[test]
+    fn adv_ink_import_refuses_a_dangling_divert() {
+        let (store, _root) = nar_store("vn6");
+        let doc = json!({
+            "format": "meister-ink-json/1", "inkVersion": 21,
+            "root": {"knots": {"broken": [
+                {"kind": "say", "id": "a", "speaker": "warden", "text": "T.",
+                 "choices": [{"label": "x", "target": "ghost"}]}]}}
+        });
+        let err = store
+            .import_ink_dialogue(&json!({"envelope": env_id("rec-imp2"),
+                "project_id": "first-light", "dialogue_id": "broken", "ink": doc}))
+            .unwrap_err();
+        assert_eq!(err.code, "ink_dangling_divert");
     }
 
     #[test]

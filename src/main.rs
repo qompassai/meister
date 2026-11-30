@@ -26,6 +26,7 @@ mod catalog;
 mod graph;
 mod guard;
 mod hash;
+mod ink;
 mod lane;
 mod server;
 mod store;

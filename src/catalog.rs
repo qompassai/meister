@@ -249,6 +249,7 @@ pub const PROFILES: &[Profile] = &[
             tools: &[
                 "meister_dialogue_author",
                 "meister_dialogue_get",
+                "meister_dialogue_import_ink",
                 "meister_reaction_set",
                 "meister_story_define",
                 "meister_playtest_generate",
@@ -520,7 +521,7 @@ pub fn check_declared_profiles() -> Result<(), ProfileError> {
     check_profiles(&tools, PROFILES)
 }
 
-/// The full catalog, in group order. Count: 33 tools (32 group
+/// The full catalog, in group order. Count: 34 tools (33 group
 /// seams + the live lane check). The >25 count carries its written
 /// reason in COMPLIANCE.md (Tiger Style MCP Rule 1).
 pub fn specs() -> Vec<ToolSpec> {
@@ -784,6 +785,24 @@ pub fn specs() -> Vec<ToolSpec> {
             ),
             output: out_schema(&[("dialogue_id", s()), ("lines", arr(free_obj()))]),
             annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_dialogue_import_ink",
+            group: 4,
+            rung: 3,
+            record_carrying: true,
+            profiles: &[PROFILE_NARRATIVE],
+            description: "Import one dialogue from an ink-JSON interchange document (profile meister-ink-json/1, VN-2): the named knot becomes an authored dialogue through the same validation as meister_dialogue_author. Canon lives in meister records, never in .ink.",
+            input: record_input(
+                &[
+                    ("project_id", s()),
+                    ("dialogue_id", s()),
+                    ("ink", free_obj()),
+                ],
+                &["project_id", "dialogue_id", "ink"],
+            ),
+            output: out_schema(&[("dialogue_id", s()), ("line_count", integer())]),
+            annotations: write_ann(),
         },
         ToolSpec {
             name: "meister_reaction_set",
@@ -1255,7 +1274,7 @@ mod tests {
     #[test]
     fn catalog_is_complete_and_bounded() {
         let all = specs();
-        assert_eq!(all.len(), 33);
+        assert_eq!(all.len(), 34);
         // Every group 1..=10 carries at least two tools.
         for group in 1..=10u8 {
             let count = all.iter().filter(|s| s.group == group).count();
@@ -1265,7 +1284,7 @@ mod tests {
         let mut names: Vec<&str> = all.iter().map(|s| s.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 33);
+        assert_eq!(names.len(), 34);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
     }
 
@@ -1398,12 +1417,12 @@ mod tests {
                 ("core", 4),
                 ("canon", 7),
                 ("systems", 8),
-                ("narrative", 11),
+                ("narrative", 12),
                 ("assets", 7),
                 ("qa", 10),
                 ("release", 10),
-                ("niflheim-floor", 15),
-                ("full", 33)
+                ("niflheim-floor", 16),
+                ("full", 34)
             ]
         );
         // Core is four tools, all read-only.
