@@ -10,6 +10,15 @@
 //! Rung 1 landed the Group 1–2 handlers (see `store`); the seam
 //! count shrinks rung by rung.
 //!
+//! Honesty contract (dual-usability census M1, 2026-12-01): a
+//! seam is never indistinguishable from a real tool. Every spec
+//! carries a `seam` flag; a seam tool's served definition carries
+//! `_meta: {"seam": true, "rung": N}` so any client can see the
+//! state of the surface without calling it. The flag clears per
+//! tool as that tool's handler becomes real, and a catalog test
+//! pins the exact seam set so the marker cannot drift from the
+//! dispatch reality it describes.
+//!
 //! Record-carrying tools take an `envelope` argument — the lane
 //! stamp of the record they carry (`record_id`, `origin_lane`,
 //! `content_label`, `evidence`). The envelope's `content_label` is
@@ -20,7 +29,7 @@
 
 use std::sync::Arc;
 
-use rmcp::model::{Tool, ToolAnnotations};
+use rmcp::model::{MetaObject, Tool, ToolAnnotations};
 use serde_json::{Map, Value, json};
 
 /// One catalog entry: everything dispatch and discovery need.
@@ -34,6 +43,11 @@ pub struct ToolSpec {
     /// True when the tool's input carries a record envelope and the
     /// lane gate runs before the handler.
     pub record_carrying: bool,
+    /// True while the tool is a typed seam: dispatch answers the
+    /// `not_implemented` seam error and the served definition
+    /// carries the `_meta` seam marker (see the module docs).
+    /// Cleared per tool as its handler becomes real.
+    pub seam: bool,
     /// The base profiles that carry this tool (see `PROFILES`):
     /// never empty, never a bundle, never `full`. Double entry with
     /// `PROFILES`; `check_profiles` holds the two in agreement.
@@ -530,6 +544,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 1: Project scaffolding (Rung 1) ----
         ToolSpec {
             name: "meister_project_create",
+            seam: false,
             group: 1,
             rung: 1,
             record_carrying: true,
@@ -563,6 +578,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_project_inspect",
+            seam: false,
             group: 1,
             rung: 1,
             record_carrying: false,
@@ -587,6 +603,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_project_list",
+            seam: false,
             group: 1,
             rung: 1,
             record_carrying: false,
@@ -612,6 +629,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 2: Cast and canon (Rung 1) ----
         ToolSpec {
             name: "meister_cast_add",
+            seam: false,
             group: 2,
             rung: 1,
             record_carrying: true,
@@ -636,6 +654,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_cast_lock",
+            seam: false,
             group: 2,
             rung: 1,
             record_carrying: true,
@@ -660,6 +679,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_canon_check",
+            seam: false,
             group: 2,
             rung: 1,
             record_carrying: false,
@@ -691,6 +711,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 3: Scenes and systems authoring (Rung 2) ----
         ToolSpec {
             name: "meister_scene_define",
+            seam: false,
             group: 3,
             rung: 2,
             record_carrying: true,
@@ -711,6 +732,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_system_define",
+            seam: false,
             group: 3,
             rung: 2,
             record_carrying: true,
@@ -742,6 +764,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_scene_validate",
+            seam: false,
             group: 3,
             rung: 2,
             record_carrying: false,
@@ -762,6 +785,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_scene_timing_get",
+            seam: false,
             group: 3,
             rung: 2,
             record_carrying: false,
@@ -783,6 +807,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 4: Dialogue and narrative creation (Rung 3) ----
         ToolSpec {
             name: "meister_dialogue_author",
+            seam: false,
             group: 4,
             rung: 3,
             record_carrying: true,
@@ -801,6 +826,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_dialogue_get",
+            seam: false,
             group: 4,
             rung: 3,
             record_carrying: false,
@@ -815,6 +841,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_dialogue_import_ink",
+            seam: false,
             group: 4,
             rung: 3,
             record_carrying: true,
@@ -833,6 +860,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_reaction_set",
+            seam: false,
             group: 4,
             rung: 3,
             record_carrying: true,
@@ -862,6 +890,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 5: Story, plot, and level making (Rung 3) ----
         ToolSpec {
             name: "meister_story_define",
+            seam: false,
             group: 5,
             rung: 3,
             record_carrying: true,
@@ -880,6 +909,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_level_compose",
+            seam: false,
             group: 5,
             rung: 3,
             record_carrying: true,
@@ -899,6 +929,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_playtest_generate",
+            seam: false,
             group: 5,
             rung: 3,
             record_carrying: false,
@@ -918,6 +949,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 6: Content standards and accessibility (Rung 6) ----
         ToolSpec {
             name: "meister_rating_record",
+            seam: true,
             group: 6,
             rung: 6,
             record_carrying: true,
@@ -937,6 +969,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_accessibility_check",
+            seam: true,
             group: 6,
             rung: 6,
             record_carrying: false,
@@ -954,6 +987,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_content_summary",
+            seam: true,
             group: 6,
             rung: 6,
             record_carrying: false,
@@ -966,6 +1000,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 7: Asset routing and provenance (Rung 5) ----
         ToolSpec {
             name: "meister_asset_intake",
+            seam: false,
             group: 7,
             rung: 5,
             record_carrying: true,
@@ -991,6 +1026,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_asset_route",
+            seam: false,
             group: 7,
             rung: 5,
             record_carrying: true,
@@ -1014,6 +1050,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_asset_chain_get",
+            seam: false,
             group: 7,
             rung: 5,
             record_carrying: false,
@@ -1033,6 +1070,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Freeze (Rung 3, FRZ-01): verdict records ----
         ToolSpec {
             name: "meister_verdict_record",
+            seam: false,
             group: 8,
             rung: 3,
             record_carrying: true,
@@ -1061,6 +1099,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 8: Playtest and QA (Rung 6) ----
         ToolSpec {
             name: "meister_playtest_define",
+            seam: true,
             group: 8,
             rung: 6,
             record_carrying: true,
@@ -1079,6 +1118,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_replay_check",
+            seam: true,
             group: 8,
             rung: 6,
             record_carrying: false,
@@ -1097,6 +1137,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_defect_record",
+            seam: true,
             group: 8,
             rung: 6,
             record_carrying: true,
@@ -1117,6 +1158,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Emit (Rung 3, EMT-01) ----
         ToolSpec {
             name: "meister_emit",
+            seam: false,
             group: 5,
             rung: 3,
             record_carrying: true,
@@ -1141,6 +1183,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 9: Build and release handoff (Rung 8) ----
         ToolSpec {
             name: "meister_channel_list",
+            seam: true,
             group: 9,
             rung: 8,
             record_carrying: false,
@@ -1152,6 +1195,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_release_prepare",
+            seam: true,
             group: 9,
             rung: 8,
             record_carrying: true,
@@ -1166,6 +1210,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_preflight_run",
+            seam: true,
             group: 9,
             rung: 8,
             record_carrying: false,
@@ -1181,6 +1226,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 10: Channel credentials and sessions (Rung 8) ----
         ToolSpec {
             name: "meister_account_register",
+            seam: true,
             group: 10,
             rung: 8,
             record_carrying: true,
@@ -1200,6 +1246,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_account_inspect",
+            seam: true,
             group: 10,
             rung: 8,
             record_carrying: false,
@@ -1220,6 +1267,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_account_verify",
+            seam: true,
             group: 10,
             rung: 8,
             record_carrying: false,
@@ -1239,6 +1287,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Cross-cutting: the lane gate, live at Rung 0 ----
         ToolSpec {
             name: "meister_lane_check",
+            seam: false,
             group: 0,
             rung: 0,
             record_carrying: false,
@@ -1282,6 +1331,14 @@ pub fn tool_definitions(profile: &Profile) -> Vec<Tool> {
             let mut tool = Tool::new(spec.name, spec.description, input_map)
                 .with_annotations(spec.annotations);
             tool.output_schema = Some(Arc::new(output_map));
+            if spec.seam {
+                // The honesty marker: a seam announces itself in
+                // its served definition, before any call.
+                let mut meta = Map::new();
+                meta.insert("seam".to_string(), json!(true));
+                meta.insert("rung".to_string(), json!(spec.rung));
+                tool = tool.with_meta(MetaObject(meta));
+            }
             tool
         })
         .collect()
@@ -1313,6 +1370,62 @@ mod tests {
         names.dedup();
         assert_eq!(names.len(), 35);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
+    }
+
+    /// The honesty contract: the seam set is exactly the set of
+    /// tools whose handlers are not built yet. When a tool becomes
+    /// real its name leaves this list in the same change that
+    /// clears its marker; a name here without `seam: true` (or a
+    /// marker without a name here) fails this test.
+    #[test]
+    fn seam_marker_names_exactly_the_unbuilt_tools() {
+        const EXPECTED_SEAMS: &[&str] = &[
+            "meister_account_inspect",
+            "meister_account_register",
+            "meister_account_verify",
+            "meister_accessibility_check",
+            "meister_channel_list",
+            "meister_content_summary",
+            "meister_defect_record",
+            "meister_playtest_define",
+            "meister_preflight_run",
+            "meister_rating_record",
+            "meister_release_prepare",
+            "meister_replay_check",
+        ];
+        let marked: Vec<&str> = specs()
+            .into_iter()
+            .filter(|s| s.seam)
+            .map(|s| s.name)
+            .collect();
+        assert_eq!(marked.len(), EXPECTED_SEAMS.len(), "seam set: {marked:?}");
+        for name in EXPECTED_SEAMS {
+            assert!(marked.contains(name), "{name} lost its seam marker");
+        }
+    }
+
+    /// The served definitions carry the marker: a client reading
+    /// `tools/list` can tell a seam from a real tool without
+    /// calling either.
+    #[test]
+    fn served_definitions_carry_the_seam_marker() {
+        let full = profile_named(PROFILE_FULL).expect("the full profile");
+        let defs = tool_definitions(full);
+        assert_eq!(defs.len(), 35);
+        for def in &defs {
+            let spec = spec_named(&def.name).expect("a catalog spec");
+            match (&def.meta, spec.seam) {
+                (Some(meta), true) => {
+                    assert_eq!(meta.0["seam"], json!(true), "{}", def.name);
+                    assert_eq!(meta.0["rung"], json!(spec.rung), "{}", def.name);
+                }
+                (None, false) => {}
+                (meta, seam) => panic!(
+                    "{}: marker presence {meta:?} disagrees with seam flag {seam}",
+                    def.name
+                ),
+            }
+        }
     }
 
     #[test]

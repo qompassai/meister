@@ -296,6 +296,25 @@ mod tests {
     }
 
     #[test]
+    fn marked_seam_tool_answers_as_a_seam() {
+        // Planted control for the honesty marker (dual-usability
+        // census M1): while a tool carries `seam: true`, calling
+        // it must answer the typed seam error — the marker and
+        // the dispatch reality agree, or this test fails.
+        let spec = catalog::spec_named("meister_rating_record").expect("the spec");
+        assert!(spec.seam, "rating_record must be marked while unbuilt");
+        let args = json!({"envelope": good_envelope(),
+                          "project_id": "first-light",
+                          "scheme": "esrb", "rating": "Teen"});
+        let result = call_tool(full(), "meister_rating_record", &args);
+        assert!(result.is_error.unwrap_or(false));
+        assert_eq!(result_json(&result)["error"]["code"], "not_implemented");
+        // And a real tool carries no marker.
+        let real = catalog::spec_named("meister_project_create").expect("the spec");
+        assert!(!real.seam);
+    }
+
+    #[test]
     fn in_profile_calls_dispatch_as_before() {
         // narrative carries Group 5: the call dispatches to
         // the real tool (playtest answers not_found against
