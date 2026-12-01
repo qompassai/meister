@@ -1,0 +1,26 @@
+{
+  "outcome_id": "birth-meister_scene_timing_get",
+  "server": "meister",
+  "asked": "TIMING-01 birth of the meister_scene_timing_get tool schema (group 3, Scenes and systems authoring; catalog rung 2) — landed 2026-12-01 in commit c1ddcbb as the post-census TIMING-01 addition (audio as timing reference in scene metadata, OpenToonz walk Item 17). This record was authored retrospectively on 2026-12-01 by build-out lane F5 (D3 item M1): no birth record was written at landing.",
+  "produced": [
+    {
+      "path": "tools/list#meister_scene_timing_get",
+      "sha256": "e2ec62c628604d4087f7ff02848069dd1a48fb26e7b0271a941d448effbab522"
+    }
+  ],
+  "result": "ok",
+  "verification": "self_reported",
+  "cost": {
+    "wall_secs": 0,
+    "tokens": 0,
+    "disk_bytes": 0
+  },
+  "skills": [
+    "tiger-style-mcp",
+    "tiger-style-rust"
+  ],
+  "origin_lane": "qompass",
+  "content_label": "sfw",
+  "evidence": "Commit c1ddcbb6b5511d4349f53b4e7819c44f43aaba7b (TIMING-01: audio as timing reference in scene metadata (OpenToonz walk Item 17), 2026-12-01); src/catalog.rs ToolSpec at that commit (group 3, rung 2). The produced hash is the SHA-256 of the tool's canonical served definition (sorted keys, compact separators) reproduced from the live surface by lane F5: the definition is unchanged since landing except the source-level seam:false field added by 0f6ddc2, which does not alter the served definition.",
+  "recorded_at_epoch": 1796168901
+}

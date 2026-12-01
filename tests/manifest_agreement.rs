@@ -82,8 +82,10 @@ fn card_declares_no_a2a_endpoint_and_carries_invocation() {
     assert_eq!(invocation["command"], "~/.local/bin/meister");
     assert_eq!(invocation["args"], serde_json::json!([]));
     assert_eq!(invocation["protocolEra"], "2026-07-28");
-    // The ten tool groups are the card's skills.
-    assert_eq!(card["skills"].as_array().map(Vec::len), Some(10));
+    // The ten tool groups plus the group-0 cross-cutting skill
+    // (meister_lane_check / meister_emit, build-out F5) are the
+    // card's skills.
+    assert_eq!(card["skills"].as_array().map(Vec::len), Some(11));
 }
 
 // ---------- EFLO-04: one invocation entry per profile ----------
