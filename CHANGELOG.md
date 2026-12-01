@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Render-chunk stage contract (OpenToonz walk Item 12, Owner-ruled 2026-12-01): new `src/render.rs` contract module and `meister-render` operator CLI. A render task (`meister-render-task/1`) names a frozen artefact by SHA-256 freeze hash plus a frame range; the queue document (`meister-render-queue/1`) splits it into frame-range chunks with per-chunk status as data; a failed chunk is re-dispatchable alone, with completed chunks' recorded results immutable (proven byte-identical across a planted failure + re-dispatch in the primo trial, `docs/RENDER-CHUNKS.md`). Freeze hash verified before enqueue and before every dispatch; chunk tiling census-checked; dispatch runs one chunk as a named, guarded job under a per-chunk wall budget with a job-guards STATUS.md. No new MCP tools; the contract is the stage the future render queue formalizes around.
+
 ## 0.7.0 — 2026-11-30
 
 - Three new VN pipelines landed on main in one day (Owner VN decisions, 2026-11-30): VN-4 Twine (new `meister-twine` CLI binary, host shell, SugarCube re-pinned 2.30.0 -> 2.37.3 as its own hashed artifact; trial title in-tree), VN-1 Dialogic-on-Godot (Dialogic 2 pinned tooling; trial title *Night Ferry*), and M2 Ren'Py (emitter `renpy-vn/1`) with the VN-2 ink-JSON interchange (emitter `ink-json/1`, tool `meister_dialogue_import_ink`; catalog 33 -> 34 tools; trial title *The Lantern Keeper*).
