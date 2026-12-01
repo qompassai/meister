@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 — 2026-11-30
+
+- Three new VN pipelines landed on main in one day (Owner VN decisions, 2026-11-30): VN-4 Twine (new `meister-twine` CLI binary, host shell, SugarCube re-pinned 2.30.0 -> 2.37.3 as its own hashed artifact; trial title in-tree), VN-1 Dialogic-on-Godot (Dialogic 2 pinned tooling; trial title *Night Ferry*), and M2 Ren'Py (emitter `renpy-vn/1`) with the VN-2 ink-JSON interchange (emitter `ink-json/1`, tool `meister_dialogue_import_ink`; catalog 33 -> 34 tools; trial title *The Lantern Keeper*).
+- Host-declaration stack A17-A20 (Owner ruling 2026-11-30 09:26 PT): host-declaration canon fact and host enum gains `fyrox` (A17), canon property inheritance (A18), the adapt-vs-host principle (A19), and the Tyrano host adoption (A20, VN-5).
+
 ## 0.6.1 — 2026-11-27
 
 - crates.io README fix: the 0.6.0 publish's registry metadata carried the README filename instead of its content, so crates.io rendered the literal text "README.md" and the MCP Registry ownership check could not find the `mcp-name:` marker. This patch re-publishes with the README content carried correctly. No code or tool-surface change.
