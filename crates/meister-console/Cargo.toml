@@ -1,0 +1,21 @@
+[package]
+name = "meister-console"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "The hand surface for meister: a console over meister's own MCP (typed facade client of the same server — no forked logic), full-screen and line modes."
+
+# Detached workspace (the fleet TUI pattern, cf. ardor-tui and the
+# 2026-11-17 meister-tui art): meister's root package is a
+# published server crate; the console carries its own workspace
+# table and lock so the root Cargo.toml/Cargo.lock stay untouched.
+[workspace]
+
+[[bin]]
+name = "meister-console"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+ratatui = "=0.30.2"
+crossterm = "=0.29.0"
