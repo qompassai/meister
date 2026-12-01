@@ -1514,6 +1514,29 @@ impl Store {
                 Some(value.clone())
             }
         };
+        // TIMING-01: an optional timing_reference block binds
+        // an audio file by path + SHA-256 with a named marker
+        // map, as scene metadata. Define checks its shape only;
+        // the live hash verdict is `meister_scene_validate`'s
+        // job, exactly as the stage idiom's verdict is. The
+        // declared digest is stored lowercased (the canonical
+        // digest form, as asset intake stores it).
+        let timing_reference = match args.get("timing_reference") {
+            None => None,
+            Some(value) => {
+                if !value.is_object() {
+                    return Err(StoreError::invalid_record(
+                        "timing_reference must be an object",
+                    ));
+                }
+                timing_reference_shape(value)?;
+                let mut normalized = value.clone();
+                if let Some(sha) = normalized["audio"]["sha256"].as_str() {
+                    normalized["audio"]["sha256"] = json!(sha.to_lowercase());
+                }
+                Some(normalized)
+            }
+        };
         let file = self.scene_file(&project_id, &scene_id);
         self.refuse_if_frozen_file(&project_id, &file)?;
         if file.exists() {
@@ -1537,6 +1560,9 @@ impl Store {
         });
         if let Some(stage) = stage {
             record["stage"] = stage;
+        }
+        if let Some(timing_reference) = timing_reference {
+            record["timing_reference"] = timing_reference;
         }
         let body = json!({
             "project_id": project_id,
@@ -1575,6 +1601,17 @@ impl Store {
         if let Some(stage) = &stage {
             refusals.extend(stage.refusal_codes.iter().cloned());
         }
+        // TIMING-01: a record carrying a timing_reference block
+        // earns the timing verdict the same way — refusal codes
+        // merge into `refusals`, and the measured findings
+        // (declared vs actual digest, byte count, marker census)
+        // land in `timing_findings`.
+        let timing = record
+            .get("timing_reference")
+            .map(|t| self.timing_verdict(&project_id, t));
+        if let Some(timing) = &timing {
+            refusals.extend(timing.refusal_codes.iter().map(|c| c.to_string()));
+        }
         let mut verdict = json!({
             "scene_id": scene_id,
             "valid": refusals.is_empty(),
@@ -1583,7 +1620,191 @@ impl Store {
         if let Some(stage) = stage {
             verdict["stage_findings"] = json!(stage.findings);
         }
+        if let Some(timing) = timing {
+            verdict["timing_findings"] = json!(timing.findings);
+        }
         Ok(verdict)
+    }
+
+    /// `meister_scene_timing_get` (TIMING-01): the consumption
+    /// contract for the viseme bake — the scene's timing
+    /// reference read back as a `meister-timing-map/1` document:
+    /// the audio reference (path as authored, resolved path,
+    /// SHA-256, byte count) and the marker map at the exact
+    /// millisecond offsets it was authored at. The file's bytes
+    /// are re-hashed at read: a missing file or a digest
+    /// mismatch is a typed refusal (the timing verdict's first
+    /// code, every code named in the message), never a silent
+    /// retime. The file is hashed, never decoded or played:
+    /// the AUDIO SILENCE RULE binds this surface absolutely.
+    pub fn get_scene_timing(&self, args: &Value) -> StoreResult<Value> {
+        let project_id = arg_id(args, "project_id")?;
+        let scene_id = arg_id(args, "scene_id")?;
+        self.read_project(&project_id)?;
+        let file = self.scene_file(&project_id, &scene_id);
+        let record = read_json_file(&file)?.ok_or_else(|| {
+            StoreError::new(
+                "not_found",
+                format!("scene {scene_id} not found in {project_id}"),
+            )
+        })?;
+        let reference = record.get("timing_reference").ok_or_else(|| {
+            StoreError::new(
+                "timing_reference_absent",
+                format!("scene {scene_id} carries no timing reference"),
+            )
+        })?;
+        let timing = self.timing_verdict(&project_id, reference);
+        if let Some(code) = timing.refusal_codes.first() {
+            return Err(StoreError::new(
+                code,
+                format!(
+                    "scene {scene_id}: timing reference check failed ({})",
+                    timing.refusal_codes.join(", ")
+                ),
+            ));
+        }
+        Ok(json!({
+            "scene_id": scene_id,
+            "format": "meister-timing-map/1",
+            "audio": {
+                "path": reference["audio"]["path"],
+                "resolved_path": timing.resolved_path,
+                "sha256": reference["audio"]["sha256"],
+                "bytes": timing.audio_bytes,
+            },
+            "markers": reference["markers"],
+            "hash_verified": true,
+        }))
+    }
+
+    /// The TIMING-01 verdict over one stored timing reference:
+    /// structural re-checks (a record may have been authored
+    /// behind the server's back) plus the live reference check —
+    /// the named audio file is read and hashed, and its digest
+    /// must equal the recorded one. Relative paths resolve
+    /// against the project directory; absolute paths stand as
+    /// authored. Findings carry the measured values either way.
+    fn timing_verdict(&self, project_id: &str, reference: &Value) -> TimingVerdict {
+        let mut verdict = TimingVerdict::new();
+        let audio = reference.get("audio");
+        let path = audio
+            .and_then(|a| a.get("path"))
+            .and_then(Value::as_str)
+            .unwrap_or("");
+        let declared = audio
+            .and_then(|a| a.get("sha256"))
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_lowercase();
+        let shape_ok = reference.is_object()
+            && !path.is_empty()
+            && declared.len() == 64
+            && declared.chars().all(|c| c.is_ascii_hexdigit());
+        if !shape_ok {
+            verdict.refuse("timing_reference_malformed");
+        }
+        // The audio row: resolve, read, hash — or name why not.
+        let resolved = if Path::new(path).is_absolute() {
+            PathBuf::from(path)
+        } else {
+            self.project_dir(project_id).join(path)
+        };
+        verdict.resolved_path = resolved.display().to_string();
+        let (audio_status, actual_sha256, audio_bytes) = if !shape_ok {
+            ("malformed", None, None)
+        } else {
+            match fs::read(&resolved) {
+                Err(_) => {
+                    verdict.refuse("timing_reference_file_missing");
+                    ("missing", None, None)
+                }
+                Ok(data) => {
+                    let count = data.len() as u64;
+                    if data.len() > MAX_TIMING_AUDIO_BYTES {
+                        verdict.refuse("timing_reference_too_large");
+                        ("too_large", None, Some(count))
+                    } else {
+                        let digest = sha256_hex(&data);
+                        if digest == declared {
+                            ("verified", Some(digest), Some(count))
+                        } else {
+                            verdict.refuse("timing_reference_hash_mismatch");
+                            ("mismatch", Some(digest), Some(count))
+                        }
+                    }
+                }
+            }
+        };
+        verdict.audio_bytes = audio_bytes;
+        verdict.findings.push(json!({
+            "row": "audio",
+            "status": audio_status,
+            "path": path,
+            "resolved_path": verdict.resolved_path,
+            "declared_sha256": declared,
+            "actual_sha256": actual_sha256,
+            "bytes": audio_bytes,
+        }));
+        // The markers row: names unique, kinds in the
+        // vocabulary, offsets bounded integers — re-checked
+        // here, not trusted from define.
+        let mut problems: Vec<&'static str> = Vec::new();
+        let mut note_problem = |code: &'static str| {
+            if !problems.contains(&code) {
+                problems.push(code);
+            }
+        };
+        let mut marker_count = 0usize;
+        match reference.get("markers").and_then(Value::as_array) {
+            Some(markers) => {
+                marker_count = markers.len();
+                if marker_count > MAX_TIMING_MARKERS {
+                    note_problem("timing_marker_malformed");
+                }
+                let mut names = BTreeSet::new();
+                for marker in markers {
+                    if !marker.is_object() {
+                        note_problem("timing_marker_malformed");
+                        continue;
+                    }
+                    match marker.get("name").and_then(Value::as_str) {
+                        Some(name)
+                            if !name.is_empty() && name.chars().count() <= MAX_NAME_CHARS =>
+                        {
+                            if !names.insert(name) {
+                                note_problem("timing_marker_duplicate_name");
+                            }
+                        }
+                        _ => note_problem("timing_marker_malformed"),
+                    }
+                    match marker.get("kind").and_then(Value::as_str) {
+                        Some(kind) if TIMING_MARKER_KINDS.contains(&kind) => {}
+                        _ => note_problem("timing_marker_kind_unknown"),
+                    }
+                    match marker.get("offset_ms").and_then(Value::as_i64) {
+                        Some(ms) if (0..=MAX_TIMING_OFFSET_MS).contains(&ms) => {}
+                        _ => note_problem("timing_marker_offset_invalid"),
+                    }
+                }
+            }
+            None => note_problem("timing_marker_malformed"),
+        }
+        for code in &problems {
+            verdict.refuse(code);
+        }
+        let marker_status = if problems.is_empty() {
+            "ok"
+        } else {
+            "problems"
+        };
+        verdict.findings.push(json!({
+            "row": "markers",
+            "status": marker_status,
+            "count": marker_count,
+            "problems": problems,
+        }));
+        verdict
     }
 
     /// `meister_level_compose` (SYS-09), structural half: author
@@ -2204,6 +2425,26 @@ impl Store {
                     "verdict_hash_mismatch",
                     format!(
                         "subject {record_id}: the pack pins {sha} but the record now hashes {current}"
+                    ),
+                ));
+            }
+            // TIMING-01: freeze validation includes the timing
+            // reference check — a scene whose audio reference no
+            // longer verifies is never adopted against a retimed
+            // or missing file; the refusal is the timing
+            // verdict's first code, with every code named.
+            let timing_codes: Vec<&'static str> = match record.get("timing_reference") {
+                Some(reference) if record["record_type"].as_str() == Some("meister_scene") => {
+                    self.timing_verdict(&project_id, reference).refusal_codes
+                }
+                _ => Vec::new(),
+            };
+            if let Some(code) = timing_codes.first() {
+                return Err(StoreError::new(
+                    code,
+                    format!(
+                        "subject {record_id}: timing reference check failed ({})",
+                        timing_codes.join(", ")
                     ),
                 ));
             }
@@ -5346,6 +5587,133 @@ fn scene_refusals(graph: &Value) -> Vec<String> {
 }
 
 // ----------------------------------------------------------------
+// TIMING-01 — audio as timing reference in scene metadata.
+//
+// Ruled 2026-12-01 (OpenToonz walk, Item 17): the sound-column
+// mechanism stays rejected — no scene format grows an audio
+// mixer — but a scene may carry a timing reference: an audio
+// FILE named by path + SHA-256, plus a marker map (dialogue
+// lines, beats, cue points at integer millisecond offsets), as
+// production metadata in the scene record. The reference is
+// metadata only: no code path in meister decodes or plays the
+// file (the AUDIO SILENCE RULE binds absolutely); the bytes
+// are hashed, never heard. The consumer is the viseme bake,
+// which reads the map through `meister_scene_timing_get`
+// (meister-timing-map/1) and aligns its cues against the
+// markers — `dialogue` markers name dialogue lines, the
+// bake's join key. A reference whose hash no longer matches
+// the file on disk fails loudly at scene_validate, at the
+// timing read, and at freeze (verdict adoption) — never a
+// silent retime.
+//
+// `timing_reference_shape` is the define-time half (bounded,
+// typed fields — a scene may be authored before its audio
+// exists on this machine). The validate-time half is
+// `Store::timing_verdict`: structural re-checks plus the live
+// hash check, reported as refusal codes and `timing_findings`.
+
+const MAX_TIMING_MARKERS: usize = 1024;
+const MAX_TIMING_OFFSET_MS: i64 = 86_400_000;
+const MAX_TIMING_PATH_CHARS: usize = 1024;
+/// The read bound for the reference check: the file is hashed
+/// whole, so the hash input is bounded like every other
+/// caller-enforced bound in this store (cf. asset intake's
+/// 32 MiB source bound; audio runs longer, so the bound does).
+const MAX_TIMING_AUDIO_BYTES: usize = 512 * 1024 * 1024;
+/// Marker kinds: the map's whole vocabulary.
+const TIMING_MARKER_KINDS: [&str; 3] = ["dialogue", "beat", "cue"];
+
+/// The validate-time TIMING-01 verdict: refusal codes (merged
+/// into the scene verdict's refusals by the caller) plus the
+/// findings array — the audio row carries declared vs actual
+/// digest and the byte count, the markers row the count and
+/// every problem code found.
+struct TimingVerdict {
+    refusal_codes: Vec<&'static str>,
+    findings: Vec<Value>,
+    resolved_path: String,
+    audio_bytes: Option<u64>,
+}
+
+impl TimingVerdict {
+    fn new() -> TimingVerdict {
+        TimingVerdict {
+            refusal_codes: Vec::new(),
+            findings: Vec::new(),
+            resolved_path: String::new(),
+            audio_bytes: None,
+        }
+    }
+
+    fn refuse(&mut self, code: &'static str) {
+        if !self.refusal_codes.contains(&code) {
+            self.refusal_codes.push(code);
+        }
+    }
+}
+
+/// The define-time TIMING-01 shape: an audio object naming a
+/// non-empty path and a 64-hex digest, and a bounded marker
+/// array whose entries carry a unique name, a kind in the
+/// vocabulary, and an integer offset in range. No floats in
+/// records (the estate convention): a fractional offset is a
+/// malformed record, not a rounding opportunity.
+fn timing_reference_shape(reference: &Value) -> StoreResult<()> {
+    let audio = reference
+        .get("audio")
+        .filter(|v| v.is_object())
+        .ok_or_else(|| StoreError::invalid_record("timing_reference audio must be an object"))?;
+    req_text(audio, "path", MAX_TIMING_PATH_CHARS)?;
+    let sha = req_text(audio, "sha256", MAX_ID_CHARS)?;
+    if sha.len() != 64 || !sha.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(StoreError::invalid_record(
+            "timing_reference audio sha256 must be 64 hex characters",
+        ));
+    }
+    let markers = reference
+        .get("markers")
+        .and_then(Value::as_array)
+        .ok_or_else(|| StoreError::invalid_record("timing_reference markers must be an array"))?;
+    if markers.len() > MAX_TIMING_MARKERS {
+        return Err(StoreError::new(
+            "bound_exceeded",
+            format!(
+                "timing_reference has {} markers, over the bound of {MAX_TIMING_MARKERS}",
+                markers.len()
+            ),
+        ));
+    }
+    let mut names = BTreeSet::new();
+    for marker in markers {
+        if !marker.is_object() {
+            return Err(StoreError::invalid_record(
+                "timing_reference markers must be objects",
+            ));
+        }
+        let name = req_text(marker, "name", MAX_NAME_CHARS)?;
+        if !names.insert(name.clone()) {
+            return Err(StoreError::invalid_record(format!(
+                "timing marker {name} is declared twice"
+            )));
+        }
+        let kind = req_text(marker, "kind", MAX_ID_CHARS)?;
+        if !TIMING_MARKER_KINDS.contains(&kind.as_str()) {
+            return Err(StoreError::invalid_record(format!(
+                "timing marker kind {kind} is not dialogue, beat or cue"
+            )));
+        }
+        match marker.get("offset_ms").and_then(Value::as_i64) {
+            Some(ms) if (0..=MAX_TIMING_OFFSET_MS).contains(&ms) => {}
+            _ => {
+                return Err(StoreError::invalid_record(format!(
+                    "timing marker {name} offset_ms must be an integer in 0..={MAX_TIMING_OFFSET_MS}"
+                )));
+            }
+        }
+    }
+    Ok(())
+}
+
 // STAGE-01 — the STAGE scene idiom as executable law.
 //
 // The idiom, as ruled (D-1658, Owner, 2026-11-16): a continuous
@@ -7781,6 +8149,289 @@ mod tests {
             .unwrap();
         assert_eq!(verdict["valid"], true);
         assert_eq!(verdict["refusals"], json!([]));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    // ---------- TIMING-01: audio as timing reference ----------
+
+    fn voice_file(root: &Path) -> (PathBuf, String) {
+        let dir = root.join("fixtures");
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("voice.wav");
+        let bytes = b"timing-reference voice fixture bytes";
+        fs::write(&file, bytes).unwrap();
+        (file, sha256_hex(bytes))
+    }
+
+    fn timing_reference(audio: &Path, sha: &str) -> Value {
+        json!({
+            "audio": {"path": audio.display().to_string(), "sha256": sha},
+            "markers": [
+                {"name": "line-001", "offset_ms": 1500, "kind": "dialogue"},
+                {"name": "beat-01", "offset_ms": 0, "kind": "beat"},
+                {"name": "cue-door", "offset_ms": 2750, "kind": "cue"}
+            ]
+        })
+    }
+
+    fn timed_scene_args(scene_id: &str, reference: Value) -> Value {
+        let mut args = scene_args(scene_id, three_node_graph());
+        args["timing_reference"] = reference;
+        args
+    }
+
+    #[test]
+    fn a_timed_scene_defines_validates_and_reads_its_map_back() {
+        let (store, root, _source) = scaffolded("timing-readback");
+        let (voice, sha) = voice_file(&root);
+        let body = store
+            .define_scene(&timed_scene_args(
+                "gatehouse",
+                timing_reference(&voice, &sha),
+            ))
+            .unwrap();
+        assert_eq!(body["status"], "candidate");
+        let verdict = store
+            .validate_scene(&json!({"project_id": "first-light",
+                                    "scene_id": "gatehouse"}))
+            .unwrap();
+        assert_eq!(verdict["valid"], true, "verdict: {verdict}");
+        let audio_row = verdict["timing_findings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["row"] == "audio")
+            .expect("audio finding")
+            .clone();
+        assert_eq!(audio_row["status"], "verified");
+        assert_eq!(audio_row["actual_sha256"], sha.as_str());
+        // The consumption contract: the map reads back with the
+        // markers at exactly the offsets they were authored at.
+        let map = store
+            .get_scene_timing(&json!({"project_id": "first-light",
+                                      "scene_id": "gatehouse"}))
+            .unwrap();
+        assert_eq!(map["format"], "meister-timing-map/1");
+        assert_eq!(map["hash_verified"], true);
+        assert_eq!(map["audio"]["sha256"], sha.as_str());
+        let markers = map["markers"].as_array().unwrap();
+        assert_eq!(markers.len(), 3);
+        assert_eq!(markers[0]["name"], "line-001");
+        assert_eq!(markers[0]["offset_ms"], 1500);
+        assert_eq!(markers[0]["kind"], "dialogue");
+        assert_eq!(markers[2]["name"], "cue-door");
+        assert_eq!(markers[2]["offset_ms"], 2750);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_project_relative_audio_path_resolves_against_the_project_dir() {
+        let (store, root, _source) = scaffolded("timing-relative");
+        let dir = root.join("first-light/audio");
+        fs::create_dir_all(&dir).unwrap();
+        let bytes = b"relative voice bytes";
+        fs::write(dir.join("voice.wav"), bytes).unwrap();
+        let reference = json!({
+            "audio": {"path": "audio/voice.wav", "sha256": sha256_hex(bytes)},
+            "markers": [{"name": "line-001", "offset_ms": 250, "kind": "dialogue"}]
+        });
+        store
+            .define_scene(&timed_scene_args("gatehouse", reference))
+            .unwrap();
+        let map = store
+            .get_scene_timing(&json!({"project_id": "first-light",
+                                      "scene_id": "gatehouse"}))
+            .unwrap();
+        assert_eq!(map["hash_verified"], true);
+        assert_eq!(map["markers"][0]["offset_ms"], 250);
+        assert!(
+            map["audio"]["resolved_path"]
+                .as_str()
+                .unwrap()
+                .ends_with("first-light/audio/voice.wav"),
+            "map: {map}"
+        );
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn freeze_refuses_a_tampered_timing_reference_and_adopts_the_restored_one() {
+        let (store, root, _source) = scaffolded("timing-freeze");
+        let (voice, sha) = voice_file(&root);
+        store
+            .define_scene(&timed_scene_args(
+                "gatehouse",
+                timing_reference(&voice, &sha),
+            ))
+            .unwrap();
+        // The verdict pack pins the record's current canonical
+        // hash, read from the stored record itself.
+        let record_file = root.join("first-light/scenes/gatehouse.json");
+        let record: Value =
+            serde_json::from_str(&fs::read_to_string(&record_file).unwrap()).unwrap();
+        let pin = record_hash(&record);
+        let adopt = |store: &Store| {
+            store.record_verdict(&json!({
+                "envelope": envelope(),
+                "project_id": "first-light",
+                "pack_id": "pack-timing",
+                "decision_ref": "TIMING-01 freeze control",
+                "ruling": "adopt",
+                "subjects": [{"record_id": "rec-scene-gatehouse", "sha256": pin}],
+            }))
+        };
+        // Tampered: the reference no longer verifies, so
+        // adoption is refused with the hash-mismatch code — the
+        // scene is never frozen against a retimed file.
+        fs::write(&voice, b"tampered voice bytes").unwrap();
+        let err = adopt(&store).unwrap_err();
+        assert_eq!(err.code, "timing_reference_hash_mismatch");
+        // Restored byte-for-byte: adoption proceeds.
+        fs::write(&voice, b"timing-reference voice fixture bytes").unwrap();
+        let body = adopt(&store).unwrap();
+        assert_eq!(body["ruling"], "adopt");
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    // ---------- TIMING-01: adversarial ----------
+
+    #[test]
+    fn adv_a_tampered_audio_file_fails_validation_and_the_timing_read() {
+        let (store, root, _source) = scaffolded("timing-tamper");
+        let (voice, sha) = voice_file(&root);
+        store
+            .define_scene(&timed_scene_args(
+                "gatehouse",
+                timing_reference(&voice, &sha),
+            ))
+            .unwrap();
+        fs::write(&voice, b"tampered voice bytes").unwrap();
+        let verdict = store
+            .validate_scene(&json!({"project_id": "first-light",
+                                    "scene_id": "gatehouse"}))
+            .unwrap();
+        assert_eq!(verdict["valid"], false);
+        assert!(
+            verdict["refusals"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r == "timing_reference_hash_mismatch"),
+            "verdict: {verdict}"
+        );
+        let err = store
+            .get_scene_timing(&json!({"project_id": "first-light",
+                                      "scene_id": "gatehouse"}))
+            .unwrap_err();
+        assert_eq!(err.code, "timing_reference_hash_mismatch");
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn adv_a_missing_audio_file_is_a_named_refusal_not_a_silent_pass() {
+        let (store, root, _source) = scaffolded("timing-missing");
+        let (voice, sha) = voice_file(&root);
+        store
+            .define_scene(&timed_scene_args(
+                "gatehouse",
+                timing_reference(&voice, &sha),
+            ))
+            .unwrap();
+        fs::remove_file(&voice).unwrap();
+        let verdict = store
+            .validate_scene(&json!({"project_id": "first-light",
+                                    "scene_id": "gatehouse"}))
+            .unwrap();
+        assert_eq!(verdict["valid"], false);
+        assert!(
+            verdict["refusals"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r == "timing_reference_file_missing"),
+            "verdict: {verdict}"
+        );
+        let err = store
+            .get_scene_timing(&json!({"project_id": "first-light",
+                                      "scene_id": "gatehouse"}))
+            .unwrap_err();
+        assert_eq!(err.code, "timing_reference_file_missing");
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn adv_a_hand_edited_record_with_duplicate_marker_names_is_refused() {
+        let (store, root, _source) = scaffolded("timing-dupe");
+        let (voice, sha) = voice_file(&root);
+        let mut reference = timing_reference(&voice, &sha);
+        reference["markers"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"name": "line-001", "offset_ms": 4000, "kind": "cue"}));
+        let dir = root.join("first-light/scenes");
+        fs::create_dir_all(&dir).unwrap();
+        let record = json!({"record_type": "meister_scene",
+               "project_id": "first-light", "scene_id": "dupe",
+               "status": "candidate", "envelope": envelope(),
+               "graph": three_node_graph(), "timing_reference": reference});
+        fs::write(dir.join("dupe.json"), record.to_string()).unwrap();
+        let verdict = store
+            .validate_scene(&json!({"project_id": "first-light",
+                                    "scene_id": "dupe"}))
+            .unwrap();
+        assert_eq!(verdict["valid"], false);
+        assert!(
+            verdict["refusals"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r == "timing_marker_duplicate_name"),
+            "verdict: {verdict}"
+        );
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn adv_define_refuses_malformed_timing_references() {
+        let (store, root, _source) = scaffolded("timing-shape");
+        let (voice, sha) = voice_file(&root);
+        // A digest that is not 64 hex characters.
+        let mut bad = timing_reference(&voice, &sha);
+        bad["audio"]["sha256"] = json!("not-a-digest");
+        assert!(store.define_scene(&timed_scene_args("s1", bad)).is_err());
+        // A marker kind outside the vocabulary.
+        let mut bad = timing_reference(&voice, &sha);
+        bad["markers"][0]["kind"] = json!("solo");
+        assert!(store.define_scene(&timed_scene_args("s2", bad)).is_err());
+        // A negative offset.
+        let mut bad = timing_reference(&voice, &sha);
+        bad["markers"][0]["offset_ms"] = json!(-5);
+        assert!(store.define_scene(&timed_scene_args("s3", bad)).is_err());
+        // A fractional offset — no floats in records.
+        let mut bad = timing_reference(&voice, &sha);
+        bad["markers"][0]["offset_ms"] = json!(1500.5);
+        assert!(store.define_scene(&timed_scene_args("s4", bad)).is_err());
+        // A marker name declared twice.
+        let mut bad = timing_reference(&voice, &sha);
+        bad["markers"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"name": "beat-01", "offset_ms": 10, "kind": "beat"}));
+        assert!(store.define_scene(&timed_scene_args("s5", bad)).is_err());
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_scene_without_a_timing_reference_has_no_timing_read() {
+        let (store, root, _source) = scaffolded("timing-absent");
+        store
+            .define_scene(&scene_args("plain", three_node_graph()))
+            .unwrap();
+        let err = store
+            .get_scene_timing(&json!({"project_id": "first-light",
+                                      "scene_id": "plain"}))
+            .unwrap_err();
+        assert_eq!(err.code, "timing_reference_absent");
         let _ = fs::remove_dir_all(&root);
     }
 

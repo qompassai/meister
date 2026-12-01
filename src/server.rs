@@ -154,7 +154,8 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
         return group_not_loaded(&spec, profile);
     }
     // Rung 1 made Groups 1–2 real; Rung 2 adds system_define
-    // (SYS-02..07), scene_define/scene_validate (SYS-08), and
+    // (SYS-02..07), scene_define/scene_validate (SYS-08),
+    // scene_timing_get (TIMING-01), and
     // level_compose's structural half (SYS-09; its narrative
     // fields still refuse until Rung 3). Every other unlisted
     // group stays a seam.
@@ -169,6 +170,7 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
         "meister_system_define" => store_result(store.define_system(args)),
         "meister_scene_define" => store_result(store.define_scene(args)),
         "meister_scene_validate" => store_result(store.validate_scene(args)),
+        "meister_scene_timing_get" => store_result(store.get_scene_timing(args)),
         "meister_level_compose" => store_result(store.compose_level(args)),
         "meister_dialogue_author" => store_result(store.author_dialogue(args)),
         "meister_dialogue_get" => store_result(store.get_dialogue(args)),

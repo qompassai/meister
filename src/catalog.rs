@@ -237,6 +237,7 @@ pub const PROFILES: &[Profile] = &[
                 "meister_scene_define",
                 "meister_system_define",
                 "meister_scene_validate",
+                "meister_scene_timing_get",
                 "meister_level_compose",
             ],
         },
@@ -521,8 +522,8 @@ pub fn check_declared_profiles() -> Result<(), ProfileError> {
     check_profiles(&tools, PROFILES)
 }
 
-/// The full catalog, in group order. Count: 34 tools (33 group
-/// seams + the live lane check). The >25 count carries its written
+/// The full catalog, in group order. Count: 35 tools (34 group
+/// tools + the live lane check). The >25 count carries its written
 /// reason in COMPLIANCE.md (Tiger Style MCP Rule 1).
 pub fn specs() -> Vec<ToolSpec> {
     vec![
@@ -694,13 +695,14 @@ pub fn specs() -> Vec<ToolSpec> {
             rung: 2,
             record_carrying: true,
             profiles: &[PROFILE_SYSTEMS],
-            description: "Define a scene graph record: nodes, dialogue links, and composition for one scene. An optional stage block carries the STAGE scene idiom (part tables, camera rig, room composition) whose verdict scene_validate returns.",
+            description: "Define a scene graph record: nodes, dialogue links, and composition for one scene. An optional stage block carries the STAGE scene idiom (part tables, camera rig, room composition) whose verdict scene_validate returns. An optional timing_reference block binds an audio file by path + SHA-256 with a named marker map (dialogue, beat, cue at millisecond offsets) as scene metadata (TIMING-01): the reference is metadata only — no audio is decoded or played — and scene_validate verifies it.",
             input: record_input(
                 &[
                     ("project_id", s()),
                     ("scene_id", s()),
                     ("graph", free_obj()),
                     ("stage", free_obj()),
+                    ("timing_reference", free_obj()),
                 ],
                 &["project_id", "scene_id", "graph"],
             ),
@@ -744,7 +746,7 @@ pub fn specs() -> Vec<ToolSpec> {
             rung: 2,
             record_carrying: false,
             profiles: &[PROFILE_SYSTEMS],
-            description: "Validate an authored scene record: malformed shapes are typed refusals, never crashes. A record carrying a stage block also earns the STAGE embeddedness verdict: refusal codes merge into refusals, and every stage finding lands in stage_findings.",
+            description: "Validate an authored scene record: malformed shapes are typed refusals, never crashes. A record carrying a stage block also earns the STAGE embeddedness verdict: refusal codes merge into refusals, and every stage finding lands in stage_findings. A record carrying a timing_reference block also earns the TIMING-01 verdict: the named audio file is re-hashed, refusal codes merge into refusals, and the measured findings land in timing_findings.",
             input: read_input(
                 &[("project_id", s()), ("scene_id", s())],
                 &["project_id", "scene_id"],
@@ -754,6 +756,27 @@ pub fn specs() -> Vec<ToolSpec> {
                 ("valid", boolean()),
                 ("refusals", arr(s())),
                 ("stage_findings", arr(free_obj())),
+                ("timing_findings", arr(free_obj())),
+            ]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_scene_timing_get",
+            group: 3,
+            rung: 2,
+            record_carrying: false,
+            profiles: &[PROFILE_SYSTEMS],
+            description: "Read a scene's timing reference as a meister-timing-map/1 document, the consumption contract for the viseme bake: the audio file reference (path as authored, resolved path, SHA-256, byte count) and the marker map at exact millisecond offsets. The file's bytes are re-hashed at read: a missing file or a digest mismatch is a typed refusal, never a silent retime. The audio is hashed, never decoded or played.",
+            input: read_input(
+                &[("project_id", s()), ("scene_id", s())],
+                &["project_id", "scene_id"],
+            ),
+            output: out_schema(&[
+                ("scene_id", s()),
+                ("format", s()),
+                ("audio", free_obj()),
+                ("markers", arr(free_obj())),
+                ("hash_verified", boolean()),
             ]),
             annotations: read_ann(),
         },
@@ -1278,7 +1301,7 @@ mod tests {
     #[test]
     fn catalog_is_complete_and_bounded() {
         let all = specs();
-        assert_eq!(all.len(), 34);
+        assert_eq!(all.len(), 35);
         // Every group 1..=10 carries at least two tools.
         for group in 1..=10u8 {
             let count = all.iter().filter(|s| s.group == group).count();
@@ -1288,7 +1311,7 @@ mod tests {
         let mut names: Vec<&str> = all.iter().map(|s| s.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 34);
+        assert_eq!(names.len(), 35);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
     }
 
@@ -1420,13 +1443,13 @@ mod tests {
             [
                 ("core", 4),
                 ("canon", 7),
-                ("systems", 8),
+                ("systems", 9),
                 ("narrative", 12),
                 ("assets", 7),
                 ("qa", 10),
                 ("release", 10),
-                ("niflheim-floor", 16),
-                ("full", 34)
+                ("niflheim-floor", 17),
+                ("full", 35)
             ]
         );
         // Core is four tools, all read-only.
