@@ -177,6 +177,16 @@ fn discover_and_list_serve_the_full_annotated_surface() {
             annotations["openWorldHint"].is_boolean(),
             "{name} lacks openWorldHint"
         );
+        // The honesty marker (dual-usability census M1): while
+        // any tool was a seam its served definition carried
+        // `_meta: {"seam": true, "rung": N}`. With every tool
+        // real since 2026-12-01, no served definition may carry
+        // the marker; a future seam must arrive marked, and this
+        // assertion is where that shows up.
+        assert!(
+            tool["_meta"]["seam"].is_null(),
+            "{name} is served with a seam marker"
+        );
     }
 }
 
@@ -195,21 +205,49 @@ fn lane_check_allows_sfw_qompass_over_the_wire() {
 }
 
 #[test]
-fn sfw_envelope_reaches_the_seam() {
-    // A Group 6 seam (Rung 6): the allowed envelope still
-    // falls through the gate to the seam error, unchanged by
-    // Rungs 1-3. (Groups 3-5 became real at Rungs 2-3.)
-    let req = call(
+fn sfw_envelope_reaches_the_handler() {
+    // Was `sfw_envelope_reaches_the_seam` while Group 6 was a
+    // seam. Since Rungs 6/8 landed (2026-12-01) the allowed
+    // envelope reaches the real handler: create the project,
+    // then the rating records over the wire and the summary
+    // reflects it.
+    // Dependent calls run in separate sessions over one store:
+    // the wire dispatches pipelined requests concurrently.
+    let store = fresh_store();
+    let cwd = std::env::temp_dir();
+    let create = call(
+        1,
+        "meister_project_create",
+        serde_json::json!({"envelope": envelope("sfw", "qompass"),
+                           "project_id": "p1", "name": "P1",
+                           "engine": "bevy", "genre_pack": "puzzle"}),
+    );
+    let resps = rpc_store(&cwd, &store, &[&discover(), &create]);
+    assert_ne!(resps[1]["result"]["isError"], true, "create: {resps:?}");
+    let rate = call(
         1,
         "meister_rating_record",
         serde_json::json!({"envelope": envelope("sfw", "qompass"),
-                           "project_id": "p1"}),
+                           "project_id": "p1", "scheme": "esrb",
+                           "rating": "Teen",
+                           "descriptors": ["Fantasy Violence"]}),
     );
-    let resps = rpc(&[&discover(), &req]);
-    assert_eq!(resps[1]["result"]["isError"], true);
+    let resps = rpc_store(&cwd, &store, &[&discover(), &rate]);
+    assert_ne!(resps[1]["result"]["isError"], true, "rating: {resps:?}");
     let body = result_json(&resps[1]);
-    assert_eq!(body["error"]["code"], "not_implemented");
-    assert_eq!(body["error"]["rung"], 6);
+    assert_eq!(body["scheme"], "esrb");
+    assert_eq!(body["rating"], "Teen");
+    let summary = call(
+        1,
+        "meister_content_summary",
+        serde_json::json!({"project_id": "p1"}),
+    );
+    let resps = rpc_store(&cwd, &store, &[&discover(), &summary]);
+    let body = result_json(&resps[1]);
+    assert!(
+        body["summary"].as_str().unwrap_or("").contains("Teen"),
+        "summary: {body}"
+    );
 }
 
 // ---------- adversarial ----------

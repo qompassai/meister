@@ -17,7 +17,9 @@
 //! state of the surface without calling it. The flag clears per
 //! tool as that tool's handler becomes real, and a catalog test
 //! pins the exact seam set so the marker cannot drift from the
-//! dispatch reality it describes.
+//! dispatch reality it describes. The last twelve seams (Groups
+//! 6, 8, 9, 10) became real the same day; the pinned set is now
+//! empty and the contract stands guard over any future seam.
 //!
 //! Record-carrying tools take an `envelope` argument — the lane
 //! stamp of the record they carry (`record_id`, `origin_lane`,
@@ -949,7 +951,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 6: Content standards and accessibility (Rung 6) ----
         ToolSpec {
             name: "meister_rating_record",
-            seam: true,
+            seam: false,
             group: 6,
             rung: 6,
             record_carrying: true,
@@ -969,7 +971,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_accessibility_check",
-            seam: true,
+            seam: false,
             group: 6,
             rung: 6,
             record_carrying: false,
@@ -987,7 +989,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_content_summary",
-            seam: true,
+            seam: false,
             group: 6,
             rung: 6,
             record_carrying: false,
@@ -1084,6 +1086,18 @@ pub fn specs() -> Vec<ToolSpec> {
                     ("subjects", arr(free_obj())),
                     ("ruling", s_enum(&["adopt", "send_back", "quarantine"])),
                     ("notes", s()),
+                    (
+                        "screenshots",
+                        arr(obj_schema(
+                            &[
+                                ("scene_id", s()),
+                                ("camera", s()),
+                                ("tick", integer()),
+                                ("size", s()),
+                            ],
+                            &["scene_id", "camera", "tick"],
+                        )),
+                    ),
                 ],
                 &[
                     "project_id",
@@ -1099,7 +1113,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 8: Playtest and QA (Rung 6) ----
         ToolSpec {
             name: "meister_playtest_define",
-            seam: true,
+            seam: false,
             group: 8,
             rung: 6,
             record_carrying: true,
@@ -1118,7 +1132,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_replay_check",
-            seam: true,
+            seam: false,
             group: 8,
             rung: 6,
             record_carrying: false,
@@ -1137,7 +1151,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_defect_record",
-            seam: true,
+            seam: false,
             group: 8,
             rung: 6,
             record_carrying: true,
@@ -1183,7 +1197,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 9: Build and release handoff (Rung 8) ----
         ToolSpec {
             name: "meister_channel_list",
-            seam: true,
+            seam: false,
             group: 9,
             rung: 8,
             record_carrying: false,
@@ -1195,7 +1209,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_release_prepare",
-            seam: true,
+            seam: false,
             group: 9,
             rung: 8,
             record_carrying: true,
@@ -1210,7 +1224,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_preflight_run",
-            seam: true,
+            seam: false,
             group: 9,
             rung: 8,
             record_carrying: false,
@@ -1226,7 +1240,7 @@ pub fn specs() -> Vec<ToolSpec> {
         // ---- Group 10: Channel credentials and sessions (Rung 8) ----
         ToolSpec {
             name: "meister_account_register",
-            seam: true,
+            seam: false,
             group: 10,
             rung: 8,
             record_carrying: true,
@@ -1246,7 +1260,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_account_inspect",
-            seam: true,
+            seam: false,
             group: 10,
             rung: 8,
             record_carrying: false,
@@ -1267,7 +1281,7 @@ pub fn specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "meister_account_verify",
-            seam: true,
+            seam: false,
             group: 10,
             rung: 8,
             record_carrying: false,
@@ -1376,23 +1390,14 @@ mod tests {
     /// tools whose handlers are not built yet. When a tool becomes
     /// real its name leaves this list in the same change that
     /// clears its marker; a name here without `seam: true` (or a
-    /// marker without a name here) fails this test.
+    /// marker without a name here) fails this test. The twelve
+    /// Rung 6/8 seams (Groups 6, 8, 9, 10) became real on
+    /// 2026-12-01 (dual-usability census M1); the set is empty
+    /// and this test now guards that no tool regresses to a seam
+    /// without the regression being a deliberate, listed act.
     #[test]
     fn seam_marker_names_exactly_the_unbuilt_tools() {
-        const EXPECTED_SEAMS: &[&str] = &[
-            "meister_account_inspect",
-            "meister_account_register",
-            "meister_account_verify",
-            "meister_accessibility_check",
-            "meister_channel_list",
-            "meister_content_summary",
-            "meister_defect_record",
-            "meister_playtest_define",
-            "meister_preflight_run",
-            "meister_rating_record",
-            "meister_release_prepare",
-            "meister_replay_check",
-        ];
+        const EXPECTED_SEAMS: &[&str] = &[];
         let marked: Vec<&str> = specs()
             .into_iter()
             .filter(|s| s.seam)

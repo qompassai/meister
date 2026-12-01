@@ -7,10 +7,13 @@
 //! 2. Every other catalog tool dispatches after the lane gate.
 //!    For a record-carrying tool the lane gate (see `lane`) runs
 //!    FIRST, before any handler logic: a refusal returns the
-//!    typed lane error; an allowed envelope proceeds. Since
-//!    Rung 1 the Group 1–2 tools are real implementations over
-//!    the on-disk record store (see `store`); the remaining
-//!    groups are typed seams naming their rung.
+//!    typed lane error; an allowed envelope proceeds. All ten
+//!    groups are real implementations over the on-disk record
+//!    store (see `store`) since Rungs 6 and 8 landed on
+//!    2026-12-01; the seam answer remains only as the fail-closed
+//!    fallback for a spec born before its handler, and the
+//!    catalog's `seam` marker (see `catalog`) names any such
+//!    tool in its served definition.
 //! 3. An unknown name returns `unknown tool` as an `isError`
 //!    result (execution failure, never a protocol error — Tiger
 //!    Style MCP Rule 6).
@@ -155,10 +158,11 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
     }
     // Rung 1 made Groups 1–2 real; Rung 2 adds system_define
     // (SYS-02..07), scene_define/scene_validate (SYS-08),
-    // scene_timing_get (TIMING-01), and
-    // level_compose's structural half (SYS-09; its narrative
-    // fields still refuse until Rung 3). Every other unlisted
-    // group stays a seam.
+    // scene_timing_get (TIMING-01), and level_compose (SYS-09,
+    // structural half; NAR-04 landed its narrative half — an
+    // earlier version of this comment claimed otherwise).
+    // Rungs 6 and 8 (2026-12-01) made the last groups real:
+    // every catalog tool now has a dispatch arm.
     let store = Store::from_env();
     match name {
         "meister_project_create" => store_result(store.create_project(args)),
@@ -183,6 +187,23 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
         "meister_asset_intake" => store_result(store.asset_intake(args)),
         "meister_asset_chain_get" => store_result(store.asset_chain_get(args)),
         "meister_asset_route" => store_result(store.asset_route(args)),
+        // Rungs 6 and 8 (2026-12-01, dual-usability census M1):
+        // the QA and release groups are real store-backed
+        // handlers. No catalog tool falls through to the seam
+        // answer any more; the fallback stays as the fail-closed
+        // answer for any future spec born before its handler.
+        "meister_rating_record" => store_result(store.record_rating(args)),
+        "meister_accessibility_check" => store_result(store.accessibility_check(args)),
+        "meister_content_summary" => store_result(store.content_summary(args)),
+        "meister_playtest_define" => store_result(store.define_playtest(args)),
+        "meister_replay_check" => store_result(store.replay_check(args)),
+        "meister_defect_record" => store_result(store.record_defect(args)),
+        "meister_channel_list" => store_result(store.list_channels(args)),
+        "meister_release_prepare" => store_result(store.prepare_release(args)),
+        "meister_preflight_run" => store_result(store.run_preflight(args)),
+        "meister_account_register" => store_result(store.register_account(args)),
+        "meister_account_inspect" => store_result(store.inspect_account(args)),
+        "meister_account_verify" => store_result(store.verify_account(args)),
         _ => seam_result(&spec),
     }
 }
@@ -282,36 +303,44 @@ mod tests {
     }
 
     #[test]
-    fn allowed_envelope_reaches_the_seam() {
-        // A Group 6 seam (Rung 6): the allowed envelope falls
-        // through the gate to the seam error, unchanged.
-        // (Groups 3-5 became real at Rungs 2-3.)
-        let args = json!({"envelope": good_envelope(),
-                          "project_id": "first-light"});
-        let result = call_tool(full(), "meister_rating_record", &args);
-        assert!(result.is_error.unwrap_or(false));
-        let body = result_json(&result);
-        assert_eq!(body["error"]["code"], "not_implemented");
-        assert_eq!(body["error"]["rung"], 6);
-    }
-
-    #[test]
-    fn marked_seam_tool_answers_as_a_seam() {
-        // Planted control for the honesty marker (dual-usability
-        // census M1): while a tool carries `seam: true`, calling
-        // it must answer the typed seam error — the marker and
-        // the dispatch reality agree, or this test fails.
-        let spec = catalog::spec_named("meister_rating_record").expect("the spec");
-        assert!(spec.seam, "rating_record must be marked while unbuilt");
+    fn allowed_envelope_reaches_the_handler() {
+        // Was `allowed_envelope_reaches_the_seam` while Group 6
+        // was a seam. Since Rungs 6/8 landed (2026-12-01) the
+        // allowed envelope reaches the real handler: against the
+        // empty default store root the rating call answers the
+        // store's not_found — never the seam error.
         let args = json!({"envelope": good_envelope(),
                           "project_id": "first-light",
                           "scheme": "esrb", "rating": "Teen"});
         let result = call_tool(full(), "meister_rating_record", &args);
         assert!(result.is_error.unwrap_or(false));
-        assert_eq!(result_json(&result)["error"]["code"], "not_implemented");
-        // And a real tool carries no marker.
-        let real = catalog::spec_named("meister_project_create").expect("the spec");
-        assert!(!real.seam);
+        let body = result_json(&result);
+        assert_eq!(body["error"]["code"], "not_found");
+    }
+
+    #[test]
+    fn no_catalog_tool_answers_as_a_seam() {
+        // The flipped honesty control (dual-usability census
+        // M1): the marker's planted control proved a marked tool
+        // answers as a seam before its build; with every tool
+        // built, NO catalog tool may answer with the seam error,
+        // and no spec may carry the marker. A future seam must
+        // arrive marked and listed, or this test fails.
+        for spec in catalog::specs() {
+            assert!(!spec.seam, "{} regressed to a seam unlisted", spec.name);
+            let args = if spec.record_carrying {
+                json!({"envelope": good_envelope()})
+            } else {
+                json!({})
+            };
+            let result = call_tool(full(), spec.name, &args);
+            let body = result_json(&result);
+            assert_ne!(
+                body["error"]["code"], "not_implemented",
+                "{} answered as a seam",
+                spec.name
+            );
+        }
     }
 
     #[test]
