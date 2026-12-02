@@ -150,20 +150,39 @@ fn validate_source(doc: &Value) -> CineResult<()> {
             "embedded document format {embedded_format} != declared format {format}"
         )));
     }
-    // The embedded document's own freeze hash: an object with a
-    // `hash` field (the frozen-source shape). String consistency
-    // only — recomputing the source's hash is its own gate tool's
-    // job (SPEC §3).
-    let embedded_freeze = embedded
-        .get("freeze")
+    // The embedded document's own freeze hash: read from the
+    // embedded freeze block's `hash` field OR its `sha256` field
+    // (SPEC §3 amendment, 2026-12-02: `torogao-paired-scene/1`
+    // stamps `freeze.sha256`). If both are present they must
+    // agree. String consistency only — recomputing the source's
+    // hash is its own gate tool's job (SPEC §3).
+    let freeze_block = embedded.get("freeze");
+    let hash_field = freeze_block
         .and_then(|f| f.get("hash"))
-        .and_then(Value::as_str)
-        .ok_or_else(|| {
-            CineError::source_freeze("embedded document carries no freeze.hash".to_string())
-        })?;
+        .and_then(Value::as_str);
+    let sha256_field = freeze_block
+        .and_then(|f| f.get("sha256"))
+        .and_then(Value::as_str);
+    let embedded_freeze = match (hash_field, sha256_field) {
+        (Some(h), Some(s)) => {
+            if h != s {
+                return Err(CineError::source_freeze(format!(
+                    "embedded freeze.hash {h} != embedded freeze.sha256 {s}"
+                )));
+            }
+            h
+        }
+        (Some(h), None) => h,
+        (None, Some(s)) => s,
+        (None, None) => {
+            return Err(CineError::source_freeze(
+                "embedded document carries no freeze.hash or freeze.sha256".to_string(),
+            ));
+        }
+    };
     if embedded_freeze != declared_freeze {
         return Err(CineError::source_freeze(format!(
-            "embedded freeze.hash {embedded_freeze} != declared source freeze {declared_freeze}"
+            "embedded freeze hash {embedded_freeze} != declared source freeze {declared_freeze}"
         )));
     }
     Ok(())

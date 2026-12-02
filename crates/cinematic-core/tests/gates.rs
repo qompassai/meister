@@ -146,6 +146,54 @@ fn refusal_source_format() {
 }
 
 #[test]
+fn hard_decimal_leaf_survives_freeze_reparse_recheck() {
+    // Regression for Defect D2 (2026-12-02): a 17-significant-digit
+    // decimal leaf in the embedded source document (the class found
+    // in the real paired scene's clip channels) must survive
+    // freeze -> serialise -> reparse -> re-check. Without
+    // serde_json's `float_roundtrip` feature the default parser
+    // lands 1 ulp away on reparse and the frozen document refuses
+    // CINE-FREEZE-MISMATCH.
+    let mut doc = base_doc("linear");
+    doc["source"]["document"]["probe"] = json!(-4.4638367792237764e-08);
+    let frozen = freeze_document(&doc).expect("freezes");
+    let text = serialize_canonical(&frozen);
+    assert!(
+        text.contains("-4.4638367792237764e-8") || text.contains("-4.4638367792237764e-08"),
+        "serialised leaf keeps its hard decimal form: {text}"
+    );
+    let reparsed: Value = serde_json::from_str(&text).expect("frozen document reparses");
+    assert_eq!(canonical_hash(&reparsed), canonical_hash(&frozen));
+    validate(&reparsed).expect("reparsed frozen document re-checks");
+}
+
+#[test]
+fn source_freeze_sha256_only_passes() {
+    // Regression for Defect D1 (2026-12-02): a source document
+    // whose freeze block carries `sha256` only (the
+    // torogao-paired-scene/1 shape) passes the source check.
+    let mut doc = base_doc("linear");
+    let hash = doc["source"]["document"]["freeze"]["hash"]
+        .as_str()
+        .expect("hash present")
+        .to_string();
+    doc["source"]["document"]["freeze"] = json!({"sha256": hash});
+    validate(&doc).expect("sha256-only source freeze passes");
+    // Both present and agreeing also passes.
+    let mut both = doc.clone();
+    let hash2 = both["source"]["freeze"]
+        .as_str()
+        .expect("declared")
+        .to_string();
+    both["source"]["document"]["freeze"] = json!({"hash": hash2, "sha256": hash2});
+    validate(&both).expect("agreeing hash+sha256 passes");
+    // Both present but disagreeing refuses by name.
+    let mut disagree = both.clone();
+    disagree["source"]["document"]["freeze"]["sha256"] = json!("0".repeat(64));
+    assert_eq!(code_of(&disagree), "CINE-SOURCE-FREEZE");
+}
+
+#[test]
 fn refusal_source_freeze() {
     let mut doc = base_doc("linear");
     doc["source"]["document"]["freeze"]["hash"] = json!("0".repeat(64));

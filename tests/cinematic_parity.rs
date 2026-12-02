@@ -14,7 +14,7 @@ use serde_json::Value;
 /// relative path with POSIX separators, excluding `target/` and
 /// `PINS.txt`; per file feed the relative path as UTF-8, one NUL
 /// byte, the raw file bytes, one NUL byte).
-const CRATE_TREE_HASH: &str = "83240dda5592a492bb65f4ac6e3de67acf2a1c124b64fdb9f3dfaea80f09534c";
+const CRATE_TREE_HASH: &str = "7836963fafdb0192456328244490d0bb713c8df25263de4045713146fae8cbfb";
 /// Frozen hash of `fixtures/parity-shot.json` (SPEC §7).
 const PARITY_FROZEN_HASH: &str = "cbcf0cb6a092ea162f43b43b1f4fed3719dcbf4243035e47722ba0dbcdebb239";
 /// Manifest hash of the parity fixture (SPEC §7).
