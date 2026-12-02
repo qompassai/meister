@@ -31,6 +31,7 @@ mod lane;
 mod pack;
 mod server;
 mod store;
+mod style_canon;
 mod teach;
 
 use std::process::ExitCode;

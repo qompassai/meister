@@ -148,6 +148,25 @@ and `ink-json/1` emitters and Group 4 gains
 Groups 6 and 8–10. Record:
 records/m2-renpy-vn/M2-RECORD.md.
 
+M1 status (2026-12-01): style-canon/1 landed (host-gap plan
+item M1; the format lumen/torogao/meister all load, frozen by
+originals-audit C-04). No tool is added — the surface stays
+35. `meister_system_define` gains the fixed kind value
+`style_canon`: the record's spec is a style-canon/1 document,
+validated fail-closed at define time under the format's SC1
+loader law (named refusals `SC1-E-*`, freeze recomputed over
+a Python-exact canonical JSON so the reference implementation
+and this one verify each other's freezes). `meister_emit`
+gains the `style-canon-clip/1` emitter: a frozen canon record
+compiles to a `torogao-motion-clip/2` document (sparse keys,
+Hermite tangents). The C-04 gate corpus is the fixture set at
+`tests/fixtures/style-canon/`; the parity battery re-ran
+against the landed surface verdict-identical (E1–E8 8/8,
+round-trip cycle exact at 0.4167 s), with E4/E6 carried
+UNVALIDATED by name, as at C-04. Format document:
+docs/STYLE-CANON-1.md. Record:
+records/style-canon/meister_style_canon.json.
+
 Rung 3 status: Groups 4–5 are real (dialogue, reactions,
 story arcs, level narrative composition, deterministic
 playtest), and the freeze/emit pair is real

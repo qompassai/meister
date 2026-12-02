@@ -523,12 +523,13 @@ fn record_hash(record: &Value) -> String {
     sha256_hex(canonical_json(record).as_bytes())
 }
 
-/// The emitters this build carries (EMT-01..03).
-pub(crate) const EMITTERS: [&str; 4] = [
+/// The emitters this build carries (EMT-01..03, M2, M1).
+pub(crate) const EMITTERS: [&str; 5] = [
     "bevy-rust-content/1",
     "bevy-shell/1",
     "ink-json/1",
     "renpy-vn/1",
+    "style-canon-clip/1",
 ];
 
 /// Escape a string into a Rust string literal body.
@@ -2847,6 +2848,7 @@ impl Store {
         match emitter {
             "renpy-vn/1" => return self.render_renpy(project_id, records, set_hash),
             "ink-json/1" => return self.render_ink_json(project_id, records),
+            "style-canon-clip/1" => return self.render_style_canon_clip(records),
             _ => {}
         }
         let mut modules: Vec<(String, String, String)> = records
@@ -3027,6 +3029,60 @@ channel = \"nightly-2026-10-30\"
             "story.ink.json".to_string(),
             format!("{}\n", canonical_json(&doc)),
         )])
+    }
+
+    /// The `style-canon-clip/1` emitter (M1): each subject must
+    /// be a frozen `style_canon` system record; its spec — the
+    /// canon document, validated at define time under the SC1
+    /// loader law — is compiled to a `torogao-motion-clip/2`
+    /// document by `crate::style_canon`. One file per canon,
+    /// named for its `canon_id`, ordered by `canon_id`. The
+    /// clip's freeze date is the canon's own freeze date, so an
+    /// emission is a pure function of the frozen records. Any
+    /// other subject kind refuses by name (`subject_kind`), and
+    /// a canon whose channels carry no performance term refuses
+    /// with its SC1 code at compile time.
+    fn render_style_canon_clip(
+        &self,
+        records: &[(String, Value)],
+    ) -> StoreResult<Vec<(String, String)>> {
+        let mut canons: Vec<&Value> = Vec::with_capacity(records.len());
+        for (_, record) in records {
+            if record["record_type"].as_str() != Some("meister_system")
+                || record["kind"].as_str() != Some(crate::style_canon::SYSTEM_KIND)
+            {
+                return Err(StoreError::new(
+                    "subject_kind",
+                    format!(
+                        "emitter {} takes style_canon system records only; subject {} is {}",
+                        crate::style_canon::EMITTER,
+                        record["envelope"]["record_id"].as_str().unwrap_or("?"),
+                        record["record_type"].as_str().unwrap_or("?"),
+                    ),
+                ));
+            }
+            canons.push(&record["spec"]);
+        }
+        canons.sort_by(|a, b| {
+            a["canon_id"]
+                .as_str()
+                .unwrap_or("")
+                .cmp(b["canon_id"].as_str().unwrap_or(""))
+        });
+        let mut files = Vec::with_capacity(canons.len());
+        for canon in canons {
+            let date = canon["freeze"]["date"].as_str().unwrap_or("");
+            let clip = crate::style_canon::compile_canon(canon, date)
+                .map_err(|e| StoreError::new(e.code, e.message))?;
+            files.push((
+                format!(
+                    "{}.clip.json",
+                    canon["canon_id"].as_str().unwrap_or("canon")
+                ),
+                format!("{}\n", canonical_json(&clip)),
+            ));
+        }
+        Ok(files)
     }
 
     /// Emitter `renpy-vn/1` (M2): the subjects as a runnable
@@ -7280,9 +7336,12 @@ fn census_references(
     (references, duplicate_ids)
 }
 
-/// The six system kinds (SYS-02..07). The catalog's
-/// `meister_system_define` kind enum is these plus
-/// `pack::PACK_SYSTEM_KIND` (RPG-01), the carrier for pack records.
+/// The seven system kinds (SYS-02..07 plus style-canon/1). The
+/// catalog's `meister_system_define` kind enum is these plus
+/// `pack::PACK_SYSTEM_KIND` (RPG-01), the carrier for pack
+/// records. `style_canon` (M1, 2026-12-01) carries a
+/// style-canon/1 document as the record's spec, validated under
+/// the SC1 loader law by `crate::style_canon`.
 pub(crate) const SYSTEM_KINDS: &[&str] = &[
     "schedule",
     "flags",
@@ -7290,6 +7349,7 @@ pub(crate) const SYSTEM_KINDS: &[&str] = &[
     "economy",
     "state_machine",
     "minigame",
+    "style_canon",
 ];
 
 const MAX_FLAGS: usize = 1_024;
@@ -7332,6 +7392,9 @@ fn validate_system_spec(kind: &str, spec: &Value, flags: &BTreeSet<String>) -> S
         "economy" => validate_economy_spec(spec),
         "schedule" => validate_schedule_spec(spec, flags),
         "minigame" => validate_minigame_spec(spec),
+        "style_canon" => {
+            crate::style_canon::validate_canon(spec).map_err(|e| StoreError::new(e.code, e.message))
+        }
         _ => Err(StoreError::invalid(format!("unknown system kind {kind}"))),
     }
 }
@@ -12676,6 +12739,129 @@ mod tests {
             .unwrap();
         let err = store
             .emit(&emit_args("renpy-vn/1", "vn-x", json!(["rec-cast-warden"])))
+            .unwrap_err();
+        assert_eq!(err.code, "subject_kind");
+    }
+
+    // ---------- SC1: style-canon/1 (M1 landing) ----------
+
+    fn style_canon_fixture(name: &str) -> Value {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/style-canon")
+            .join(name);
+        let text = std::fs::read_to_string(&path)
+            .unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
+        serde_json::from_str(&text).unwrap_or_else(|e| panic!("parse {name}: {e}"))
+    }
+
+    fn define_style_canon(store: &Store, record_id: &str, spec: Value) {
+        store
+            .define_system(&json!({"envelope": env_id(record_id),
+            "project_id": "first-light", "system_id": "style-beat5",
+            "kind": "style_canon", "spec": spec}))
+            .unwrap();
+    }
+
+    #[test]
+    fn style_canon_define_freeze_emit_compiles_the_beat5_clip() {
+        let (store, _root, emit_root) = emit_store("sc1");
+        define_style_canon(&store, "rec-canon", style_canon_fixture("canon-beat5.json"));
+        // Emit before the freeze refuses: frozen records only.
+        let err = store
+            .emit(&emit_args(
+                "style-canon-clip/1",
+                "canon-out",
+                json!(["rec-canon"]),
+            ))
+            .unwrap_err();
+        assert_eq!(err.code, "subject_unfrozen");
+        store
+            .record_verdict(&verdict_args(
+                "pack-1",
+                "adopt",
+                json!([subject_now(&store, "first-light", "rec-canon")]),
+            ))
+            .unwrap();
+        let body = store
+            .emit(&emit_args(
+                "style-canon-clip/1",
+                "canon-out",
+                json!(["rec-canon"]),
+            ))
+            .unwrap();
+        assert_eq!(body["file_count"], 1);
+        let text =
+            fs::read_to_string(emit_root.join("canon-out/beat5-11099555.clip.json")).unwrap();
+        let clip: Value = serde_json::from_str(&text).unwrap();
+        // The landed surface reproduces the C-04 evidence clip's
+        // motion exactly: same register hash, channels, keys,
+        // values and tangents (the module parity test walks it
+        // field by field; here the counts and hash pin it).
+        let evidence = style_canon_fixture("clip-beat5.json");
+        assert_eq!(clip["rig"], evidence["rig"]);
+        assert_eq!(clip["channels"], evidence["channels"]);
+        assert_eq!(
+            clip["channels"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|c| c["keys"].as_array().unwrap().len())
+                .sum::<usize>(),
+            280
+        );
+        // A second identical emit is byte-identical.
+        store
+            .emit(&emit_args(
+                "style-canon-clip/1",
+                "canon-out",
+                json!(["rec-canon"]),
+            ))
+            .unwrap();
+        let again =
+            fs::read_to_string(emit_root.join("canon-out/beat5-11099555.clip.json")).unwrap();
+        assert_eq!(text, again);
+    }
+
+    #[test]
+    fn adv_style_canon_define_refuses_a_malformed_canon_by_name() {
+        let (store, _root) = nar_store("sc1-adv");
+        // The planted malformed canon of the landing gate: the
+        // beat-5 canon with its cycle claimed below the atlas
+        // floor (r = 0.24 < 0.30), freeze and all.
+        let err = store
+            .define_system(&json!({"envelope": env_id("rec-canon-bad"),
+            "project_id": "first-light", "system_id": "style-bad",
+            "kind": "style_canon",
+            "spec": style_canon_fixture("control-cycle-below-floor.json")}))
+            .unwrap_err();
+        assert_eq!(err.code, "SC1-E-CYCLE-FLOOR");
+        assert!(err.message.contains("SC1-E-CYCLE-FLOOR"));
+        // And a tampered freeze refuses as a freeze, by name.
+        let err = store
+            .define_system(&json!({"envelope": env_id("rec-canon-bad2"),
+            "project_id": "first-light", "system_id": "style-bad2",
+            "kind": "style_canon",
+            "spec": style_canon_fixture("control-freeze-mismatch.json")}))
+            .unwrap_err();
+        assert_eq!(err.code, "SC1-E-FREEZE");
+    }
+
+    #[test]
+    fn adv_style_canon_emit_refuses_a_non_canon_subject() {
+        let (store, _root, _emit_root) = emit_store("sc1-adv2");
+        store
+            .record_verdict(&verdict_args(
+                "pack-1",
+                "adopt",
+                json!([subject_now(&store, "first-light", "rec-cast-warden")]),
+            ))
+            .unwrap();
+        let err = store
+            .emit(&emit_args(
+                "style-canon-clip/1",
+                "canon-x",
+                json!(["rec-cast-warden"]),
+            ))
             .unwrap_err();
         assert_eq!(err.code, "subject_kind");
     }

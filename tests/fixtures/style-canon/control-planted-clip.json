@@ -1,0 +1,638 @@
+{
+ "format": "torogao-motion-clip/2",
+ "name": "style-canon/planted-cadence-control",
+ "rate": {
+  "num": 60,
+  "den": 1
+ },
+ "range": {
+  "start": 0,
+  "end": 99
+ },
+ "rig": "875bf5a9819c2be2158518890ee9ed03d090f6d234d5ea5c478f3d95599d3783",
+ "channels": [
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamAngleX",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamAngleY",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.41811385307061383
+    },
+    {
+     "frame": 8,
+     "interp": "cubic",
+     "value": 1.9890437907365468,
+     "out_tangent": -0.04370479853238862,
+     "in_tangent": -0.04370479853238862
+    },
+    {
+     "frame": 16,
+     "interp": "cubic",
+     "value": -0.41582338163551813,
+     "out_tangent": -0.40897706221458846,
+     "in_tangent": -0.40897706221458846
+    },
+    {
+     "frame": 24,
+     "interp": "cubic",
+     "value": -1.9021130325903073,
+     "out_tangent": 0.12920428618240898,
+     "in_tangent": 0.12920428618240898
+    },
+    {
+     "frame": 32,
+     "interp": "cubic",
+     "value": 0.8134732861515994,
+     "out_tangent": 0.3819660112501042,
+     "in_tangent": 0.3819660112501042
+    },
+    {
+     "frame": 40,
+     "interp": "cubic",
+     "value": 1.7320508075688783,
+     "out_tangent": -0.20905692653530616,
+     "in_tangent": -0.20905692653530616
+    },
+    {
+     "frame": 48,
+     "interp": "cubic",
+     "value": -1.1755705045849456,
+     "out_tangent": -0.3382612127177127,
+     "in_tangent": -0.3382612127177127
+    },
+    {
+     "frame": 56,
+     "interp": "cubic",
+     "value": -1.4862896509547883,
+     "out_tangent": 0.2797727760321773,
+     "in_tangent": 0.2797727760321773
+    },
+    {
+     "frame": 64,
+     "interp": "cubic",
+     "value": 1.486289650954787,
+     "out_tangent": 0.27977277603217776,
+     "in_tangent": 0.27977277603217776
+    },
+    {
+     "frame": 72,
+     "interp": "cubic",
+     "value": 1.1755705045849472,
+     "out_tangent": -0.3382612127177125,
+     "in_tangent": -0.3382612127177125
+    },
+    {
+     "frame": 80,
+     "interp": "cubic",
+     "value": -1.7320508075688754,
+     "out_tangent": -0.2090569265353046,
+     "in_tangent": -0.2090569265353046
+    },
+    {
+     "frame": 88,
+     "interp": "cubic",
+     "value": -0.8134732861516061,
+     "out_tangent": 0.38196601125011365,
+     "in_tangent": 0.38196601125011365
+    },
+    {
+     "frame": 96,
+     "interp": "cubic",
+     "value": 1.9021130325903066,
+     "out_tangent": 0.12920428618241053,
+     "in_tangent": 0.12920428618241053
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 1.9021130325903077,
+     "in_tangent": -0.10836433775460819
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamAngleZ",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBodyAngleX",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBodyAngleY",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBodyAngleZ",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBreath",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamEyeLOpen",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamEyeROpen",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamEyeLSmile",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamEyeRSmile",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBrowLY",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBrowRY",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamMouthOpenY",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamMouthForm",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamMouthX",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamHairSway1",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamHairSway2",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamHairSway3",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBreastL",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBreastR",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBreastY",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBreastApart",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamEyeRoll",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamEyeCross",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  }
+ ],
+ "op_log": [
+  {
+   "seq": 0,
+   "actor": "agent",
+   "op": "compiled by style_canon.py (C-04 grammar->clip compiler) from style-canon/1 canon planted-cadence-control freeze e04dec410a23255d64a903903044f790edefedeecd2e620f861cede74ff6ae72",
+   "session": "commission-C-04-20261130"
+  }
+ ],
+ "freeze": {
+  "band": "tier2-1e-6",
+  "compiler": "style_canon.py grammar->clip compiler (C-04)",
+  "date": "2026-11-30",
+  "sha256": "9aafd685c47afd1df14eb37130eba956f7d18e574b2edda3d6e690c86ec18c7d"
+ }
+}

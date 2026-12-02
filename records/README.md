@@ -98,3 +98,19 @@ STAGE-01's checks transcribe the ruled embeddedness bar
 Niflheim scene rounds' convicted and cured forms (C1–C7,
 S15–S18). Rung 5 items that change no served definition
 get no record.
+
+## style-canon/
+
+The style-canon/1 landing (host-gap plan item M1,
+2026-12-01), same envelope and convention.
+`meister_style_canon.json` is the promotion of
+`meister_system_define` (the kind enum gains the fixed
+value `style_canon`, the carrier for style-canon/1 canon
+records) and the birth of the landing's artefacts, pinning
+`src/style_canon.rs` (the SC1 loader law + grammar→clip
+compiler), `docs/STYLE-CANON-1.md` (the frozen format
+document), the C-04 reference implementation carried at
+`scripts/style-canon/style_canon.py`, and the gate corpus's
+locked canon. `meister_emit`'s served definition did not
+change (the `style-canon-clip/1` emitter is a fixed string
+input), so it gets no record.

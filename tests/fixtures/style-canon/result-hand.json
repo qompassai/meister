@@ -1,0 +1,158 @@
+{
+ "reference": "ref-segment.mp4",
+ "candidate": "cand-hand.mp4",
+ "spec": {
+  "expected_frames": 100,
+  "expected_fps": 60,
+  "duration_tolerance_frames": 1,
+  "loop": false,
+  "loop_period_frames": 25,
+  "loop_tolerance_frac": 0.12,
+  "motion_corr_min": 0.5,
+  "direction_tolerance_deg": 45.0,
+  "motion_mag_ratio": [
+   0.4,
+   2.5
+  ],
+  "expression_corr_min": 0.4,
+  "palette_max_distance": 0.35,
+  "framing_center_max_dist": 0.15,
+  "framing_area_ratio": [
+   0.5,
+   2.0
+  ],
+  "max_dead_fraction": 0.2
+ },
+ "ref_probe": {
+  "frames": 100,
+  "fps": 60.0,
+  "width": 1920,
+  "height": 1080,
+  "source": "ffprobe"
+ },
+ "cand_probe": {
+  "frames": 100,
+  "fps": 60.0,
+  "width": 1280,
+  "height": 720,
+  "source": "ffprobe"
+ },
+ "frames_sampled": {
+  "reference": 100,
+  "candidate": 100
+ },
+ "items": [
+  {
+   "id": "E1",
+   "name": "duration_exactness",
+   "verdict": "PASS",
+   "measured": {
+    "candidate_frames": 100,
+    "expected_frames": 100,
+    "candidate_fps": 60.0,
+    "expected_fps": 60,
+    "probe_source": "ffprobe"
+   },
+   "thresholds": {
+    "tolerance_frames": 1
+   }
+  },
+  {
+   "id": "E2",
+   "name": "loop_period",
+   "verdict": "FAIL",
+   "measured": {
+    "reference_period": 18,
+    "candidate_period": 13,
+    "target_period": 25
+   },
+   "thresholds": {
+    "tolerance_frames": 3.0
+   }
+  },
+  {
+   "id": "E3",
+   "name": "motion_profile",
+   "verdict": "FAIL",
+   "measured": {
+    "mag_curve_corr": -0.0555,
+    "ref_mean_flow": 0.0948,
+    "cand_mean_flow": 0.1988,
+    "mag_ratio": 2.0967,
+    "direction_diff_deg": 56.77,
+    "ref_direction_deg": -178.63,
+    "cand_direction_deg": -121.86
+   },
+   "thresholds": {
+    "motion_corr_min": 0.5,
+    "direction_tolerance_deg": 45.0,
+    "motion_mag_ratio": [
+     0.4,
+     2.5
+    ]
+   }
+  },
+  {
+   "id": "E4",
+   "name": "expression_arc",
+   "verdict": "UNVALIDATED",
+   "measured": {
+    "ref_face_hit_rate": 0.88,
+    "cand_face_hit_rate": 1.0,
+    "overlay": "ov-hand/overlay_expression.png"
+   },
+   "thresholds": {
+    "note": "face detection failed plausibility validation (hit rate / box size); per face-state skill section 2 the numbers are not trusted"
+   }
+  },
+  {
+   "id": "E5",
+   "name": "palette",
+   "verdict": "FAIL",
+   "measured": {
+    "bhattacharyya": 0.9078,
+    "chi_square": 680.3926
+   },
+   "thresholds": {
+    "palette_max_distance_bhattacharyya": 0.35
+   }
+  },
+  {
+   "id": "E6",
+   "name": "framing",
+   "verdict": "UNVALIDATED",
+   "measured": {
+    "ref_bbox_hit_rate": 0.84,
+    "cand_bbox_hit_rate": 0.02,
+    "overlay": "ov-hand/overlay_framing.png"
+   },
+   "thresholds": {
+    "note": "subject bbox degenerate or found in <50% of sampled frames; not trusted"
+   }
+  },
+  {
+   "id": "E7",
+   "name": "dead_frames",
+   "verdict": "PASS",
+   "measured": {
+    "blank_frames": 0,
+    "duplicate_frames": 0,
+    "total_frames_sampled": 100,
+    "dead_fraction": 0.0
+   },
+   "thresholds": {
+    "max_dead_fraction": 0.2
+   }
+  },
+  {
+   "id": "E8",
+   "name": "loop_closure",
+   "verdict": "NOT_APPLICABLE",
+   "measured": {},
+   "thresholds": {
+    "note": "spec does not mark this beat as a loop"
+   }
+  }
+ ],
+ "overall": "FAIL"
+}
