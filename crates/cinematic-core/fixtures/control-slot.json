@@ -1,0 +1,134 @@
+{
+  "cuts": [
+    {
+      "frame": 0,
+      "setup": "wide-push"
+    },
+    {
+      "frame": 24,
+      "setup": "close-move"
+    }
+  ],
+  "format": "cinematic-shot/1",
+  "frames": {
+    "end": 48,
+    "start": 0
+  },
+  "rate": {
+    "den": 1,
+    "num": 24
+  },
+  "render": {
+    "contract": "phone-mp4/1",
+    "height": 640,
+    "width": 640
+  },
+  "setups": {
+    "close-move": {
+      "keys": [
+        {
+          "fov_deg": 32.0,
+          "frame": 24,
+          "position": [
+            1.0,
+            1.2,
+            2.0
+          ],
+          "tangent": "linear",
+          "target": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "fov_deg": 32.0,
+          "frame": 47,
+          "position": [
+            2.0,
+            1.2,
+            2.0
+          ],
+          "tangent": "linear",
+          "target": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "wide-push": {
+      "keys": [
+        {
+          "fov_deg": 45.0,
+          "frame": 0,
+          "position": [
+            0.0,
+            1.5,
+            5.0
+          ],
+          "tangent": "smooth",
+          "target": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "fov_deg": 38.0,
+          "frame": 24,
+          "position": [
+            0.0,
+            1.4,
+            3.0
+          ],
+          "tangent": "smooth",
+          "target": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  },
+  "sound_slots": [
+    {
+      "category": "SX-12",
+      "expression_state": null,
+      "frames": {
+        "end": 48,
+        "start": 0
+      },
+      "mode": "loop",
+      "name": "room-tone"
+    },
+    {
+      "category": "SX-03",
+      "expression_state": "not-a-state",
+      "frames": {
+        "end": 20,
+        "start": 10
+      },
+      "mode": "one-shot",
+      "name": "bad-slot"
+    }
+  ],
+  "source": {
+    "document": {
+      "fixture": true,
+      "format": "torogao-motion-clip/2",
+      "freeze": {
+        "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "tool": "fixture",
+        "version": "0"
+      },
+      "rig": "synthetic-fixture-rig/0"
+    },
+    "format": "torogao-motion-clip/2",
+    "freeze": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "kind": "clip"
+  },
+  "title": "parity fixture (mechanism only)"
+}
