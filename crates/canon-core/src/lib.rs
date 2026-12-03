@@ -2,14 +2,16 @@
 //!
 //! This crate is a deliberate, line-faithful port of the deterministic
 //! layer of the Canon-Lock app (`src/lib/canon-core.ts` in
-//! qompassai/canon-lock, fixed build of 2026-11-30, file sha256
-//! fbdc73e8e366f2c1b815653d305140f74a6b20323504804a161ddaf456a28897).
-//! The app remains the public surface of the mechanism; this crate is
-//! the same mechanism in a form estate lanes can call from code or by
-//! hand. A verdict word here means exactly what it means in the app:
-//! ON-MODEL / REVIEW / DRIFT FLAGGED, palette pass >= 0.70, warn
-//! >= 0.45, RGB tolerance 64. PARITY.md carries the contract and the
-//! fixture numbers both implementations must reproduce.
+//! qompassai/canon-lock). The app remains the public surface of the
+//! mechanism; this crate is the same mechanism in a form estate lanes
+//! can call from code or by hand. A verdict word here means exactly
+//! what it means in the app: ON-MODEL / REVIEW / DRIFT FLAGGED,
+//! palette coverage pass >= 0.70, warn >= 0.45, RGB tolerance 64 —
+//! plus, since the 2026-12-02 strengthening (Owner ruling 2026-12-02
+//! 17:03 PT, landed in both implementations in one act): palette
+//! presence (pass >= 0.80, warn >= 0.55) and histogram distance
+//! (pass <= 0.60, warn <= 0.80). PARITY.md carries the contract and
+//! the fixture numbers both implementations must reproduce.
 //!
 //! On top of the app layer this crate adds the two things the fleet
 //! needs and the app does not have: a canon REGISTRY format
@@ -177,6 +179,112 @@ pub fn palette_coverage(candidate: &ImageFacts, bible_palette: &[String], thresh
     if mass > 0.0 { covered / mass } else { 0.0 }
 }
 
+/// Strengthened statistic, term 2 (2026-12-02): per-colour PRESENCE.
+/// The fraction of bible palette colours that appear in the candidate
+/// at all — some candidate colour within `threshold` RGB distance.
+/// Coverage is mass-weighted and one-directional: a candidate that
+/// drops a bible colour entirely and redistributes its mass over the
+/// remaining on-palette colours keeps a high coverage. Presence is
+/// unweighted and counts the absence, whatever the mass. An authored
+/// bible can list a colour the reference art itself never uses (the
+/// Faye fixture bible does), so identity against an authored bible
+/// floors at 5/6, not 1 — the thresholds in PARITY.md are derived
+/// from that evidence.
+pub fn palette_presence(candidate: &ImageFacts, bible_palette: &[String], threshold: f64) -> f64 {
+    if bible_palette.is_empty() {
+        return 0.0;
+    }
+    let cand: Vec<(i32, i32, i32)> = candidate.palette.iter().map(|c| hex_to_rgb(&c.hex)).collect();
+    let mut found = 0usize;
+    for h in bible_palette {
+        let b = hex_to_rgb(h);
+        if cand.iter().any(|c| color_distance(b, *c) <= threshold) {
+            found += 1;
+        }
+    }
+    found as f64 / bible_palette.len() as f64
+}
+
+/// The 4-bit-per-channel quantisation bucket a colour falls in — the
+/// same bucketing extraction uses. A palette entry's hex is its
+/// bucket's average colour, which always lies inside the bucket's
+/// cell, so re-quantising the hex recovers the bucket exactly.
+fn bucket_key(rgb: (i32, i32, i32)) -> (i32, i32, i32) {
+    (rgb.0 >> 4, rgb.1 >> 4, rgb.2 >> 4)
+}
+
+/// Strengthened statistic, term 3 (2026-12-02): HISTOGRAM DISTANCE
+/// between the candidate's and the reference's colour distributions —
+/// total variation distance (half the L1 distance) over quantisation
+/// buckets, each side normalised by its own extracted palette mass.
+/// Unlike coverage there is NO tolerance ball: mass that moved to a
+/// different bucket counts in full, wherever it landed. That is what
+/// makes a channel swap on a near-achromatic palette visible at all:
+/// the swap leaves every swapped colour within tolerance 64 of SOME
+/// bible colour (coverage and presence stay 1.0), but the skin and
+/// accent mass lands in different buckets (Prima: 0.7559). The cost
+/// is sensitivity to legitimate redistribution — same-character
+/// stills measure up to ~0.59 — so the fail line sits at 0.80 and
+/// the warn band routes to review rather than hard-stopping.
+/// Summation runs over bucket keys in sorted order so both
+/// implementations produce the identical float.
+pub fn histogram_distance(reference: &ImageFacts, candidate: &ImageFacts) -> f64 {
+    fn dist_map(facts: &ImageFacts) -> (HashMap<(i32, i32, i32), f64>, f64) {
+        let mut m: HashMap<(i32, i32, i32), f64> = HashMap::new();
+        let mut mass = 0.0f64;
+        for c in &facts.palette {
+            mass += c.fraction;
+            *m.entry(bucket_key(hex_to_rgb(&c.hex))).or_insert(0.0) += c.fraction;
+        }
+        (m, mass)
+    }
+    let (a, ma) = dist_map(reference);
+    let (b, mb) = dist_map(candidate);
+    if ma == 0.0 && mb == 0.0 {
+        return 0.0;
+    }
+    if ma == 0.0 || mb == 0.0 {
+        return 1.0;
+    }
+    let mut keys: Vec<(i32, i32, i32)> = a.keys().chain(b.keys()).copied().collect();
+    keys.sort();
+    keys.dedup();
+    let mut sum = 0.0f64;
+    for k in keys {
+        let x = a.get(&k).copied().unwrap_or(0.0) / ma;
+        let y = b.get(&k).copied().unwrap_or(0.0) / mb;
+        sum += (x - y).abs();
+    }
+    0.5 * sum
+}
+
+/// Verdict thresholds for the strengthened terms (shared with the
+/// app; see PARITY.md for the evidence they were derived from).
+pub const PRESENCE_PASS: f64 = 0.80;
+pub const PRESENCE_WARN: f64 = 0.55;
+pub const HISTOGRAM_PASS: f64 = 0.60;
+pub const HISTOGRAM_WARN: f64 = 0.80;
+
+pub fn presence_status(presence: f64) -> CheckStatus {
+    if presence >= PRESENCE_PASS {
+        CheckStatus::Pass
+    } else if presence >= PRESENCE_WARN {
+        CheckStatus::Warn
+    } else {
+        CheckStatus::Fail
+    }
+}
+
+pub fn histogram_status(distance: f64) -> CheckStatus {
+    if distance <= HISTOGRAM_PASS {
+        CheckStatus::Pass
+    } else if distance <= HISTOGRAM_WARN {
+        CheckStatus::Warn
+    } else {
+        CheckStatus::Fail
+    }
+}
+
 // ---------------------------------------------------------------------
 // Deterministic checks + verdict aggregation — port of canon-core.ts.
 // ---------------------------------------------------------------------
@@ -269,6 +377,26 @@ pub fn deterministic_checks(
             bible.palette.join(", ")
         ),
     });
+    let presence = palette_presence(candidate, &bible.palette, 64.0);
+    checks.push(DeterministicCheck {
+        id: "palette-presence".into(),
+        label: "Palette presence".into(),
+        status: presence_status(presence),
+        detail: format!(
+            "{:.0}% of the bible palette colours appear in the candidate",
+            presence * 100.0
+        ),
+    });
+    let hist = histogram_distance(reference, candidate);
+    checks.push(DeterministicCheck {
+        id: "histogram-distance".into(),
+        label: "Histogram distance".into(),
+        status: histogram_status(hist),
+        detail: format!(
+            "histogram distance {:.4} between candidate and reference colour distributions (0 = identical)",
+            hist
+        ),
+    });
     checks.push(DeterministicCheck {
         id: "candidate-palette".into(),
         label: "Candidate palette (measured)".into(),
@@ -342,6 +470,9 @@ pub struct DriftReport {
     pub canon_hash: String,
     pub candidate: String,
     pub coverage: f64,
+    pub presence: f64,
+    /// None when no reference image was supplied (palette-only path).
+    pub histogram_distance: Option<f64>,
     pub checks: Vec<DeterministicCheck>,
     pub overall: OverallVerdict,
 }
@@ -353,6 +484,8 @@ pub fn drift_report(
     candidate_label: &str,
 ) -> DriftReport {
     let coverage = palette_coverage(candidate_facts, &entry.bible.palette, 64.0);
+    let presence = palette_presence(candidate_facts, &entry.bible.palette, 64.0);
+    let hist = reference_facts.map(|rf| histogram_distance(rf, candidate_facts));
     let mut checks = Vec::new();
     match reference_facts {
         Some(rf) => {
@@ -360,8 +493,9 @@ pub fn drift_report(
         }
         None => {
             // Palette-only path: no local reference image, so the
-            // dimensions/alpha checks are reported as not-run info
-            // rather than silently skipped (fail-closed honesty).
+            // dimensions/alpha/histogram checks are reported as
+            // not-run info rather than silently skipped (fail-closed
+            // honesty). Presence is bible-only and still runs.
             checks.push(DeterministicCheck {
                 id: "palette-coverage".into(),
                 label: "Palette coverage".into(),
@@ -378,6 +512,15 @@ pub fn drift_report(
                 ),
             });
             checks.push(DeterministicCheck {
+                id: "palette-presence".into(),
+                label: "Palette presence".into(),
+                status: presence_status(presence),
+                detail: format!(
+                    "{:.0}% of the bible palette colours appear in the candidate",
+                    presence * 100.0
+                ),
+            });
+            checks.push(DeterministicCheck {
                 id: "dimensions".into(),
                 label: "Dimensions".into(),
                 status: CheckStatus::Info,
@@ -386,6 +529,12 @@ pub fn drift_report(
             checks.push(DeterministicCheck {
                 id: "alpha".into(),
                 label: "Transparency".into(),
+                status: CheckStatus::Info,
+                detail: "not run — no reference image available on this host".into(),
+            });
+            checks.push(DeterministicCheck {
+                id: "histogram-distance".into(),
+                label: "Histogram distance".into(),
                 status: CheckStatus::Info,
                 detail: "not run — no reference image available on this host".into(),
             });
@@ -404,6 +553,8 @@ pub fn drift_report(
         canon_hash: entry.canon_hash.clone(),
         candidate: candidate_label.to_string(),
         coverage,
+        presence,
+        histogram_distance: hist,
         checks,
         overall,
     }
@@ -789,6 +940,77 @@ mod tests {
         let facts2 = extract_image_facts(&px2, 720, 1, 6);
         let cov2 = palette_coverage(&facts2, &bible().palette, 64.0);
         assert!(cov2 < 0.45, "shifted twin must fail, got {}", cov2);
+    }
+
+    fn facts_of(runs: &[(u8, u8, u8, usize)]) -> ImageFacts {
+        let mut px = Vec::new();
+        let total: usize = runs.iter().map(|r| r.3).sum();
+        for &(r, g, b, n) in runs {
+            for _ in 0..n {
+                px.extend_from_slice(&[r, g, b, 255]);
+            }
+        }
+        extract_image_facts(&px, total as u32, 1, 6)
+    }
+
+    /// STRENGTHENING CONTROL (2026-12-02): presence sees a dropped
+    /// bible colour that coverage cannot. Dropping Faye's gold
+    /// hairpin and redistributing its mass over the remaining
+    /// on-palette colours keeps coverage at 1.0 while presence
+    /// falls to 5/6.
+    #[test]
+    fn presence_sees_a_dropped_colour_coverage_cannot() {
+        let dropped = facts_of(&[
+            (193, 39, 45, 400),
+            (242, 201, 160, 260),
+            (31, 51, 80, 200),
+            (245, 239, 226, 100),
+            (14, 124, 123, 40),
+        ]);
+        let cov = palette_coverage(&dropped, &bible().palette, 64.0);
+        assert!(cov >= 0.99, "coverage {cov}");
+        let pres = palette_presence(&dropped, &bible().palette, 64.0);
+        assert!((pres - 5.0 / 6.0).abs() < 1e-12, "presence {pres}");
+        let full = facts_of(&[
+            (193, 39, 45, 400),
+            (242, 201, 160, 250),
+            (31, 51, 80, 200),
+            (245, 239, 226, 100),
+            (14, 124, 123, 30),
+            (227, 179, 65, 20),
+        ]);
+        assert_eq!(palette_presence(&full, &bible().palette, 64.0), 1.0);
+        assert_eq!(palette_presence(&full, &[], 64.0), 0.0);
+    }
+
+    /// STRENGTHENING CONTROL (2026-12-02): the previously invisible
+    /// drift class — an R<->B channel swap on a near-achromatic
+    /// palette (the Prima plant). Coverage stays in the pass band
+    /// (every swapped colour lands within tolerance 64 of SOME bible
+    /// colour); the histogram term sees the displaced mass and must
+    /// land it in the warn band or worse, never pass-clean.
+    #[test]
+    fn channel_swap_on_achromatic_palette_is_seen_by_histogram() {
+        // grey 35%, skin 35%, pale blue 20%, red accent 10%.
+        let base: [(u8, u8, u8, usize); 4] = [
+            (200, 200, 200, 350),
+            (240, 200, 170, 350),
+            (180, 200, 235, 200),
+            (200, 30, 40, 100),
+        ];
+        let swapped: Vec<(u8, u8, u8, usize)> =
+            base.iter().map(|&(r, g, b, n)| (b, g, r, n)).collect();
+        let ref_facts = facts_of(&base);
+        let cand_facts = facts_of(&swapped);
+        let bible_palette: Vec<String> =
+            ref_facts.palette.iter().map(|c| c.hex.clone()).collect();
+        let cov = palette_coverage(&cand_facts, &bible_palette, 64.0);
+        assert!(cov >= 0.70, "coverage should stay blind here, got {cov}");
+        let pres = palette_presence(&cand_facts, &bible_palette, 64.0);
+        assert!(pres < 1.0, "the red accent's swap must cost presence, got {pres}");
+        let tv = histogram_distance(&ref_facts, &cand_facts);
+        assert!(tv > HISTOGRAM_PASS, "histogram must not pass a channel swap, got {tv}");
+        assert_eq!(histogram_distance(&ref_facts, &ref_facts), 0.0);
     }
 
     fn entry() -> CanonEntry {

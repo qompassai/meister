@@ -94,6 +94,11 @@ fn cmd_check(args: &[String]) -> Result<(), String> {
         println!("canon check — {} (canon {})", report.character, &report.canon_hash[..12]);
         println!("candidate: {}", report.candidate);
         println!("palette coverage: {:.4}", report.coverage);
+        println!("palette presence: {:.4}", report.presence);
+        match report.histogram_distance {
+            Some(d) => println!("histogram distance: {:.4}", d),
+            None => println!("histogram distance: not run (no reference)"),
+        }
         for c in &report.checks {
             println!(
                 "  [{:>4}] {:<6} {} — {}",
