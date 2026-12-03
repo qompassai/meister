@@ -1,0 +1,19 @@
+[package]
+name = "canon-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Canon-Lock fleet core: deterministic character-canon drift checks and the surgical canon-amendment protocol. MECHANISM ONLY - this crate contains no character content. Verdict semantics are parity-locked to the Canon-Lock app's src/lib/canon-core.ts (see PARITY.md)."
+
+[[bin]]
+name = "canon-lock"
+path = "src/main.rs"
+
+[dependencies]
+image = "0.25"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 2

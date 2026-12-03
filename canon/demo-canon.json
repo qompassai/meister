@@ -1,0 +1,54 @@
+{
+  "schema": "canon-registry/1",
+  "lane": "parity-fixture",
+  "entries": [
+    {
+      "character": "fixture-faye",
+      "display_name": "Fixture Faye",
+      "keeper": {
+        "kind": "portrait",
+        "status": "pinned",
+        "artefacts": []
+      },
+      "bible": {
+        "name": "Fixture Faye",
+        "hair": "Crimson-red bob with straight bangs",
+        "eyes": "Teal-green eyes",
+        "outfit": "Navy uniform jacket with a white collar and gold buttons",
+        "accessories": [
+          "gold star hairpin",
+          "silver bell choker"
+        ],
+        "palette": [
+          "#C1272D",
+          "#0E7C7B",
+          "#1F3350",
+          "#E3B341",
+          "#F2C9A0",
+          "#F5EFE2"
+        ],
+        "proportions": "Chibi sample character, head about one third of total height"
+      },
+      "characteristics": {},
+      "lock": {
+        "locked_at": "2026-11-30",
+        "ruling": "parity fixture (cast-grade attempt of record)",
+        "basis": "canon-lock-submission-20261130-castgrade/SWAP-NOTES.md"
+      },
+      "supplementary": false,
+      "amendments": [
+        {
+          "seq": 1,
+          "date": "2026-12-02",
+          "trait": "accessories",
+          "old_value": "gold star hairpin",
+          "new_value": "gold star hairpin; silver bell choker",
+          "ruling": "canon-lock-fleet lane mechanism demo under Owner commission 2026-12-02 15:39 PT (fixture character; no real canon changed)",
+          "prev_canon_hash": "04da03dfa6a4cfce35044d831346dd7c1b3039a9546d716358dc6c45fbf1f72f",
+          "canon_hash": "a505cf0d1918ee011fea576c8602de04c950703b67afcc663d0df98a030884ce"
+        }
+      ],
+      "canon_hash": "a505cf0d1918ee011fea576c8602de04c950703b67afcc663d0df98a030884ce"
+    }
+  ]
+}
