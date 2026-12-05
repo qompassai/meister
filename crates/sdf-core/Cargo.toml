@@ -1,0 +1,21 @@
+[package]
+name = "sdf-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+description = "Exact analytic SDF/CSG kernel: spec documents with a SHA-256 freeze hash over the canonical serialization, surface-nets meshing, GLB export, a software viewer, and a .mcsg donor importer. MECHANISM ONLY - this crate contains no game content. Bundled whole into torogao and lumen independently (canon-core pattern); neither engine is a dependency of this crate or of the other."
+
+[lib]
+name = "sdf_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sdf-core"
+path = "src/main.rs"
+
+[profile.release]
+debug = false
+
+[lints.rust]
+unsafe_code = "forbid"

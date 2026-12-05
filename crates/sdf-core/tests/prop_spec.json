@@ -1,0 +1,1 @@
+{"a":{"a":{"half":[1.0,0.7,0.5],"mat":1,"r":0.15,"type":"rounded_box"},"b":{"a":[0,-1.2,0],"b":[0,1.2,0],"mat":2,"r":0.3,"type":"cylinder"},"type":"subtract"},"b":{"by":[0.6,0.8,0],"child":{"mat":3,"r":0.35,"type":"sphere"},"type":"translate"},"type":"union"}
