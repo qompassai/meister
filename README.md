@@ -976,3 +976,7 @@ Latin ancestor; Geppetto's title). All verified unclaimed on
 crates.io at the 2026-11-16 check, with one exception: the bare
 name **fable** is taken — its fleet-pattern form `fable-mcp` is
 the unclaimed one.
+
+## License
+
+This repository is licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for the full text.
