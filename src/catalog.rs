@@ -191,6 +191,7 @@ const GENRE_PACKS: &[&str] = &[
 pub const PROFILE_CORE: &str = "core";
 pub const PROFILE_CANON: &str = "canon";
 pub const PROFILE_SYSTEMS: &str = "systems";
+pub const PROFILE_TABLES: &str = "tables";
 pub const PROFILE_NARRATIVE: &str = "narrative";
 pub const PROFILE_ASSETS: &str = "assets";
 pub const PROFILE_QA: &str = "qa";
@@ -255,6 +256,16 @@ pub const PROFILES: &[Profile] = &[
                 "meister_scene_validate",
                 "meister_scene_timing_get",
                 "meister_level_compose",
+            ],
+        },
+    },
+    // The data-table layer (Group 3's tables tools), split out of
+    // `systems` by Owner ruling 2026-12-06: with them, `systems`
+    // measured 2,709 EFLO tokens, 209 over the 2,500 budget.
+    Profile {
+        name: PROFILE_TABLES,
+        kind: ProfileKind::Base {
+            tools: &[
                 "meister_tables_define",
                 "meister_tables_validate",
                 "meister_tables_export",
@@ -816,7 +827,7 @@ pub fn specs() -> Vec<ToolSpec> {
             group: 3,
             rung: 3,
             record_carrying: true,
-            profiles: &[PROFILE_SYSTEMS],
+            profiles: &[PROFILE_TABLES],
             description: "Define a typed data-table document for a project (CastleDB-shape layer, clean-room in crates/tables-core): named sheets with typed columns (id, string, int, float, bool, enum, ref-to-sheet, list) and rows, validated at define time — type violations, duplicate ids, and dangling references are refused with named codes and nothing is stored. A second define of the same tables_id is a conflict.",
             input: record_input(
                 &[
@@ -840,7 +851,7 @@ pub fn specs() -> Vec<ToolSpec> {
             group: 3,
             rung: 3,
             record_carrying: false,
-            profiles: &[PROFILE_SYSTEMS],
+            profiles: &[PROFILE_TABLES],
             description: "Re-run the tables-core validator (schema, type checks, duplicate-id and dangling-reference integrity) over a stored data-table document and report the verdict with sheet and row counts. Read-only.",
             input: read_input(
                 &[("project_id", s()), ("tables_id", s())],
@@ -860,7 +871,7 @@ pub fn specs() -> Vec<ToolSpec> {
             group: 3,
             rung: 3,
             record_carrying: true,
-            profiles: &[PROFILE_SYSTEMS],
+            profiles: &[PROFILE_TABLES],
             description: "Export a stored data-table document to the deterministic meister-tables-export/1 JSON (sheets keyed by name, rows sorted by id, keys sorted; byte-identical across runs). The export is stored as a record carrying its SHA-256 and the export document — the one canonical artefact game code consumes.",
             input: record_input(
                 &[("project_id", s()), ("tables_id", s())],
@@ -1574,6 +1585,7 @@ mod tests {
                 "core",
                 "canon",
                 "systems",
+                "tables",
                 "narrative",
                 "assets",
                 "qa",
@@ -1630,12 +1642,13 @@ mod tests {
             [
                 ("core", 4),
                 ("canon", 7),
-                ("systems", 12),
+                ("systems", 9),
+                ("tables", 7),
                 ("narrative", 12),
                 ("assets", 7),
                 ("qa", 10),
                 ("release", 10),
-                ("niflheim-floor", 20),
+                ("niflheim-floor", 17),
                 ("full", 38)
             ]
         );
@@ -1648,10 +1661,14 @@ mod tests {
             }
         }
         // Group placement: 3 → systems, 4–5 → narrative (except
-        // level_compose → systems), 7 → assets, 6 and 8 → qa,
-        // 9–10 → release.
+        // level_compose → systems, and the tables tools → tables,
+        // split out of systems by the 2026-12-06 ruling), 7 →
+        // assets, 6 and 8 → qa, 9–10 → release.
         for spec in specs() {
             let expected: &[&str] = match (spec.group, spec.name) {
+                (_, "meister_tables_define")
+                | (_, "meister_tables_validate")
+                | (_, "meister_tables_export") => &[PROFILE_TABLES],
                 (_, "meister_level_compose") | (3, _) => &[PROFILE_SYSTEMS],
                 // The Rung 3 freeze and emit tools join the
                 // narrative profile (its declaration says so),
@@ -1708,6 +1725,7 @@ mod tests {
             carriers("meister_scene_define"),
             ["systems", "niflheim-floor"]
         );
+        assert_eq!(carriers("meister_tables_define"), ["tables"]);
         assert_eq!(carriers("meister_cast_lock"), ["canon"]);
         assert_eq!(carriers("meister_account_verify"), ["release"]);
         // A core tool lives in every launchable profile.

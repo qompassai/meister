@@ -1913,7 +1913,6 @@ impl Store {
         })
     }
 
-    /// `meister_dialogue_author` (NAR-01).
     // ---------------------------------------------------------------
     // Group 3 — typed data tables (the CastleDB-shape layer;
     // validation and export live in crates/tables-core)
@@ -2086,6 +2085,7 @@ impl Store {
         })
     }
 
+    /// `meister_dialogue_author` (NAR-01).
     pub fn author_dialogue(&self, args: &Value) -> StoreResult<Value> {
         self.mutate(|| self.plan_author_dialogue(args))
     }
