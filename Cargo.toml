@@ -8,6 +8,7 @@ description = "Qompass SFW game maker MCP: authoring and project state for SFW g
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tables-core = { path = "crates/tables-core" }
 # Fleet pin (D-113): one rmcp version across every estate server;
 # modern era only (2026-07-28). Bumps are single fleet events.
 rmcp = { version = "=3.8.0", default-features = false, features = ["server"] }
