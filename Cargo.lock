@@ -726,6 +726,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "tables-core",
  "tokio",
 ]
 
@@ -1289,6 +1290,13 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "tables-core"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]

@@ -99,6 +99,7 @@ const RECORD_DIRS: &[&str] = &[
     "playtests",
     "defects",
     "handoffs",
+    "tables",
 ];
 const MAX_SOURCE_BYTES: u64 = 33_554_432;
 
@@ -1027,6 +1028,18 @@ impl Store {
             .join(format!("{level_id}.json"))
     }
 
+    fn tables_file(&self, project_id: &str, tables_id: &str) -> PathBuf {
+        self.project_dir(project_id)
+            .join("tables")
+            .join(format!("{tables_id}.json"))
+    }
+
+    fn tables_export_file(&self, project_id: &str, tables_id: &str) -> PathBuf {
+        self.project_dir(project_id)
+            .join("tables")
+            .join(format!("{tables_id}.export.json"))
+    }
+
     fn narrative_file(&self, project_id: &str, name: &str) -> PathBuf {
         self.project_dir(project_id)
             .join("narrative")
@@ -1901,6 +1914,178 @@ impl Store {
     }
 
     /// `meister_dialogue_author` (NAR-01).
+    // ---------------------------------------------------------------
+    // Group 3 — typed data tables (the CastleDB-shape layer;
+    // validation and export live in crates/tables-core)
+    // ---------------------------------------------------------------
+
+    /// `meister_tables_define`: validate a typed data-table
+    /// document with tables-core and store it. An invalid document
+    /// is refused with the validator's named codes and nothing is
+    /// stored; a second define of the same id is a conflict.
+    pub fn define_tables(&self, args: &Value) -> StoreResult<Value> {
+        self.mutate(|| self.plan_define_tables(args))
+    }
+
+    fn plan_define_tables(&self, args: &Value) -> StoreResult<Planned> {
+        let project_id = arg_id(args, "project_id")?;
+        let tables_id = arg_id(args, "tables_id")?;
+        self.read_project(&project_id)?;
+        let tables = args
+            .get("tables")
+            .filter(|v| v.is_object())
+            .ok_or_else(|| StoreError::invalid_record("tables must be an object"))?
+            .clone();
+        let report = match tables_core::validate(&tables) {
+            Ok(report) => report,
+            Err(violations) => {
+                let codes: Vec<String> = violations
+                    .iter()
+                    .map(|v| format!("{}: {}", v.code, v.message))
+                    .collect();
+                return Err(StoreError::new(
+                    "invalid_record",
+                    format!(
+                        "tables document refused: {} violation(s): {}",
+                        codes.len(),
+                        codes.join("; ")
+                    ),
+                ));
+            }
+        };
+        let file = self.tables_file(&project_id, &tables_id);
+        if file.exists() {
+            return Err(StoreError::new(
+                "conflict",
+                format!("tables {tables_id} already exists in {project_id}"),
+            ));
+        }
+        let envelope = args
+            .get("envelope")
+            .cloned()
+            .ok_or_else(|| StoreError::invalid("envelope is required"))?;
+        let record = json!({
+            "record_type": "meister_tables",
+            "schema_version": 1,
+            "project_id": project_id,
+            "tables_id": tables_id,
+            "format": tables_core::FORMAT,
+            "status": "defined",
+            "envelope": envelope,
+            "tables": tables,
+        });
+        let body = json!({
+            "tables_id": tables_id,
+            "sheets": report.sheets,
+            "rows": report.rows,
+            "valid": true,
+        });
+        Ok(Planned {
+            write: Some((file, record)),
+            body,
+        })
+    }
+
+    /// `meister_tables_validate`: re-run the tables-core validator
+    /// over the stored document. Read-only.
+    pub fn validate_tables(&self, args: &Value) -> StoreResult<Value> {
+        let project_id = arg_id(args, "project_id")?;
+        let tables_id = arg_id(args, "tables_id")?;
+        self.read_project(&project_id)?;
+        let record = read_json_file(&self.tables_file(&project_id, &tables_id))?
+            .ok_or_else(|| {
+                StoreError::new(
+                    "not_found",
+                    format!("tables {tables_id} not found in {project_id}"),
+                )
+            })?;
+        match tables_core::validate(&record["tables"]) {
+            Ok(report) => Ok(json!({
+                "tables_id": tables_id,
+                "sheets": report.sheets,
+                "rows": report.rows,
+                "valid": true,
+            })),
+            Err(violations) => {
+                let codes: Vec<String> = violations
+                    .iter()
+                    .map(|v| format!("{}: {}", v.code, v.message))
+                    .collect();
+                Err(StoreError::new(
+                    "invalid_record",
+                    format!(
+                        "stored tables document fails validation: {}",
+                        codes.join("; ")
+                    ),
+                ))
+            }
+        }
+    }
+
+    /// `meister_tables_export`: produce the deterministic export of
+    /// a stored document and store it as a record carrying the
+    /// export's SHA-256 and the export document itself.
+    pub fn export_tables(&self, args: &Value) -> StoreResult<Value> {
+        self.mutate(|| self.plan_export_tables(args))
+    }
+
+    fn plan_export_tables(&self, args: &Value) -> StoreResult<Planned> {
+        let project_id = arg_id(args, "project_id")?;
+        let tables_id = arg_id(args, "tables_id")?;
+        self.read_project(&project_id)?;
+        let record = read_json_file(&self.tables_file(&project_id, &tables_id))?
+            .ok_or_else(|| {
+                StoreError::new(
+                    "not_found",
+                    format!("tables {tables_id} not found in {project_id}"),
+                )
+            })?;
+        let refuse = |violations: Vec<tables_core::TableError>| {
+            let codes: Vec<String> = violations
+                .iter()
+                .map(|v| format!("{}: {}", v.code, v.message))
+                .collect();
+            StoreError::new(
+                "invalid_record",
+                format!(
+                    "stored tables document no longer validates: {}",
+                    codes.join("; ")
+                ),
+            )
+        };
+        let report = tables_core::validate(&record["tables"]).map_err(refuse)?;
+        let text = tables_core::export(&record["tables"]).map_err(refuse)?;
+        let sha256 = tables_core::sha256_hex(text.as_bytes());
+        let export: Value = serde_json::from_str(&text)
+            .map_err(|e| StoreError::io(format!("export reparse failed: {e}")))?;
+        let envelope = args
+            .get("envelope")
+            .cloned()
+            .ok_or_else(|| StoreError::invalid("envelope is required"))?;
+        let export_record = json!({
+            "record_type": "meister_tables_export",
+            "schema_version": 1,
+            "project_id": project_id,
+            "tables_id": tables_id,
+            "format": tables_core::EXPORT_FORMAT,
+            "sha256": sha256,
+            "status": "exported",
+            "envelope": envelope,
+            "export": export,
+        });
+        let body = json!({
+            "tables_id": tables_id,
+            "sha256": sha256,
+            "sheets": report.sheets,
+            "rows": report.rows,
+            "export": export,
+        });
+        Ok(Planned {
+            write: Some((self.tables_export_file(&project_id, &tables_id), export_record)),
+            body,
+        })
+    }
+
     pub fn author_dialogue(&self, args: &Value) -> StoreResult<Value> {
         self.mutate(|| self.plan_author_dialogue(args))
     }
