@@ -1,0 +1,11 @@
+[package]
+name = "physics-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Estate shared-core physics layer over rapier3d 0.36: canonical insertion order by stable entity id, enhanced-determinism on. Engine-agnostic; consumers bundle it and supply their own adapter."
+
+[dependencies]
+rapier3d = { version = "=0.36.1", default-features = false, features = ["std", "dim3", "f32", "enhanced-determinism"] }
+
+[workspace]
