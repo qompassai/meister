@@ -1,0 +1,24 @@
+[package]
+name = "tables-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+description = "Typed static game-data tables: schema-typed sheets with cross-sheet references, a reference-integrity validator, and a deterministic JSON exporter. Clean-room shape after CastleDB (ISC, ncannasse/castle) — no CastleDB code, assets, or file format are used; the document format is estate-authored (meister-tables/1). MECHANISM ONLY — this crate contains no game content. Meister's data-table layer; bundled whole into a host, never a runtime dependency of another engine."
+
+[lib]
+name = "tables_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tables-core"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+debug = false
+
+[lints.rust]
+unsafe_code = "forbid"
