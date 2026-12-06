@@ -224,7 +224,7 @@ fn profile_entries(card: &mut serde_json::Value) -> &mut Vec<serde_json::Value> 
 fn card_profiles_equal_the_declared_profiles() {
     let card = read_json(".well-known/agent-card.json");
     let declared = declared_profiles();
-    assert_eq!(declared.len(), 9, "declared: {declared:?}");
+    assert_eq!(declared.len(), 10, "declared: {declared:?}");
     assert_eq!(check_card_profiles(&card, &declared), Ok(()));
     // server.json stays single-identity: no profile appears in it.
     let server =

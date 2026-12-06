@@ -34,5 +34,6 @@ eflo:
     cargo build
     python3 -I scripts/eflo_measure.py \
         --profile core --profile canon --profile systems \
+        --profile tables \
         --profile narrative --profile assets --profile qa \
         --profile release --profile niflheim-floor --profile full

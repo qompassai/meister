@@ -819,12 +819,14 @@ const CANON_OWN: [&str; 3] = [
     "meister_cast_lock",
     "meister_project_create",
 ];
-const SYSTEMS_OWN: [&str; 8] = [
+const SYSTEMS_OWN: [&str; 5] = [
     "meister_level_compose",
     "meister_scene_define",
     "meister_scene_timing_get",
     "meister_scene_validate",
     "meister_system_define",
+];
+const TABLES_OWN: [&str; 3] = [
     "meister_tables_define",
     "meister_tables_export",
     "meister_tables_validate",
@@ -877,6 +879,7 @@ fn declared_profiles() -> Vec<(&'static str, Vec<&'static str>)> {
         ("core", with_core(&[])),
         ("canon", with_core(&[&CANON_OWN])),
         ("systems", with_core(&[&SYSTEMS_OWN])),
+        ("tables", with_core(&[&TABLES_OWN])),
         ("narrative", with_core(&[&NARRATIVE_OWN])),
         ("assets", with_core(&[&ASSETS_OWN])),
         ("qa", with_core(&[&QA_OWN])),
@@ -887,6 +890,7 @@ fn declared_profiles() -> Vec<(&'static str, Vec<&'static str>)> {
             with_core(&[
                 &CANON_OWN,
                 &SYSTEMS_OWN,
+                &TABLES_OWN,
                 &NARRATIVE_OWN,
                 &ASSETS_OWN,
                 &QA_OWN,

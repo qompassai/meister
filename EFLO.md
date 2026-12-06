@@ -19,12 +19,13 @@ hand; re-run the script.
 |---|---:|---:|---:|---|
 | `core` | 4 | 3,616 | **823** | within (1,677 under) |
 | `canon` | 7 | 7,285 | **1,650** | within (850 under) |
-| `systems` | 12 | 12,049 | **2,709** | OVER by 209 |
+| `systems` | 9 | 9,037 | **2,040** | within (460 under) |
+| `tables` | 7 | 6,628 | **1,492** | within (1,008 under) |
 | `narrative` | 12 | 10,838 | **2,453** | within (47 under) |
 | `assets` | 7 | 6,377 | **1,465** | within (1,035 under) |
 | `qa` | 10 | 8,178 | **1,850** | within (650 under) |
 | `release` | 10 | 7,970 | **1,768** | within (732 under) |
-| `niflheim-floor` | 20 | 19,271 | **4,339** | OVER by 1,839 |
+| `niflheim-floor` | 17 | 16,259 | **3,670** | OVER by 1,170 |
 | `full` | 38 | 34,617 | **7,780** | OVER by 5,280 |
 
 Bytes are the UTF-8 length of the canonical array.
@@ -56,19 +57,28 @@ its tools by the array punctuation.
 | `meister_lane_check` | 817 | 188 |
 | `meister_project_list` | 594 | 137 |
 
-### `systems` — 12 tools, 2,709 tokens
+### `systems` — 9 tools, 2,040 tokens
 
 | Tool | Bytes | Tokens |
 |---|---:|---:|
 | `meister_scene_define` | 1,284 | 283 |
 | `meister_canon_check` | 1,193 | 275 |
-| `meister_tables_define` | 1,200 | 269 |
 | `meister_system_define` | 1,139 | 261 |
-| `meister_tables_export` | 1,104 | 248 |
 | `meister_scene_validate` | 1,098 | 245 |
 | `meister_scene_timing_get` | 992 | 225 |
 | `meister_project_inspect` | 1,007 | 221 |
 | `meister_level_compose` | 903 | 203 |
+| `meister_lane_check` | 817 | 188 |
+| `meister_project_list` | 594 | 137 |
+
+### `tables` — 7 tools, 1,492 tokens
+
+| Tool | Bytes | Tokens |
+|---|---:|---:|
+| `meister_canon_check` | 1,193 | 275 |
+| `meister_tables_define` | 1,200 | 269 |
+| `meister_tables_export` | 1,104 | 248 |
+| `meister_project_inspect` | 1,007 | 221 |
 | `meister_lane_check` | 817 | 188 |
 | `meister_tables_validate` | 705 | 152 |
 | `meister_project_list` | 594 | 137 |
@@ -132,16 +142,14 @@ its tools by the array punctuation.
 | `meister_preflight_run` | 587 | 131 |
 | `meister_channel_list` | 507 | 110 |
 
-### `niflheim-floor` — 20 tools, 4,339 tokens
+### `niflheim-floor` — 17 tools, 3,670 tokens
 
 | Tool | Bytes | Tokens |
 |---|---:|---:|
 | `meister_verdict_record` | 1,340 | 306 |
 | `meister_scene_define` | 1,284 | 283 |
 | `meister_canon_check` | 1,193 | 275 |
-| `meister_tables_define` | 1,200 | 269 |
 | `meister_system_define` | 1,139 | 261 |
-| `meister_tables_export` | 1,104 | 248 |
 | `meister_scene_validate` | 1,098 | 245 |
 | `meister_dialogue_import_ink` | 993 | 229 |
 | `meister_emit` | 992 | 226 |
@@ -152,7 +160,6 @@ its tools by the array punctuation.
 | `meister_dialogue_author` | 882 | 199 |
 | `meister_story_define` | 850 | 195 |
 | `meister_lane_check` | 817 | 188 |
-| `meister_tables_validate` | 705 | 152 |
 | `meister_project_list` | 594 | 137 |
 | `meister_playtest_generate` | 587 | 128 |
 | `meister_dialogue_get` | 544 | 121 |

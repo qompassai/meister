@@ -196,10 +196,15 @@ fn tables_run_end_to_end_over_the_wire() {
 }
 
 #[test]
-fn tables_tools_serve_on_systems_and_full_but_not_core() {
+fn tables_tools_serve_on_tables_and_full_but_not_systems_or_core() {
     let store = fresh_store();
     let list = request(1, "tools/list", serde_json::json!({}));
-    for (profile, want) in [("systems", true), ("full", true), ("core", false)] {
+    for (profile, want) in [
+        ("tables", true),
+        ("full", true),
+        ("systems", false),
+        ("core", false),
+    ] {
         let resps = rpc_profile(Some(profile), &store, &[&discover(), &list]);
         let tools = resps[1]["result"]["tools"].as_array().unwrap();
         let has = tools
