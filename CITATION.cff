@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "meister"
+abstract: "Qompass SFW game maker MCP: authoring and project state for SFW games, with a live lane gate."
+authors:
+  - name: "Qompass AI"
+version: 0.7.0
+date-released: 2026-12-08
+repository-code: "https://github.com/Qompass/meister"
+license: Apache-2.0
