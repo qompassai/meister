@@ -1152,6 +1152,28 @@ impl Store {
         }))
     }
 
+    /// Board tallies for the MCP Apps project + canon board:
+    /// scene, defect, and verdict counts for one project, read at
+    /// board-render time. Counts only — no record bodies leave
+    /// the store through this path.
+    pub fn board_tallies(&self, project_id: &str) -> StoreResult<Value> {
+        let scenes = self.read_family_records(project_id, "scenes")?;
+        let defects = self.read_family_records(project_id, "defects")?;
+        let verdicts = self.read_family_records(project_id, "verdicts")?;
+        let mut rulings = std::collections::BTreeMap::<String, usize>::new();
+        for (_, record) in &verdicts {
+            if let Some(ruling) = record["ruling"].as_str() {
+                *rulings.entry(ruling.to_string()).or_default() += 1;
+            }
+        }
+        Ok(json!({
+            "scene_count": scenes.len(),
+            "defect_count": defects.len(),
+            "verdict_count": verdicts.len(),
+            "verdict_rulings": rulings,
+        }))
+    }
+
     /// `meister_project_list`: bounded, cursor-paginated, sorted
     /// by project id so pages are stable.
     pub fn list_projects(&self, args: &Value) -> StoreResult<Value> {

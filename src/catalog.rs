@@ -1425,12 +1425,21 @@ pub fn tool_definitions(profile: &Profile) -> Vec<Tool> {
             let mut tool = Tool::new(spec.name, spec.description, input_map)
                 .with_annotations(spec.annotations);
             tool.output_schema = Some(Arc::new(output_map));
+            let mut meta = Map::new();
             if spec.seam {
                 // The honesty marker: a seam announces itself in
                 // its served definition, before any call.
-                let mut meta = Map::new();
                 meta.insert("seam".to_string(), json!(true));
                 meta.insert("rung".to_string(), json!(spec.rung));
+            }
+            if spec.name == crate::app::BACKING_TOOL {
+                // The MCP Apps link (SEP-1865): the board's primary
+                // backing tool names its ui:// resource on its
+                // definition, where hosts read it from tools/list.
+                let ui_meta = crate::app::tool_ui_meta();
+                meta.insert("ui".to_string(), ui_meta.0["ui"].clone());
+            }
+            if !meta.is_empty() {
                 tool = tool.with_meta(MetaObject(meta));
             }
             tool
@@ -1503,6 +1512,17 @@ mod tests {
                 (Some(meta), true) => {
                     assert_eq!(meta.0["seam"], json!(true), "{}", def.name);
                     assert_eq!(meta.0["rung"], json!(spec.rung), "{}", def.name);
+                }
+                // The one non-seam _meta a definition may carry:
+                // the MCP Apps link on the board's backing tool.
+                (Some(meta), false) if def.name == crate::app::BACKING_TOOL => {
+                    assert_eq!(
+                        meta.0["ui"]["resourceUri"],
+                        json!(crate::app::BOARD_URI),
+                        "{}",
+                        def.name
+                    );
+                    assert!(meta.0.get("seam").is_none(), "{}", def.name);
                 }
                 (None, false) => {}
                 (meta, seam) => panic!(
