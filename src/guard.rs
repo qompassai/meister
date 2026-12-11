@@ -237,6 +237,7 @@ fn validate_read(value: &Value) -> Result<(), &'static str> {
         Some(Value::String(_)) => Ok(()),
         _ => Err("resources/read requires a uri"),
     }
+}
 
 /// Whether a frame's `params._meta` carries the modern era's
 /// required fields, as the SDK validates them on every forwarded
