@@ -70,7 +70,7 @@ fn card_declares_no_a2a_endpoint_and_carries_invocation() {
         interfaces[0]["protocolBinding"],
         "https://qompass.ai/extensions/mcp-interface/v1"
     );
-    assert_eq!(interfaces[0]["url"], "~/.local/bin/meister");
+    assert_eq!(interfaces[0]["url"], "/opt/meister/bin/meister");
     assert_eq!(interfaces[0]["protocolVersion"], "1.0");
     // A field removed in A2A v1.0 must never reappear.
     assert!(
@@ -79,7 +79,7 @@ fn card_declares_no_a2a_endpoint_and_carries_invocation() {
     );
     let invocation = &card["capabilities"]["extensions"][0]["params"]["invocation"];
     assert_eq!(invocation["transport"], "stdio");
-    assert_eq!(invocation["command"], "~/.local/bin/meister");
+    assert_eq!(invocation["command"], "/opt/meister/bin/meister");
     assert_eq!(invocation["args"], serde_json::json!([]));
     assert_eq!(invocation["protocolEra"], "2026-07-28");
     // The ten tool groups plus the group-0 cross-cutting skill
