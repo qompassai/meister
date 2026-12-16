@@ -15,8 +15,10 @@
 //! commit — Meister refuses NSFW and unclassified input before it
 //! can author anything at all.
 //!
-//! Usage: `meister` (no arguments; unknown arguments are warned
-//! about and ignored). The served surface profile is chosen at
+//! Usage: `meister [--config <file>]` (other unknown arguments
+//! are warned about and ignored). Settings resolve env >
+//! `$XDG_CONFIG_HOME/meister/meister.toml` > compiled default
+//! (see `config_file`). The served surface profile is chosen at
 //! launch by `MEISTER_PROFILE` (default `core`; see
 //! `catalog::PROFILES`); an unknown value refuses to start.
 
@@ -24,6 +26,7 @@
 
 mod app;
 mod catalog;
+mod config_file;
 mod graph;
 mod guard;
 mod hash;
@@ -106,8 +109,32 @@ async fn run(profile: &'static catalog::Profile) -> std::io::Result<()> {
 }
 
 fn main() -> ExitCode {
-    for arg in std::env::args().skip(1) {
-        eprintln!("meister: ignoring unknown arg {arg}");
+    // `--config <file>` names the XDG config file to read instead
+    // of the default path; it is consumed here. Any other argument
+    // keeps the baseline behaviour: warned about and ignored.
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    let mut config_arg: Option<std::path::PathBuf> = None;
+    let mut i = 0;
+    while i < argv.len() {
+        if argv[i] == "--config" {
+            match argv.get(i + 1) {
+                Some(v) => {
+                    config_arg = Some(v.into());
+                    i += 2;
+                }
+                None => {
+                    eprintln!("meister: --config needs a value");
+                    return ExitCode::from(2);
+                }
+            }
+        } else {
+            eprintln!("meister: ignoring unknown arg {}", argv[i]);
+            i += 1;
+        }
+    }
+    if let Err(message) = config_file::init(config_arg.as_deref()) {
+        eprintln!("{message}");
+        return ExitCode::from(2);
     }
     // The profile declarations are checked before anything is
     // served: an inconsistent catalog refuses to start.
@@ -124,7 +151,13 @@ fn main() -> ExitCode {
     }
     // One profile per launch, fixed before anything is served. An
     // unknown value is a refusal, never a fallback to the default.
-    let raw = std::env::var_os(catalog::ENV_PROFILE);
+    // Precedence: env `MEISTER_PROFILE` > config file > default.
+    let raw = std::env::var_os(catalog::ENV_PROFILE).or_else(|| {
+        config_file::global()
+            .profile
+            .as_ref()
+            .map(std::ffi::OsString::from)
+    });
     let profile = match catalog::select_profile(raw.as_deref()) {
         Ok(profile) => profile,
         Err(given) => {

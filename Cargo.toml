@@ -8,6 +8,7 @@ description = "Qompass SFW game maker MCP: authoring and project state for SFW g
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+toml = "0.8"
 cinematic-core = { path = "crates/cinematic-core" }
 canon-core = { path = "crates/canon-core" }
 tables-core = { path = "crates/tables-core" }

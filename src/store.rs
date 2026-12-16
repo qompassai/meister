@@ -972,13 +972,17 @@ impl Store {
     }
 
     /// The serving store: root from the environment contract in
-    /// the module docs.
+    /// the module docs, with the XDG config file (see
+    /// `crate::config_file`) as the layer below the environment.
     pub fn from_env() -> Self {
         let store = Self::from_env_root();
         if let Ok(emit_root) = std::env::var(ENV_EMIT_ROOT)
             && !emit_root.trim().is_empty()
         {
             return store.with_emit_root(PathBuf::from(emit_root));
+        }
+        if let Some(emit_root) = crate::config_file::global().emit_root.clone() {
+            return store.with_emit_root(emit_root);
         }
         store
     }
@@ -988,6 +992,9 @@ impl Store {
             && !root.trim().is_empty()
         {
             return Store::new(PathBuf::from(root));
+        }
+        if let Some(root) = crate::config_file::global().projects_root.clone() {
+            return Store::new(root);
         }
         if let Ok(xdg) = std::env::var("XDG_DATA_HOME")
             && !xdg.trim().is_empty()
