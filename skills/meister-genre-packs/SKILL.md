@@ -9,6 +9,8 @@ description: >-
   Use when scaffolding a project, selecting or adopting a genre
   pack, adding a pack, or reasoning about genre coverage.
 license: Apache-2.0
+metadata:
+  content_label: sfw
 ---
 
 # Meister — genre packs

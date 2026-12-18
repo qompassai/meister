@@ -8,6 +8,8 @@ description: >-
   interpreting its tests, validating a change before calling it
   done, or refreshing index.scip.
 license: Apache-2.0
+metadata:
+  content_label: sfw
 ---
 
 # Meister — build and gate

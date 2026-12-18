@@ -9,6 +9,8 @@ description: >-
   birth records for new schemas. Use for any change to src/catalog.rs,
   src/server.rs dispatch, or the served tools/list.
 license: Apache-2.0
+metadata:
+  content_label: sfw
 ---
 
 # Meister — tool surface

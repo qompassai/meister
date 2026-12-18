@@ -8,6 +8,8 @@ description: >-
   records, intake paths, classification, birth records, or any code
   that creates, accepts, or moves content or records for meister.
 license: Apache-2.0
+metadata:
+  content_label: sfw
 ---
 
 # Meister — lane law
