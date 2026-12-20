@@ -1,0 +1,29 @@
+[package]
+name = "meister-catalog-tui"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Catalogue browser/selection TUI for SFW game-making over meister's game catalogue: facet browse (genre, animation category, language/framework stack), entry detail, and selection into a meister build configuration. Ratatui screen mode + scriptable line mode over one engine (fleet TUI pattern, cf. meister-console and ardor-tui)."
+
+# Detached workspace, the fleet TUI pattern (cf. meister-console):
+# meister's root package is a published server crate; this crate
+# carries its own workspace table and lock so the root
+# Cargo.toml/Cargo.lock stay untouched.
+[workspace]
+
+[[bin]]
+name = "meister-catalog-tui"
+path = "src/main.rs"
+
+[lib]
+name = "meister_catalog_tui"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ratatui = "=0.30.2"
+crossterm = "=0.29.0"
+
+[lints.clippy]
+all = "warn"

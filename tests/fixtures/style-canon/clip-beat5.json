@@ -1,0 +1,2164 @@
+{
+ "format": "torogao-motion-clip/2",
+ "name": "style-canon/beat5-11099555",
+ "rate": {
+  "num": 60,
+  "den": 1
+ },
+ "range": {
+  "start": 0,
+  "end": 99
+ },
+ "rig": "875bf5a9819c2be2158518890ee9ed03d090f6d234d5ea5c478f3d95599d3783",
+ "channels": [
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamAngleX",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 1.682941969615793,
+     "out_tangent": 0.24261083150471752
+    },
+    {
+     "frame": 6,
+     "interp": "cubic",
+     "value": 1.203349432964822,
+     "out_tangent": -0.39727376909228784,
+     "in_tangent": -0.39727376909228784
+    },
+    {
+     "frame": 12,
+     "interp": "cubic",
+     "value": -1.5030891381305298,
+     "out_tangent": -0.32810937325229017,
+     "in_tangent": -0.32810937325229017
+    },
+    {
+     "frame": 18,
+     "interp": "cubic",
+     "value": -1.4280014168872868,
+     "out_tangent": 0.3482344807528348,
+     "in_tangent": 0.3482344807528348
+    },
+    {
+     "frame": 24,
+     "interp": "cubic",
+     "value": 1.2896597790794635,
+     "out_tangent": 0.3801565639256448,
+     "in_tangent": 0.3801565639256448
+    },
+    {
+     "frame": 30,
+     "interp": "cubic",
+     "value": 1.6207542088577986,
+     "out_tangent": -0.29141620955352154,
+     "in_tangent": -0.29141620955352154
+    },
+    {
+     "frame": 36,
+     "interp": "cubic",
+     "value": -1.047421551662394,
+     "out_tangent": -0.42371168515071733,
+     "in_tangent": -0.42371168515071733
+    },
+    {
+     "frame": 42,
+     "interp": "cubic",
+     "value": -1.7773020300181344,
+     "out_tangent": 0.22808818178357027,
+     "in_tangent": 0.22808818178357027
+    },
+    {
+     "frame": 48,
+     "interp": "cubic",
+     "value": 0.7817856575932017,
+     "out_tangent": 0.4578017874920043,
+     "in_tangent": 0.4578017874920043
+    },
+    {
+     "frame": 54,
+     "interp": "cubic",
+     "value": 1.894147860731063,
+     "out_tangent": -0.15966504093695044,
+     "in_tangent": -0.15966504093695044
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": -0.4986859637952818,
+     "out_tangent": -0.4816653543954116,
+     "in_tangent": -0.4816653543954116
+    },
+    {
+     "frame": 66,
+     "interp": "cubic",
+     "value": -1.968681558220378,
+     "out_tangent": 0.08767524691433692,
+     "in_tangent": 0.08767524691433692
+    },
+    {
+     "frame": 72,
+     "interp": "cubic",
+     "value": 0.20444644961993103,
+     "out_tangent": 0.49476931320964407,
+     "in_tangent": 0.49476931320964407
+    },
+    {
+     "frame": 78,
+     "interp": "cubic",
+     "value": 1.9992381628473979,
+     "out_tangent": -0.013726932754642318,
+     "in_tangent": -0.013726932754642318
+    },
+    {
+     "frame": 84,
+     "interp": "cubic",
+     "value": 0.09436006040234071,
+     "out_tangent": -0.49682094314846215,
+     "in_tangent": -0.49682094314846215
+    },
+    {
+     "frame": 90,
+     "interp": "cubic",
+     "value": -1.9851350905580223,
+     "out_tangent": -0.06052801839971744,
+     "in_tangent": -0.06052801839971744
+    },
+    {
+     "frame": 96,
+     "interp": "cubic",
+     "value": -0.39105872260053026,
+     "out_tangent": 0.4877744141892386,
+     "in_tangent": 0.4877744141892386
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 1.0474215516623988,
+     "in_tangent": 0.4399693296806939
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamAngleY",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": -2.397127693021015,
+     "out_tangent": 1.1228716072432618
+    },
+    {
+     "frame": 6,
+     "interp": "cubic",
+     "value": 4.272805842782673,
+     "out_tangent": 0.7009246154653437,
+     "in_tangent": 0.7009246154653437
+    },
+    {
+     "frame": 12,
+     "interp": "cubic",
+     "value": 3.13431416165805,
+     "out_tangent": -1.017094331198035,
+     "in_tangent": -1.017094331198035
+    },
+    {
+     "frame": 18,
+     "interp": "cubic",
+     "value": -3.948732358241632,
+     "out_tangent": -0.8802128799482762,
+     "in_tangent": -0.8802128799482762
+    },
+    {
+     "frame": 24,
+     "interp": "cubic",
+     "value": -3.8446438620537604,
+     "out_tangent": 0.9193049338554138,
+     "in_tangent": 0.9193049338554138
+    },
+    {
+     "frame": 30,
+     "interp": "cubic",
+     "value": 3.500535009548753,
+     "out_tangent": 1.0499324024005632,
+     "in_tangent": 1.0499324024005632
+    },
+    {
+     "frame": 36,
+     "interp": "cubic",
+     "value": 4.506881233992995,
+     "out_tangent": -0.7913186664442504,
+     "in_tangent": -0.7913186664442504
+    },
+    {
+     "frame": 42,
+     "interp": "cubic",
+     "value": -2.932577585383439,
+     "out_tangent": -1.2048479767957443,
+     "in_tangent": -1.2048479767957443
+    },
+    {
+     "frame": 48,
+     "interp": "cubic",
+     "value": -5.100020839458657,
+     "out_tangent": 0.6347017289365287,
+     "in_tangent": 0.6347017289365287
+    },
+    {
+     "frame": 54,
+     "interp": "cubic",
+     "value": 2.252827585631942,
+     "out_tangent": 1.3398618704525163,
+     "in_tangent": 1.3398618704525163
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": 5.603895358559883,
+     "out_tangent": -0.4519045756064646,
+     "in_tangent": -0.4519045756064646
+    },
+    {
+     "frame": 66,
+     "interp": "cubic",
+     "value": -1.4727836715849538,
+     "out_tangent": -1.450164270737353,
+     "in_tangent": -1.450164270737353
+    },
+    {
+     "frame": 72,
+     "interp": "cubic",
+     "value": -5.999780621019994,
+     "out_tangent": 0.24623058896123506,
+     "in_tangent": 0.24623058896123506
+    },
+    {
+     "frame": 78,
+     "interp": "cubic",
+     "value": 0.6073011402068744,
+     "out_tangent": 1.5313807994249768,
+     "in_tangent": 1.5313807994249768
+    },
+    {
+     "frame": 84,
+     "interp": "cubic",
+     "value": 6.27098070594547,
+     "out_tangent": -0.021779711631240595,
+     "in_tangent": -0.021779711631240595
+    },
+    {
+     "frame": 90,
+     "interp": "cubic",
+     "value": 0.3256825181423953,
+     "out_tangent": -1.5797129043674574,
+     "in_tangent": -1.5797129043674574
+    },
+    {
+     "frame": 96,
+     "interp": "cubic",
+     "value": -6.403376312945906,
+     "out_tangent": -0.21663209383312676,
+     "in_tangent": -0.21663209383312676
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": -5.282655872631121,
+     "in_tangent": 0.846539479827932
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamAngleZ",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.15048967185618184
+    },
+    {
+     "frame": 13,
+     "interp": "cubic",
+     "value": 1.5139611995340183,
+     "out_tangent": 0.03834281675761697,
+     "in_tangent": 0.03834281675761697
+    },
+    {
+     "frame": 25,
+     "interp": "cubic",
+     "value": 1.0299168300856871,
+     "out_tangent": -0.08663480627252451,
+     "in_tangent": -0.08663480627252451
+    },
+    {
+     "frame": 26,
+     "interp": "cubic",
+     "value": 0.9433091036143332,
+     "out_tangent": -0.08606232538739123,
+     "in_tangent": -0.08606232538739123
+    },
+    {
+     "frame": 39,
+     "interp": "cubic",
+     "value": 0.5839162513056346,
+     "out_tangent": 0.062326177752160206,
+     "in_tangent": 0.062326177752160206
+    },
+    {
+     "frame": 50,
+     "interp": "cubic",
+     "value": 1.940184937207164,
+     "out_tangent": 0.15058106417170336,
+     "in_tangent": 0.15058106417170336
+    },
+    {
+     "frame": 52,
+     "interp": "cubic",
+     "value": 2.2500903511044084,
+     "out_tangent": 0.1588345184530593,
+     "in_tangent": 0.1588345184530593
+    },
+    {
+     "frame": 65,
+     "interp": "cubic",
+     "value": 3.804717753291639,
+     "out_tangent": 0.041972523874642675,
+     "in_tangent": 0.041972523874642675
+    },
+    {
+     "frame": 74,
+     "interp": "cubic",
+     "value": 3.689698005481793,
+     "out_tangent": -0.0504331941798668,
+     "in_tangent": -0.0504331941798668
+    },
+    {
+     "frame": 78,
+     "interp": "cubic",
+     "value": 3.4800751916413875,
+     "out_tangent": -0.04911687017363642,
+     "in_tangent": -0.04911687017363642
+    },
+    {
+     "frame": 91,
+     "interp": "cubic",
+     "value": 3.6793469112419936,
+     "out_tangent": 0.0983177815998948,
+     "in_tangent": 0.0983177815998948
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 4.732974879252424,
+     "in_tangent": 0.1462586263071728
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBodyAngleX",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.37303111394245553
+    },
+    {
+     "frame": 6,
+     "interp": "cubic",
+     "value": 1.4958056957717702,
+     "out_tangent": 0.02787665005556783,
+     "in_tangent": 0.02787665005556783
+    },
+    {
+     "frame": 12,
+     "interp": "cubic",
+     "value": 0.22356339926426141,
+     "out_tangent": -0.3688646646073992,
+     "in_tangent": -0.3688646646073992
+    },
+    {
+     "frame": 18,
+     "interp": "cubic",
+     "value": -1.4623918682727355,
+     "out_tangent": -0.08300723186923942,
+     "in_tangent": -0.08300723186923942
+    },
+    {
+     "frame": 24,
+     "interp": "cubic",
+     "value": -0.44213276161635584,
+     "out_tangent": 0.35645838819551934,
+     "in_tangent": 0.35645838819551934
+    },
+    {
+     "frame": 30,
+     "interp": "cubic",
+     "value": 1.3963106229663058,
+     "out_tangent": 0.13628356928827468,
+     "in_tangent": 0.13628356928827468
+    },
+    {
+     "frame": 36,
+     "interp": "cubic",
+     "value": 0.6508256086763377,
+     "out_tangent": -0.33608942042111134,
+     "in_tangent": -0.33608942042111134
+    },
+    {
+     "frame": 42,
+     "interp": "cubic",
+     "value": -1.299038105676658,
+     "out_tangent": -0.18651555697122713,
+     "in_tangent": -0.18651555697122713
+    },
+    {
+     "frame": 48,
+     "interp": "cubic",
+     "value": -0.844980087095432,
+     "out_tangent": 0.30821277036554384,
+     "in_tangent": 0.30821277036554384
+    },
+    {
+     "frame": 54,
+     "interp": "cubic",
+     "value": 1.1727472237020442,
+     "out_tangent": 0.23258109531912363,
+     "in_tangent": 0.23258109531912363
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": 1.020259106656381,
+     "out_tangent": -0.27345115632628536,
+     "in_tangent": -0.27345115632628536
+    },
+    {
+     "frame": 66,
+     "interp": "cubic",
+     "value": -1.0202591066563798,
+     "out_tangent": -0.2734511563262818,
+     "in_tangent": -0.2734511563262818
+    },
+    {
+     "frame": 72,
+     "interp": "cubic",
+     "value": -1.1727472237020453,
+     "out_tangent": 0.23258109531912385,
+     "in_tangent": 0.23258109531912385
+    },
+    {
+     "frame": 78,
+     "interp": "cubic",
+     "value": 0.8449800870954306,
+     "out_tangent": 0.30821277036554373,
+     "in_tangent": 0.30821277036554373
+    },
+    {
+     "frame": 84,
+     "interp": "cubic",
+     "value": 1.2990381056766578,
+     "out_tangent": -0.1865155569712278,
+     "in_tangent": -0.1865155569712278
+    },
+    {
+     "frame": 90,
+     "interp": "cubic",
+     "value": -0.650825608676336,
+     "out_tangent": -0.33608942042111134,
+     "in_tangent": -0.33608942042111134
+    },
+    {
+     "frame": 96,
+     "interp": "cubic",
+     "value": -1.3963106229663056,
+     "out_tangent": 0.13628356928827356,
+     "in_tangent": 0.13628356928827356
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": -0.6508256086763337,
+     "in_tangent": 0.32598757424461655
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBodyAngleY",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": -2.741644183696192,
+     "out_tangent": 0.5836076722750736
+    },
+    {
+     "frame": 6,
+     "interp": "cubic",
+     "value": 1.9646680461098365,
+     "out_tangent": 0.7203388451592105,
+     "in_tangent": 0.7203388451592105
+    },
+    {
+     "frame": 12,
+     "interp": "cubic",
+     "value": 3.035283837600282,
+     "out_tangent": -0.4333910254786928,
+     "in_tangent": -0.4333910254786928
+    },
+    {
+     "frame": 18,
+     "interp": "cubic",
+     "value": -1.5110139556193758,
+     "out_tangent": -0.7851135489462879,
+     "in_tangent": -0.7851135489462879
+    },
+    {
+     "frame": 24,
+     "interp": "cubic",
+     "value": -3.2611202662279406,
+     "out_tangent": 0.31604780750123806,
+     "in_tangent": 0.31604780750123806
+    },
+    {
+     "frame": 30,
+     "interp": "cubic",
+     "value": 1.0236063102357742,
+     "out_tangent": 0.8323501134109945,
+     "in_tangent": 0.8323501134109945
+    },
+    {
+     "frame": 36,
+     "interp": "cubic",
+     "value": 3.4141086569470893,
+     "out_tangent": -0.19164460375749126,
+     "in_tangent": -0.19164460375749126
+    },
+    {
+     "frame": 42,
+     "interp": "cubic",
+     "value": -0.5133329913400235,
+     "out_tangent": -0.8609933517592497,
+     "in_tangent": -0.8609933517592497
+    },
+    {
+     "frame": 48,
+     "interp": "cubic",
+     "value": -3.490831501914767,
+     "out_tangent": 0.06296037624897588,
+     "in_tangent": 0.06296037624897588
+    },
+    {
+     "frame": 54,
+     "interp": "cubic",
+     "value": -0.008407338325036005,
+     "out_tangent": 0.8704034213778946,
+     "in_tangent": 0.8704034213778946
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": 3.489574939555082,
+     "out_tangent": 0.06713028202605287,
+     "in_tangent": 0.06713028202605287
+    },
+    {
+     "frame": 66,
+     "interp": "cubic",
+     "value": 0.5299598619446163,
+     "out_tangent": -0.8603701168613146,
+     "in_tangent": -0.8603701168613146
+    },
+    {
+     "frame": 72,
+     "interp": "cubic",
+     "value": -3.4103670393947434,
+     "out_tangent": -0.19572136073006696,
+     "in_tangent": -0.19572136073006696
+    },
+    {
+     "frame": 78,
+     "interp": "cubic",
+     "value": -1.0396739579806702,
+     "out_tangent": 0.8311175656528742,
+     "in_tangent": 0.8311175656528742
+    },
+    {
+     "frame": 84,
+     "interp": "cubic",
+     "value": 3.254977175036218,
+     "out_tangent": 0.3199403476551872,
+     "in_tangent": 0.3199403476551872
+    },
+    {
+     "frame": 90,
+     "interp": "cubic",
+     "value": 1.5261634558049293,
+     "out_tangent": -0.7832992214081838,
+     "in_tangent": -0.7832992214081838
+    },
+    {
+     "frame": 96,
+     "interp": "cubic",
+     "value": -3.0268764992752546,
+     "out_tangent": -0.43701239589920293,
+     "in_tangent": -0.43701239589920293
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": -3.4141086569470858,
+     "in_tangent": 0.13865221989523846
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBodyAngleZ",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBreath",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.1737863199114708,
+     "out_tangent": 0.03660318787029071
+    },
+    {
+     "frame": 6,
+     "interp": "cubic",
+     "value": 0.6020926062035771,
+     "out_tangent": 0.08325536710758141,
+     "in_tangent": 0.08325536710758141
+    },
+    {
+     "frame": 12,
+     "interp": "cubic",
+     "value": 0.8414724601206798,
+     "out_tangent": -0.019096471168518203,
+     "in_tangent": -0.019096471168518203
+    },
+    {
+     "frame": 18,
+     "interp": "cubic",
+     "value": 0.448943931600433,
+     "out_tangent": -0.08610952926276899,
+     "in_tangent": -0.08610952926276899
+    },
+    {
+     "frame": 24,
+     "interp": "cubic",
+     "value": 0.15089669034001119,
+     "out_tangent": 0.006226524807538714,
+     "in_tangent": 0.006226524807538714
+    },
+    {
+     "frame": 30,
+     "interp": "cubic",
+     "value": 0.49887902239512394,
+     "out_tangent": 0.08704014682594047,
+     "in_tangent": 0.08704014682594047
+    },
+    {
+     "frame": 36,
+     "interp": "cubic",
+     "value": 0.8489357681373475,
+     "out_tangent": 0.006782511828618443,
+     "in_tangent": 0.006782511828618443
+    },
+    {
+     "frame": 42,
+     "interp": "cubic",
+     "value": 0.553272982821985,
+     "out_tangent": -0.0860264313385325,
+     "in_tangent": -0.0860264313385325
+    },
+    {
+     "frame": 48,
+     "interp": "cubic",
+     "value": 0.15902642184648225,
+     "out_tangent": -0.019640038358287537,
+     "in_tangent": -0.019640038358287537
+    },
+    {
+     "frame": 54,
+     "interp": "cubic",
+     "value": 0.39576504236619414,
+     "out_tangent": 0.08309102752942088,
+     "in_tangent": 0.08309102752942088
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": 0.8253946018756149,
+     "out_tangent": 0.03205883888521954,
+     "in_tangent": 0.03205883888521954
+    },
+    {
+     "frame": 66,
+     "interp": "cubic",
+     "value": 0.6528684957351695,
+     "out_tangent": -0.07829950746909176,
+     "in_tangent": -0.07829950746909176
+    },
+    {
+     "frame": 72,
+     "interp": "cubic",
+     "value": 0.1974531521097952,
+     "out_tangent": -0.043761497927091386,
+     "in_tangent": -0.043761497927091386
+    },
+    {
+     "frame": 78,
+     "interp": "cubic",
+     "value": 0.30191279575060437,
+     "out_tangent": 0.07175890579794453,
+     "in_tangent": 0.07175890579794453
+    },
+    {
+     "frame": 84,
+     "interp": "cubic",
+     "value": 0.7729406972665441,
+     "out_tangent": 0.054486597418970995,
+     "in_tangent": 0.054486597418970995
+    },
+    {
+     "frame": 90,
+     "interp": "cubic",
+     "value": 0.7388809719499407,
+     "out_tangent": -0.06361532874929343,
+     "in_tangent": -0.06361532874929343
+    },
+    {
+     "frame": 96,
+     "interp": "cubic",
+     "value": 0.26276249751312564,
+     "out_tangent": -0.06399455636090279,
+     "in_tangent": -0.06399455636090279
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.1510642318626524,
+     "in_tangent": -0.012198548641267348
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamEyeLOpen",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.42,
+     "out_tangent": 0.00983709221413942
+    },
+    {
+     "frame": 6,
+     "interp": "cubic",
+     "value": 0.45262760204685815,
+     "out_tangent": -0.0014663276893235322,
+     "in_tangent": -0.0014663276893235322
+    },
+    {
+     "frame": 12,
+     "interp": "cubic",
+     "value": 0.40243951850749754,
+     "out_tangent": -0.012901075272508,
+     "in_tangent": -0.012901075272508
+    },
+    {
+     "frame": 18,
+     "interp": "cubic",
+     "value": 0.33617926552690724,
+     "out_tangent": -0.006463665050098377,
+     "in_tangent": -0.006463665050098377
+    },
+    {
+     "frame": 22,
+     "interp": "cubic",
+     "value": 0.32698992123994064,
+     "out_tangent": 0.0014345068982421494,
+     "in_tangent": 0.0014345068982421494
+    },
+    {
+     "frame": 24,
+     "interp": "cubic",
+     "value": 0.33232191659197186,
+     "out_tangent": 0.0035532887557082615,
+     "in_tangent": 0.0035532887557082615
+    },
+    {
+     "frame": 30,
+     "interp": "cubic",
+     "value": 0.34659329086307605,
+     "out_tangent": -0.0013343471153550168,
+     "in_tangent": -0.0013343471153550168
+    },
+    {
+     "frame": 36,
+     "interp": "cubic",
+     "value": 0.3075686418557829,
+     "out_tangent": -0.010291710429925549,
+     "in_tangent": -0.010291710429925549
+    },
+    {
+     "frame": 42,
+     "interp": "cubic",
+     "value": 0.2542367461323968,
+     "out_tangent": -0.004760955723143168,
+     "in_tangent": -0.004760955723143168
+    },
+    {
+     "frame": 45,
+     "interp": "cubic",
+     "value": 0.24986586453256185,
+     "out_tangent": 0.001897498178783097,
+     "in_tangent": 0.001897498178783097
+    },
+    {
+     "frame": 48,
+     "interp": "cubic",
+     "value": 0.2641532823028145,
+     "out_tangent": 0.00714807444611576,
+     "in_tangent": 0.00714807444611576
+    },
+    {
+     "frame": 54,
+     "interp": "cubic",
+     "value": 0.3130495572735763,
+     "out_tangent": 0.006470977597996863,
+     "in_tangent": 0.006470977597996863
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": 0.3239623914772499,
+     "out_tangent": -0.0026018689433466857,
+     "in_tangent": -0.0026018689433466857
+    },
+    {
+     "frame": 66,
+     "interp": "cubic",
+     "value": 0.30155669163342064,
+     "out_tangent": -0.00260797775550059,
+     "in_tangent": -0.00260797775550059
+    },
+    {
+     "frame": 72,
+     "interp": "cubic",
+     "value": 0.3088752478991017,
+     "out_tangent": 0.004912185672910907,
+     "in_tangent": 0.004912185672910907
+    },
+    {
+     "frame": 75,
+     "interp": "cubic",
+     "value": 0.3262965255071375,
+     "out_tangent": 0.006217444394191307,
+     "in_tangent": 0.006217444394191307
+    },
+    {
+     "frame": 78,
+     "interp": "cubic",
+     "value": 0.3451786531816196,
+     "out_tangent": 0.005869445412130914,
+     "in_tangent": 0.005869445412130914
+    },
+    {
+     "frame": 84,
+     "interp": "cubic",
+     "value": 0.36229115883379437,
+     "out_tangent": -0.0006202855399377594,
+     "in_tangent": -0.0006202855399377594
+    },
+    {
+     "frame": 87,
+     "interp": "cubic",
+     "value": 0.35660966148679,
+     "out_tangent": -0.0027718320766260685,
+     "in_tangent": -0.0027718320766260685
+    },
+    {
+     "frame": 90,
+     "interp": "cubic",
+     "value": 0.3481871143392824,
+     "out_tangent": -0.0023846158679986518,
+     "in_tangent": -0.0023846158679986518
+    },
+    {
+     "frame": 96,
+     "interp": "cubic",
+     "value": 0.3492959497690724,
+     "out_tangent": 0.003059921929228604,
+     "in_tangent": 0.003059921929228604
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.3613223252176489,
+     "in_tangent": 0.004541749366215653
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamEyeROpen",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.42,
+     "out_tangent": 0.007956176334599885
+    },
+    {
+     "frame": 6,
+     "interp": "cubic",
+     "value": 0.45224035414486186,
+     "out_tangent": 0.0008426142355422162,
+     "in_tangent": 0.0008426142355422162
+    },
+    {
+     "frame": 12,
+     "interp": "cubic",
+     "value": 0.4294433417545191,
+     "out_tangent": -0.00663803620316189,
+     "in_tangent": -0.00663803620316189
+    },
+    {
+     "frame": 18,
+     "interp": "cubic",
+     "value": 0.40200320582090454,
+     "out_tangent": -0.0004577541269631946,
+     "in_tangent": -0.0004577541269631946
+    },
+    {
+     "frame": 22,
+     "interp": "cubic",
+     "value": 0.4141140727260749,
+     "out_tangent": 0.0061003151544266054,
+     "in_tangent": 0.0061003151544266054
+    },
+    {
+     "frame": 24,
+     "interp": "cubic",
+     "value": 0.4282790541655809,
+     "out_tangent": 0.007771211536898359,
+     "in_tangent": 0.007771211536898359
+    },
+    {
+     "frame": 30,
+     "interp": "cubic",
+     "value": 0.4677746326904608,
+     "out_tangent": 0.003224309110475332,
+     "in_tangent": 0.003224309110475332
+    },
+    {
+     "frame": 36,
+     "interp": "cubic",
+     "value": 0.45849512008524757,
+     "out_tangent": -0.005320464198609709,
+     "in_tangent": -0.005320464198609709
+    },
+    {
+     "frame": 42,
+     "interp": "cubic",
+     "value": 0.42783787655801764,
+     "out_tangent": -0.002778410680243426,
+     "in_tangent": -0.002778410680243426
+    },
+    {
+     "frame": 45,
+     "interp": "cubic",
+     "value": 0.4258926916260495,
+     "out_tangent": 0.0015201358673078702,
+     "in_tangent": 0.0015201358673078702
+    },
+    {
+     "frame": 48,
+     "interp": "cubic",
+     "value": 0.4358543213311062,
+     "out_tangent": 0.0047480975631366,
+     "in_tangent": 0.0047480975631366
+    },
+    {
+     "frame": 54,
+     "interp": "cubic",
+     "value": 0.46407320338763525,
+     "out_tangent": 0.0026363413973531924,
+     "in_tangent": 0.0026363413973531924
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": 0.45516991318179995,
+     "out_tangent": -0.0052216525292540505,
+     "in_tangent": -0.0052216525292540505
+    },
+    {
+     "frame": 66,
+     "interp": "cubic",
+     "value": 0.4196117957379623,
+     "out_tangent": -0.004626822885444859,
+     "in_tangent": -0.004626822885444859
+    },
+    {
+     "frame": 72,
+     "interp": "cubic",
+     "value": 0.41456850283042673,
+     "out_tangent": 0.0029593865445727285,
+     "in_tangent": 0.0029593865445727285
+    },
+    {
+     "frame": 75,
+     "interp": "cubic",
+     "value": 0.42703722040571,
+     "out_tangent": 0.004877173562193915,
+     "in_tangent": 0.004877173562193915
+    },
+    {
+     "frame": 78,
+     "interp": "cubic",
+     "value": 0.44016379039058917,
+     "out_tangent": 0.003394064242681849,
+     "in_tangent": 0.003394064242681849
+    },
+    {
+     "frame": 84,
+     "interp": "cubic",
+     "value": 0.4397826963085278,
+     "out_tangent": -0.003638308279762026,
+     "in_tangent": -0.003638308279762026
+    },
+    {
+     "frame": 87,
+     "interp": "cubic",
+     "value": 0.425287729189432,
+     "out_tangent": -0.005618428381268192,
+     "in_tangent": -0.005618428381268192
+    },
+    {
+     "frame": 90,
+     "interp": "cubic",
+     "value": 0.4085999222299336,
+     "out_tangent": -0.005049772542210673,
+     "in_tangent": -0.005049772542210673
+    },
+    {
+     "frame": 96,
+     "interp": "cubic",
+     "value": 0.39541589196996446,
+     "out_tangent": 0.0011464454563600568,
+     "in_tangent": 0.0011464454563600568
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.4030578601741191,
+     "in_tangent": 0.0035220635013798463
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamEyeLSmile",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 6.082513713228099e-05,
+     "in_tangent": 6.082513713228099e-05
+    },
+    {
+     "frame": 80,
+     "interp": "cubic",
+     "value": 0.07801994550820612,
+     "out_tangent": 0.006034992653754456,
+     "in_tangent": 0.006034992653754456
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.15,
+     "in_tangent": 0.00012165027426458419
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamEyeRSmile",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 6.082513713228099e-05,
+     "in_tangent": 6.082513713228099e-05
+    },
+    {
+     "frame": 80,
+     "interp": "cubic",
+     "value": 0.07801994550820612,
+     "out_tangent": 0.006034992653754456,
+     "in_tangent": 0.006034992653754456
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.15,
+     "in_tangent": 0.00012165027426458419
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBrowLY",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": -0.55,
+     "out_tangent": 4.9343963426817794e-05
+    },
+    {
+     "frame": 25,
+     "interp": "cubic",
+     "value": -0.5,
+     "out_tangent": 0.0031410759078128736,
+     "in_tangent": 0.0031410759078128736
+    },
+    {
+     "frame": 50,
+     "interp": "cubic",
+     "value": -0.45,
+     "out_tangent": 0.00012742874157584128,
+     "in_tangent": 0.00012742874157584128
+    },
+    {
+     "frame": 74,
+     "interp": "cubic",
+     "value": -0.2564103155143311,
+     "out_tangent": 0.01281404399614261,
+     "in_tangent": 0.01281404399614261
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": -0.04999999999999999,
+     "in_tangent": 0.00020551351972486476
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBrowRY",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": -0.55,
+     "out_tangent": 0.00014803189028045338
+    },
+    {
+     "frame": 25,
+     "interp": "cubic",
+     "value": -0.4,
+     "out_tangent": 0.00942322772343851,
+     "in_tangent": 0.00942322772343851
+    },
+    {
+     "frame": 50,
+     "interp": "cubic",
+     "value": -0.25,
+     "out_tangent": 0.0001253943250714984,
+     "in_tangent": 0.0001253943250714984
+    },
+    {
+     "frame": 74,
+     "interp": "cubic",
+     "value": -0.15320515775716553,
+     "out_tangent": 0.0064070219980712495,
+     "in_tangent": 0.0064070219980712495
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": -0.04999999999999999,
+     "in_tangent": 0.00010275675986243238
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamMouthOpenY",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.35,
+     "out_tangent": 9.868792685363559e-05
+    },
+    {
+     "frame": 25,
+     "interp": "cubic",
+     "value": 0.45,
+     "out_tangent": 0.006282151815625636,
+     "in_tangent": 0.006282151815625636
+    },
+    {
+     "frame": 50,
+     "interp": "cubic",
+     "value": 0.55,
+     "out_tangent": -1.487901148722326e-05,
+     "in_tangent": -1.487901148722326e-05
+    },
+    {
+     "frame": 74,
+     "interp": "cubic",
+     "value": 0.4290064471964569,
+     "out_tangent": -0.008008777497589104,
+     "in_tangent": -0.008008777497589104
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.3,
+     "in_tangent": -0.00012844594982797108
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamMouthForm",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.1,
+     "out_tangent": -4.934396342684555e-05
+    },
+    {
+     "frame": 25,
+     "interp": "cubic",
+     "value": 0.05000000000000001,
+     "out_tangent": -0.003141075907812839,
+     "in_tangent": -0.003141075907812839
+    },
+    {
+     "frame": 50,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": -0.00014027333655864673,
+     "in_tangent": -0.00014027333655864673
+    },
+    {
+     "frame": 74,
+     "interp": "cubic",
+     "value": -0.21778839504637756,
+     "out_tangent": -0.01441579949566038,
+     "in_tangent": -0.01441579949566038
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": -0.45,
+     "in_tangent": -0.00023120270969045897
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamMouthX",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.5,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.5,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamHairSway1",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": -0.29999990487955036,
+     "out_tangent": 0.004715885491469729
+    },
+    {
+     "frame": 6,
+     "interp": "cubic",
+     "value": -0.022180790961645144,
+     "out_tangent": 0.07440202485312424,
+     "in_tangent": 0.07440202485312424
+    },
+    {
+     "frame": 12,
+     "interp": "cubic",
+     "value": 0.29668475971078107,
+     "out_tangent": 0.011060729632593524,
+     "in_tangent": 0.011060729632593524
+    },
+    {
+     "frame": 18,
+     "interp": "cubic",
+     "value": 0.06652335067935021,
+     "out_tangent": -0.07274888613196848,
+     "in_tangent": -0.07274888613196848
+    },
+    {
+     "frame": 24,
+     "interp": "cubic",
+     "value": -0.2867421672668804,
+     "out_tangent": -0.021933791770493594,
+     "in_tangent": -0.021933791770493594
+    },
+    {
+     "frame": 30,
+     "interp": "cubic",
+     "value": -0.10937988866940658,
+     "out_tangent": 0.06947065750854042,
+     "in_tangent": 0.06947065750854042
+    },
+    {
+     "frame": 36,
+     "interp": "cubic",
+     "value": 0.2703942286334055,
+     "out_tangent": 0.03231688924474091,
+     "in_tangent": 0.03231688924474091
+    },
+    {
+     "frame": 42,
+     "interp": "cubic",
+     "value": 0.14979306069141307,
+     "out_tangent": -0.06464056919317675,
+     "in_tangent": -0.06464056919317675
+    },
+    {
+     "frame": 48,
+     "interp": "cubic",
+     "value": -0.2480061297452732,
+     "out_tangent": -0.04197808081531251,
+     "in_tangent": -0.04197808081531251
+    },
+    {
+     "frame": 54,
+     "interp": "cubic",
+     "value": -0.1868601032631555,
+     "out_tangent": 0.05836651737736315,
+     "in_tangent": 0.05836651737736315
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": 0.2200779837364237,
+     "out_tangent": 0.05070155142716129,
+     "in_tangent": 0.05070155142716129
+    },
+    {
+     "frame": 66,
+     "interp": "cubic",
+     "value": 0.21975299990502434,
+     "out_tangent": -0.050788654011105855,
+     "in_tangent": -0.050788654011105855
+    },
+    {
+     "frame": 72,
+     "interp": "cubic",
+     "value": -0.187233659238824,
+     "out_tangent": -0.058292433161917456,
+     "in_tangent": -0.058292433161917456
+    },
+    {
+     "frame": 78,
+     "interp": "cubic",
+     "value": -0.24773697765991676,
+     "out_tangent": 0.04207625603996498,
+     "in_tangent": 0.04207625603996498
+    },
+    {
+     "frame": 84,
+     "interp": "cubic",
+     "value": 0.15020684418813737,
+     "out_tangent": 0.0645811582651833,
+     "in_tangent": 0.0645811582651833
+    },
+    {
+     "frame": 90,
+     "interp": "cubic",
+     "value": 0.2701869207069184,
+     "out_tangent": -0.0324239440378114,
+     "in_tangent": -0.0324239440378114
+    },
+    {
+     "frame": 96,
+     "interp": "cubic",
+     "value": -0.10982465644762608,
+     "out_tangent": -0.06942724700995663,
+     "in_tangent": -0.06942724700995663
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": -0.2703942286334059,
+     "in_tangent": -0.036513836734601846
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamHairSway2",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": -0.21424647879320294,
+     "out_tangent": -0.009105060752325866
+    },
+    {
+     "frame": 6,
+     "interp": "cubic",
+     "value": -0.06585535355298008,
+     "out_tangent": 0.05220248607016222,
+     "in_tangent": 0.05220248607016222
+    },
+    {
+     "frame": 12,
+     "interp": "cubic",
+     "value": 0.20440372532484044,
+     "out_tangent": 0.020232699408369664,
+     "in_tangent": 0.020232699408369664
+    },
+    {
+     "frame": 18,
+     "interp": "cubic",
+     "value": 0.09640557259885826,
+     "out_tangent": -0.049178503029575285,
+     "in_tangent": -0.049178503029575285
+    },
+    {
+     "frame": 24,
+     "interp": "cubic",
+     "value": -0.1899949303997095,
+     "out_tangent": -0.02758292767605025,
+     "in_tangent": -0.02758292767605025
+    },
+    {
+     "frame": 30,
+     "interp": "cubic",
+     "value": -0.12480225045829128,
+     "out_tangent": 0.0450559534963378,
+     "in_tangent": 0.0450559534963378
+    },
+    {
+     "frame": 36,
+     "interp": "cubic",
+     "value": 0.1713419626866205,
+     "out_tangent": 0.03431699891886411,
+     "in_tangent": 0.03431699891886411
+    },
+    {
+     "frame": 42,
+     "interp": "cubic",
+     "value": 0.15041105227199678,
+     "out_tangent": -0.0399269284147136,
+     "in_tangent": -0.0399269284147136
+    },
+    {
+     "frame": 48,
+     "interp": "cubic",
+     "value": -0.1488614986611828,
+     "out_tangent": -0.04028448511296409,
+     "in_tangent": -0.04028448511296409
+    },
+    {
+     "frame": 54,
+     "interp": "cubic",
+     "value": -0.17265991972472797,
+     "out_tangent": 0.03390600172956812,
+     "in_tangent": 0.03390600172956812
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": 0.12305571474187553,
+     "out_tangent": 0.04535208247774895,
+     "in_tangent": 0.04535208247774895
+    },
+    {
+     "frame": 66,
+     "interp": "cubic",
+     "value": 0.19105184988273727,
+     "out_tangent": -0.027127670993765313,
+     "in_tangent": -0.027127670993765313
+    },
+    {
+     "frame": 72,
+     "interp": "cubic",
+     "value": -0.09450106949868282,
+     "out_tangent": -0.04940658926203992,
+     "in_tangent": -0.04940658926203992
+    },
+    {
+     "frame": 78,
+     "interp": "cubic",
+     "value": -0.20517599741804501,
+     "out_tangent": 0.019743352915088858,
+     "in_tangent": 0.019743352915088858
+    },
+    {
+     "frame": 84,
+     "interp": "cubic",
+     "value": 0.06383542652120618,
+     "out_tangent": 0.052357434484148695,
+     "in_tangent": 0.052357434484148695
+    },
+    {
+     "frame": 90,
+     "interp": "cubic",
+     "value": 0.21471685221416295,
+     "out_tangent": -0.011918000957197916,
+     "in_tangent": -0.011918000957197916
+    },
+    {
+     "frame": 96,
+     "interp": "cubic",
+     "value": -0.03174380560011277,
+     "out_tangent": -0.05413870113793771,
+     "in_tangent": -0.05413870113793771
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": -0.17134196268662077,
+     "in_tangent": -0.03697649806512948
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamHairSway3",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": -0.13639461402385225,
+     "out_tangent": -0.013406510959504181
+    },
+    {
+     "frame": 6,
+     "interp": "cubic",
+     "value": -0.07244026310914863,
+     "out_tangent": 0.03266469908394906,
+     "in_tangent": 0.03266469908394906
+    },
+    {
+     "frame": 12,
+     "interp": "cubic",
+     "value": 0.1255676787407085,
+     "out_tangent": 0.02040564383911278,
+     "in_tangent": 0.02040564383911278
+    },
+    {
+     "frame": 18,
+     "interp": "cubic",
+     "value": 0.09120763187659506,
+     "out_tangent": -0.02961486773637277,
+     "in_tangent": -0.02961486773637277
+    },
+    {
+     "frame": 24,
+     "interp": "cubic",
+     "value": -0.11193576900884038,
+     "out_tangent": -0.024831887514090004,
+     "in_tangent": -0.024831887514090004
+    },
+    {
+     "frame": 30,
+     "interp": "cubic",
+     "value": -0.10793757286399314,
+     "out_tangent": 0.025903489180661807,
+     "in_tangent": 0.025903489180661807
+    },
+    {
+     "frame": 36,
+     "interp": "cubic",
+     "value": 0.09580339916560493,
+     "out_tangent": 0.028703427855461636,
+     "in_tangent": 0.028703427855461636
+    },
+    {
+     "frame": 42,
+     "interp": "cubic",
+     "value": 0.12225636683507947,
+     "out_tangent": -0.021613469480881983,
+     "in_tangent": -0.021613469480881983
+    },
+    {
+     "frame": 48,
+     "interp": "cubic",
+     "value": -0.07753093969536164,
+     "out_tangent": -0.031933781049528896,
+     "in_tangent": -0.031933781049528896
+    },
+    {
+     "frame": 54,
+     "interp": "cubic",
+     "value": -0.1338441555936351,
+     "out_tangent": 0.016840640588082628,
+     "in_tangent": 0.016840640588082628
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": 0.05752656714834476,
+     "out_tangent": 0.034450786343934885,
+     "in_tangent": 0.034450786343934885
+    },
+    {
+     "frame": 66,
+     "interp": "cubic",
+     "value": 0.14244208708703812,
+     "out_tangent": -0.011691619612866327,
+     "in_tangent": -0.011691619612866327
+    },
+    {
+     "frame": 72,
+     "interp": "cubic",
+     "value": -0.03623714615102499,
+     "out_tangent": -0.03619821799962715,
+     "in_tangent": -0.03619821799962715
+    },
+    {
+     "frame": 78,
+     "interp": "cubic",
+     "value": -0.14785809773338027,
+     "out_tangent": 0.0062814271753185436,
+     "in_tangent": 0.0062814271753185436
+    },
+    {
+     "frame": 84,
+     "interp": "cubic",
+     "value": 0.014138247188772816,
+     "out_tangent": 0.037137041280962874,
+     "in_tangent": 0.037137041280962874
+    },
+    {
+     "frame": 90,
+     "interp": "cubic",
+     "value": 0.14997120280451018,
+     "out_tangent": -0.000730918034420075,
+     "in_tangent": -0.000730918034420075
+    },
+    {
+     "frame": 96,
+     "interp": "cubic",
+     "value": 0.008276476852926342,
+     "out_tangent": -0.037246284427195304,
+     "in_tangent": -0.037246284427195304
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": -0.09580339916560526,
+     "in_tangent": -0.0301904486313139
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBreastL",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBreastR",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBreastY",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": -0.21036774620197413,
+     "out_tangent": 0.03685683640313353
+    },
+    {
+     "frame": 6,
+     "interp": "cubic",
+     "value": 0.11897707639812544,
+     "out_tangent": 0.05467982723817019,
+     "in_tangent": 0.05467982723817019
+    },
+    {
+     "frame": 12,
+     "interp": "cubic",
+     "value": 0.22815008230971623,
+     "out_tangent": -0.025419137957015697,
+     "in_tangent": -0.025419137957015697
+    },
+    {
+     "frame": 18,
+     "interp": "cubic",
+     "value": -0.08487772239261439,
+     "out_tangent": -0.058478976354998165,
+     "in_tangent": -0.058478976354998165
+    },
+    {
+     "frame": 24,
+     "interp": "cubic",
+     "value": -0.24083592258532147,
+     "out_tangent": 0.016678859205320917,
+     "in_tangent": 0.016678859205320917
+    },
+    {
+     "frame": 30,
+     "interp": "cubic",
+     "value": 0.048882340325066415,
+     "out_tangent": 0.06097180177365526,
+     "in_tangent": 0.06097180177365526
+    },
+    {
+     "frame": 36,
+     "interp": "cubic",
+     "value": 0.2481418863197528,
+     "out_tangent": -0.007566002299964708,
+     "in_tangent": -0.007566002299964708
+    },
+    {
+     "frame": 42,
+     "interp": "cubic",
+     "value": -0.011795007550292726,
+     "out_tangent": -0.06210261789355776,
+     "in_tangent": -0.06210261789355776
+    },
+    {
+     "frame": 48,
+     "interp": "cubic",
+     "value": -0.24990477035592473,
+     "out_tangent": -0.001715866594330262,
+     "in_tangent": -0.001715866594330262
+    },
+    {
+     "frame": 54,
+     "interp": "cubic",
+     "value": -0.025555806202491683,
+     "out_tangent": 0.06184616415120551,
+     "in_tangent": 0.06184616415120551
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": 0.2460851947775472,
+     "out_tangent": 0.010959405864292365,
+     "in_tangent": 0.010959405864292365
+    },
+    {
+     "frame": 66,
+     "interp": "cubic",
+     "value": 0.06233574547441052,
+     "out_tangent": -0.060208169299425164,
+     "in_tangent": -0.060208169299425164
+    },
+    {
+     "frame": 72,
+     "interp": "cubic",
+     "value": -0.23676848259138278,
+     "out_tangent": -0.01995813011711875,
+     "in_tangent": -0.01995813011711875
+    },
+    {
+     "frame": 78,
+     "interp": "cubic",
+     "value": -0.09772320719915051,
+     "out_tangent": 0.05722522343650052,
+     "in_tangent": 0.05722522343650052
+    },
+    {
+     "frame": 84,
+     "interp": "cubic",
+     "value": 0.22216275375226685,
+     "out_tangent": 0.028511022722946144,
+     "in_tangent": 0.028511022722946144
+    },
+    {
+     "frame": 90,
+     "interp": "cubic",
+     "value": 0.1309276939577995,
+     "out_tangent": -0.05296396064383968,
+     "in_tangent": -0.05296396064383968
+    },
+    {
+     "frame": 96,
+     "interp": "cubic",
+     "value": -0.2025942761072249,
+     "out_tangent": -0.03642702619418997,
+     "in_tangent": -0.03642702619418997
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": -0.24814188631975273,
+     "in_tangent": 0.0037144464728225413
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamBreastApart",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.05,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.05,
+     "in_tangent": 0.0
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamEyeRoll",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.13537627326015236,
+     "out_tangent": 0.007347800150982853
+    },
+    {
+     "frame": 6,
+     "interp": "cubic",
+     "value": 0.19457733909692862,
+     "out_tangent": 0.010225600769898674,
+     "in_tangent": 0.010225600769898674
+    },
+    {
+     "frame": 12,
+     "interp": "cubic",
+     "value": 0.24153496049070516,
+     "out_tangent": 0.0057823157532561065,
+     "in_tangent": 0.0057823157532561065
+    },
+    {
+     "frame": 18,
+     "interp": "cubic",
+     "value": 0.2839892750535439,
+     "out_tangent": 0.0104647387865075,
+     "in_tangent": 0.0104647387865075
+    },
+    {
+     "frame": 20,
+     "interp": "cubic",
+     "value": 0.3084721173612049,
+     "out_tangent": 0.014075522000012386,
+     "in_tangent": 0.014075522000012386
+    },
+    {
+     "frame": 24,
+     "interp": "cubic",
+     "value": 0.3780039202965881,
+     "out_tangent": 0.01998645540964855,
+     "in_tangent": 0.01998645540964855
+    },
+    {
+     "frame": 30,
+     "interp": "cubic",
+     "value": 0.49487110299783815,
+     "out_tangent": 0.01582943490354649,
+     "in_tangent": 0.01582943490354649
+    },
+    {
+     "frame": 36,
+     "interp": "cubic",
+     "value": 0.5425695379642042,
+     "out_tangent": -0.0002919264481733297,
+     "in_tangent": -0.0002919264481733297
+    },
+    {
+     "frame": 40,
+     "interp": "cubic",
+     "value": 0.5249721695228662,
+     "out_tangent": -0.006747723899113822,
+     "in_tangent": -0.006747723899113822
+    },
+    {
+     "frame": 42,
+     "interp": "cubic",
+     "value": 0.5189515152359804,
+     "out_tangent": 0.001550834792896083,
+     "in_tangent": 0.001550834792896083
+    },
+    {
+     "frame": 48,
+     "interp": "cubic",
+     "value": 0.6016520185296031,
+     "out_tangent": 0.0223861888575273,
+     "in_tangent": 0.0223861888575273
+    },
+    {
+     "frame": 54,
+     "interp": "cubic",
+     "value": 0.7182736835837048,
+     "out_tangent": 0.010391065480200523,
+     "in_tangent": 0.010391065480200523
+    },
+    {
+     "frame": 55,
+     "interp": "cubic",
+     "value": 0.726264045274844,
+     "out_tangent": 0.0059671699396709466,
+     "in_tangent": 0.0059671699396709466
+    },
+    {
+     "frame": 60,
+     "interp": "cubic",
+     "value": 0.7341678955486257,
+     "out_tangent": -0.0026943372794349107,
+     "in_tangent": -0.0026943372794349107
+    },
+    {
+     "frame": 66,
+     "interp": "cubic",
+     "value": 0.6999591041632995,
+     "out_tangent": -0.006271109196704816,
+     "in_tangent": -0.006271109196704816
+    },
+    {
+     "frame": 72,
+     "interp": "cubic",
+     "value": 0.6865616707582383,
+     "out_tangent": 0.0029965559720945834,
+     "in_tangent": 0.0029965559720945834
+    },
+    {
+     "frame": 77,
+     "interp": "cubic",
+     "value": 0.7190608714095504,
+     "out_tangent": 0.008500721395611976,
+     "in_tangent": 0.008500721395611976
+    },
+    {
+     "frame": 78,
+     "interp": "cubic",
+     "value": 0.7275503288926978,
+     "out_tangent": 0.008361370577267824,
+     "in_tangent": 0.008361370577267824
+    },
+    {
+     "frame": 84,
+     "interp": "cubic",
+     "value": 0.7574071562224621,
+     "out_tangent": 1.587300691885396e-06,
+     "in_tangent": 1.587300691885396e-06
+    },
+    {
+     "frame": 90,
+     "interp": "cubic",
+     "value": 0.7308975130511373,
+     "out_tangent": -0.006822634483940604,
+     "in_tangent": -0.006822634483940604
+    },
+    {
+     "frame": 96,
+     "interp": "cubic",
+     "value": 0.7049681822575288,
+     "out_tangent": 2.9184777813218155e-05,
+     "in_tangent": 2.9184777813218155e-05
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.7127795019157518,
+     "in_tangent": 0.004599891173944215
+    }
+   ]
+  },
+  {
+   "target": {
+    "kind": "parameter",
+    "name": "ParamEyeCross",
+    "property": "value"
+   },
+   "keys": [
+    {
+     "frame": 0,
+     "interp": "cubic",
+     "value": 0.0,
+     "out_tangent": 0.0
+    },
+    {
+     "frame": 99,
+     "interp": "step",
+     "value": 0.0,
+     "in_tangent": 0.0
+    }
+   ]
+  }
+ ],
+ "op_log": [
+  {
+   "seq": 0,
+   "actor": "agent",
+   "op": "compiled by style_canon.py (C-04 grammar->clip compiler) from style-canon/1 canon beat5-11099555 freeze b1328ed488680f5987485d2cdde98809ff90e9930f50e200410465333d4d7bad",
+   "session": "commission-C-04-20261130"
+  }
+ ],
+ "freeze": {
+  "band": "tier2-1e-6",
+  "compiler": "style_canon.py grammar->clip compiler (C-04)",
+  "date": "2026-11-30",
+  "sha256": "cc2853798692386906ef0e7044a3a3fa5184792a4f9381448dc3b4425f623329"
+ }
+}

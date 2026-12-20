@@ -1,0 +1,26 @@
+{
+  "outcome_id": "birth-meister_dialogue_import_ink",
+  "server": "meister",
+  "asked": "M2 birth of the meister_dialogue_import_ink tool schema (group 4, Dialogue and narrative creation) — landed 2026-11-30 in commit 6999156 with the VN-2 ink-JSON interchange (M2 Ren'Py VN pipeline, trial title The Lantern Keeper). This record was authored retrospectively on 2026-12-01 by build-out lane F5 (D3 item M1): no birth record was written at landing.",
+  "produced": [
+    {
+      "path": "tools/list#meister_dialogue_import_ink",
+      "sha256": "4145942438d5663e59c7dc187d33624fbc45ea9e8a14df2985812ffbc5671145"
+    }
+  ],
+  "result": "ok",
+  "verification": "self_reported",
+  "cost": {
+    "wall_secs": 0,
+    "tokens": 0,
+    "disk_bytes": 0
+  },
+  "skills": [
+    "tiger-style-mcp",
+    "tiger-style-rust"
+  ],
+  "origin_lane": "qompass",
+  "content_label": "sfw",
+  "evidence": "Commit 69991565e804415bfb783ed06ac5054659dbd632 (M2: Ren'Py VN pipeline (renpy-vn/1) + ink-JSON interchange (VN-2), 2026-11-30); records/m2-renpy-vn/M2-RECORD.md (Emitter ink-json/1 + tool meister_dialogue_import_ink; catalog 33 -> 34 tools); docs/INK-INTERCHANGE.md; CHANGELOG.md 0.7.0 entry. The produced hash is the SHA-256 of the tool's canonical served definition (sorted keys, compact separators) reproduced from the live surface by lane F5: the definition is unchanged since landing except the source-level seam:false field added by 0f6ddc2, which does not alter the served definition.",
+  "recorded_at_epoch": 1796168901
+}

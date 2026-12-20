@@ -146,8 +146,8 @@ fn discover_and_list_serve_the_full_annotated_surface() {
     let tools = resps[1]["result"]["tools"].as_array().unwrap();
     assert_eq!(
         tools.len(),
-        35,
-        "the full surface (31 at Rung 0, 33 since Rung 3, 34 since M2, 35 since TIMING-01)"
+        38,
+        "the full surface (31 at Rung 0, 33 since Rung 3, 34 since M2, 35 since TIMING-01, 38 since the tables layer)"
     );
     for tool in tools {
         let name = tool["name"].as_str().unwrap();
@@ -826,6 +826,11 @@ const SYSTEMS_OWN: [&str; 5] = [
     "meister_scene_validate",
     "meister_system_define",
 ];
+const TABLES_OWN: [&str; 3] = [
+    "meister_tables_define",
+    "meister_tables_export",
+    "meister_tables_validate",
+];
 const NARRATIVE_OWN: [&str; 8] = [
     "meister_dialogue_author",
     "meister_dialogue_get",
@@ -874,6 +879,7 @@ fn declared_profiles() -> Vec<(&'static str, Vec<&'static str>)> {
         ("core", with_core(&[])),
         ("canon", with_core(&[&CANON_OWN])),
         ("systems", with_core(&[&SYSTEMS_OWN])),
+        ("tables", with_core(&[&TABLES_OWN])),
         ("narrative", with_core(&[&NARRATIVE_OWN])),
         ("assets", with_core(&[&ASSETS_OWN])),
         ("qa", with_core(&[&QA_OWN])),
@@ -884,6 +890,7 @@ fn declared_profiles() -> Vec<(&'static str, Vec<&'static str>)> {
             with_core(&[
                 &CANON_OWN,
                 &SYSTEMS_OWN,
+                &TABLES_OWN,
                 &NARRATIVE_OWN,
                 &ASSETS_OWN,
                 &QA_OWN,

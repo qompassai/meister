@@ -70,7 +70,7 @@ fn card_declares_no_a2a_endpoint_and_carries_invocation() {
         interfaces[0]["protocolBinding"],
         "https://qompass.ai/extensions/mcp-interface/v1"
     );
-    assert_eq!(interfaces[0]["url"], "~/.local/bin/meister");
+    assert_eq!(interfaces[0]["url"], "/opt/meister/bin/meister");
     assert_eq!(interfaces[0]["protocolVersion"], "1.0");
     // A field removed in A2A v1.0 must never reappear.
     assert!(
@@ -79,11 +79,13 @@ fn card_declares_no_a2a_endpoint_and_carries_invocation() {
     );
     let invocation = &card["capabilities"]["extensions"][0]["params"]["invocation"];
     assert_eq!(invocation["transport"], "stdio");
-    assert_eq!(invocation["command"], "~/.local/bin/meister");
+    assert_eq!(invocation["command"], "/opt/meister/bin/meister");
     assert_eq!(invocation["args"], serde_json::json!([]));
     assert_eq!(invocation["protocolEra"], "2026-07-28");
-    // The ten tool groups are the card's skills.
-    assert_eq!(card["skills"].as_array().map(Vec::len), Some(10));
+    // The ten tool groups plus the group-0 cross-cutting skill
+    // (meister_lane_check / meister_emit, build-out F5) are the
+    // card's skills.
+    assert_eq!(card["skills"].as_array().map(Vec::len), Some(11));
 }
 
 // ---------- EFLO-04: one invocation entry per profile ----------
@@ -224,7 +226,7 @@ fn profile_entries(card: &mut serde_json::Value) -> &mut Vec<serde_json::Value> 
 fn card_profiles_equal_the_declared_profiles() {
     let card = read_json(".well-known/agent-card.json");
     let declared = declared_profiles();
-    assert_eq!(declared.len(), 9, "declared: {declared:?}");
+    assert_eq!(declared.len(), 10, "declared: {declared:?}");
     assert_eq!(check_card_profiles(&card, &declared), Ok(()));
     // server.json stays single-identity: no profile appears in it.
     let server =

@@ -191,6 +191,7 @@ const GENRE_PACKS: &[&str] = &[
 pub const PROFILE_CORE: &str = "core";
 pub const PROFILE_CANON: &str = "canon";
 pub const PROFILE_SYSTEMS: &str = "systems";
+pub const PROFILE_TABLES: &str = "tables";
 pub const PROFILE_NARRATIVE: &str = "narrative";
 pub const PROFILE_ASSETS: &str = "assets";
 pub const PROFILE_QA: &str = "qa";
@@ -255,6 +256,19 @@ pub const PROFILES: &[Profile] = &[
                 "meister_scene_validate",
                 "meister_scene_timing_get",
                 "meister_level_compose",
+            ],
+        },
+    },
+    // The data-table layer (Group 3's tables tools), split out of
+    // `systems` by Owner ruling 2026-12-06: with them, `systems`
+    // measured 2,709 EFLO tokens, 209 over the 2,500 budget.
+    Profile {
+        name: PROFILE_TABLES,
+        kind: ProfileKind::Base {
+            tools: &[
+                "meister_tables_define",
+                "meister_tables_validate",
+                "meister_tables_export",
             ],
         },
     },
@@ -538,7 +552,7 @@ pub fn check_declared_profiles() -> Result<(), ProfileError> {
     check_profiles(&tools, PROFILES)
 }
 
-/// The full catalog, in group order. Count: 35 tools (34 group
+/// The full catalog, in group order. Count: 38 tools (37 group
 /// tools + the live lane check). The >25 count carries its written
 /// reason in COMPLIANCE.md (Tiger Style MCP Rule 1).
 pub fn specs() -> Vec<ToolSpec> {
@@ -739,7 +753,7 @@ pub fn specs() -> Vec<ToolSpec> {
             rung: 2,
             record_carrying: true,
             profiles: &[PROFILE_SYSTEMS],
-            description: "Define a game-systems record: schedule, flags, progression DAG, economy, state machine, or minigame, as a validated bounded record. Kind pack carries a record of pack_kind, a kind the project's selected genre packs declare.",
+            description: "Define a game-systems record: schedule, flags, progression DAG, economy, state machine, minigame, or a style-canon/1 document (kind style_canon; the spec is the canon, validated fail-closed under the SC1 loader law, freeze included), as a validated bounded record. Kind pack carries a record of pack_kind, a kind the project's selected genre packs declare.",
             input: record_input(
                 &[
                     ("project_id", s()),
@@ -753,6 +767,7 @@ pub fn specs() -> Vec<ToolSpec> {
                             "economy",
                             "state_machine",
                             "minigame",
+                            "style_canon",
                             "pack",
                         ]),
                     ),
@@ -805,6 +820,71 @@ pub fn specs() -> Vec<ToolSpec> {
                 ("hash_verified", boolean()),
             ]),
             annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_tables_define",
+            seam: false,
+            group: 3,
+            rung: 3,
+            record_carrying: true,
+            profiles: &[PROFILE_TABLES],
+            description: "Define a typed data-table document for a project (CastleDB-shape layer, clean-room in crates/tables-core): named sheets with typed columns (id, string, int, float, bool, enum, ref-to-sheet, list) and rows, validated at define time — type violations, duplicate ids, and dangling references are refused with named codes and nothing is stored. A second define of the same tables_id is a conflict.",
+            input: record_input(
+                &[
+                    ("project_id", s()),
+                    ("tables_id", s()),
+                    ("tables", free_obj()),
+                ],
+                &["project_id", "tables_id", "tables"],
+            ),
+            output: out_schema(&[
+                ("tables_id", s()),
+                ("sheets", integer()),
+                ("rows", integer()),
+                ("valid", boolean()),
+            ]),
+            annotations: write_ann(),
+        },
+        ToolSpec {
+            name: "meister_tables_validate",
+            seam: false,
+            group: 3,
+            rung: 3,
+            record_carrying: false,
+            profiles: &[PROFILE_TABLES],
+            description: "Re-run the tables-core validator (schema, type checks, duplicate-id and dangling-reference integrity) over a stored data-table document and report the verdict with sheet and row counts. Read-only.",
+            input: read_input(
+                &[("project_id", s()), ("tables_id", s())],
+                &["project_id", "tables_id"],
+            ),
+            output: out_schema(&[
+                ("tables_id", s()),
+                ("sheets", integer()),
+                ("rows", integer()),
+                ("valid", boolean()),
+            ]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_tables_export",
+            seam: false,
+            group: 3,
+            rung: 3,
+            record_carrying: true,
+            profiles: &[PROFILE_TABLES],
+            description: "Export a stored data-table document to the deterministic meister-tables-export/1 JSON (sheets keyed by name, rows sorted by id, keys sorted; byte-identical across runs). The export is stored as a record carrying its SHA-256 and the export document — the one canonical artefact game code consumes.",
+            input: record_input(
+                &[("project_id", s()), ("tables_id", s())],
+                &["project_id", "tables_id"],
+            ),
+            output: out_schema(&[
+                ("tables_id", s()),
+                ("sha256", s()),
+                ("sheets", integer()),
+                ("rows", integer()),
+                ("export", free_obj()),
+            ]),
+            annotations: write_ann(),
         },
         // ---- Group 4: Dialogue and narrative creation (Rung 3) ----
         ToolSpec {
@@ -1381,7 +1461,7 @@ mod tests {
     #[test]
     fn catalog_is_complete_and_bounded() {
         let all = specs();
-        assert_eq!(all.len(), 35);
+        assert_eq!(all.len(), 38);
         // Every group 1..=10 carries at least two tools.
         for group in 1..=10u8 {
             let count = all.iter().filter(|s| s.group == group).count();
@@ -1391,7 +1471,7 @@ mod tests {
         let mut names: Vec<&str> = all.iter().map(|s| s.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 35);
+        assert_eq!(names.len(), 38);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
     }
 
@@ -1425,7 +1505,7 @@ mod tests {
     fn served_definitions_carry_the_seam_marker() {
         let full = profile_named(PROFILE_FULL).expect("the full profile");
         let defs = tool_definitions(full);
-        assert_eq!(defs.len(), 35);
+        assert_eq!(defs.len(), 38);
         for def in &defs {
             let spec = spec_named(&def.name).expect("a catalog spec");
             match (&def.meta, spec.seam) {
@@ -1525,6 +1605,7 @@ mod tests {
                 "core",
                 "canon",
                 "systems",
+                "tables",
                 "narrative",
                 "assets",
                 "qa",
@@ -1582,12 +1663,13 @@ mod tests {
                 ("core", 4),
                 ("canon", 7),
                 ("systems", 9),
+                ("tables", 7),
                 ("narrative", 12),
                 ("assets", 7),
                 ("qa", 10),
                 ("release", 10),
                 ("niflheim-floor", 17),
-                ("full", 35)
+                ("full", 38)
             ]
         );
         // Core is four tools, all read-only.
@@ -1599,10 +1681,14 @@ mod tests {
             }
         }
         // Group placement: 3 → systems, 4–5 → narrative (except
-        // level_compose → systems), 7 → assets, 6 and 8 → qa,
-        // 9–10 → release.
+        // level_compose → systems, and the tables tools → tables,
+        // split out of systems by the 2026-12-06 ruling), 7 →
+        // assets, 6 and 8 → qa, 9–10 → release.
         for spec in specs() {
             let expected: &[&str] = match (spec.group, spec.name) {
+                (_, "meister_tables_define")
+                | (_, "meister_tables_validate")
+                | (_, "meister_tables_export") => &[PROFILE_TABLES],
                 (_, "meister_level_compose") | (3, _) => &[PROFILE_SYSTEMS],
                 // The Rung 3 freeze and emit tools join the
                 // narrative profile (its declaration says so),
@@ -1659,6 +1745,7 @@ mod tests {
             carriers("meister_scene_define"),
             ["systems", "niflheim-floor"]
         );
+        assert_eq!(carriers("meister_tables_define"), ["tables"]);
         assert_eq!(carriers("meister_cast_lock"), ["canon"]);
         assert_eq!(carriers("meister_account_verify"), ["release"]);
         // A core tool lives in every launchable profile.
