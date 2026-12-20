@@ -283,6 +283,7 @@ pub const PROFILES: &[Profile] = &[
                 "meister_asset_intake",
                 "meister_asset_route",
                 "meister_asset_chain_get",
+                "meister_avatar_transfer",
             ],
         },
     },
@@ -1069,6 +1070,30 @@ pub fn specs() -> Vec<ToolSpec> {
             ]),
             annotations: read_ann(),
         },
+        ToolSpec {
+            name: "meister_avatar_transfer",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Transfer one avatar's setup onto another: hierarchy matching, component and blendshape copy, controller adaptation. A pure document transform over the folded avatar-transfer-core; returns the transfer report, the adapted target, and the adapted asset table.",
+            input: read_input(
+                &[
+                    ("assets", free_obj()),
+                    ("source", free_obj()),
+                    ("target", free_obj()),
+                    ("options", free_obj()),
+                ],
+                &["assets", "source", "target"],
+            ),
+            output: out_schema(&[
+                ("report", free_obj()),
+                ("target", free_obj()),
+                ("assets", free_obj()),
+            ]),
+            annotations: read_ann(),
+        },
         // ---- Freeze (Rung 3, FRZ-01): verdict records ----
         ToolSpec {
             name: "meister_verdict_record",
@@ -1381,7 +1406,7 @@ mod tests {
     #[test]
     fn catalog_is_complete_and_bounded() {
         let all = specs();
-        assert_eq!(all.len(), 35);
+        assert_eq!(all.len(), 36);
         // Every group 1..=10 carries at least two tools.
         for group in 1..=10u8 {
             let count = all.iter().filter(|s| s.group == group).count();
@@ -1391,7 +1416,7 @@ mod tests {
         let mut names: Vec<&str> = all.iter().map(|s| s.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 35);
+        assert_eq!(names.len(), 36);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
     }
 
@@ -1425,7 +1450,7 @@ mod tests {
     fn served_definitions_carry_the_seam_marker() {
         let full = profile_named(PROFILE_FULL).expect("the full profile");
         let defs = tool_definitions(full);
-        assert_eq!(defs.len(), 35);
+        assert_eq!(defs.len(), 36);
         for def in &defs {
             let spec = spec_named(&def.name).expect("a catalog spec");
             match (&def.meta, spec.seam) {
@@ -1583,11 +1608,11 @@ mod tests {
                 ("canon", 7),
                 ("systems", 9),
                 ("narrative", 12),
-                ("assets", 7),
+                ("assets", 8),
                 ("qa", 10),
                 ("release", 10),
                 ("niflheim-floor", 17),
-                ("full", 35)
+                ("full", 36)
             ]
         );
         // Core is four tools, all read-only.

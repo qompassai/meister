@@ -23,6 +23,7 @@
 #![forbid(unsafe_code)]
 
 mod app;
+mod avatar;
 mod catalog;
 mod graph;
 mod guard;

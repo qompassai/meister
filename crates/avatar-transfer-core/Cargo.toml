@@ -1,0 +1,16 @@
+[package]
+name = "avatar-transfer-core"
+version = "0.1.0"
+edition = "2024"
+description = "Clean-room avatar-to-avatar transfer: hierarchy matching, component/blendshape transfer, animation binding remap, humanoid rig autofix. Estate-original implementation from the recovered DAT specification."
+license = "LicenseRef-Proprietary"
+
+[lib]
+name = "avatar_transfer_core"
+path = "src/lib.rs"
+
+[dependencies]
+serde_json = "1"
+
+[lints.clippy]
+all = "warn"
