@@ -99,6 +99,7 @@ const RECORD_DIRS: &[&str] = &[
     "playtests",
     "defects",
     "handoffs",
+    "sprites",
 ];
 const MAX_SOURCE_BYTES: u64 = 33_554_432;
 
@@ -3238,6 +3239,171 @@ channel = \"nightly-2026-10-30\"
             .map_err(|e| StoreError::invalid_record(format!("asset record: {e}")))
     }
 
+    fn sprite_file(&self, project_id: &str, character_id: &str) -> PathBuf {
+        self.project_dir(project_id)
+            .join("sprites")
+            .join(format!("{character_id}.json"))
+    }
+
+    fn read_sprite(&self, project_id: &str, character_id: &str) -> StoreResult<Value> {
+        let raw = fs::read_to_string(self.sprite_file(project_id, character_id)).map_err(|_| {
+            StoreError::new(
+                "not_found",
+                format!("no sprite-motion registration for {character_id} in {project_id}"),
+            )
+        })?;
+        serde_json::from_str(&raw)
+            .map_err(|e| StoreError::invalid_record(format!("sprite record: {e}")))
+    }
+
+    /// `meister_sprite_register`: persist one DESIGN §7
+    /// sprite-motion manifest entry on the project spine, under
+    /// `sprites/<character_id>.json`. The entry is validated to
+    /// the manifest's own rules (kind, sha256-hex hashes, at
+    /// least one art or frozen-clip hash) before anything is
+    /// written; the character must already be in the cast, as
+    /// with asset intake. Meister is the SFW lane: an entry
+    /// labelled `nsfw` is refused by name — its registry home
+    /// is the torogao side, never this store. Re-registering
+    /// the identical entry is idempotent; a changed entry for
+    /// the same character is a conflict, never an overwrite
+    /// (the identity-lock precedent). The record is born
+    /// `candidate` and is covered by the project state hash
+    /// from the moment it lands.
+    pub fn sprite_register(&self, args: &Value) -> StoreResult<Value> {
+        self.mutate(|| self.plan_sprite_register(args))
+    }
+
+    fn plan_sprite_register(&self, args: &Value) -> StoreResult<Planned> {
+        let project_id = arg_id(args, "project_id")?;
+        self.read_project(&project_id)?;
+        let manifest = args
+            .get("manifest")
+            .filter(|v| v.is_object())
+            .ok_or_else(|| StoreError::invalid_record("manifest must be an object"))?;
+        let kind = manifest["kind"].as_str().unwrap_or("");
+        if kind != "sprite-motion" {
+            return Err(StoreError::invalid_record(format!(
+                "manifest kind is {kind:?}, not \"sprite-motion\""
+            )));
+        }
+        let character_id = valid_id(manifest["character_id"].as_str().ok_or_else(|| {
+            StoreError::invalid_record("manifest character_id must be a string")
+        })?)?;
+        if self.find_cast(&project_id, &character_id).is_none() {
+            return Err(StoreError::new(
+                "character_unknown",
+                format!(
+                    "sprite registration names character {character_id}, who is not in {project_id}"
+                ),
+            ));
+        }
+        let label = manifest["content_label"].as_str().unwrap_or("");
+        if label == "nsfw" {
+            return Err(StoreError::new(
+                "lane_mismatch",
+                "sprite-motion entry is labelled nsfw; its registry home is the torogao side, never the meister store".to_string(),
+            ));
+        }
+        if label != "sfw" {
+            return Err(StoreError::invalid_record(format!(
+                "manifest content_label is {label:?}, not \"sfw\""
+            )));
+        }
+        let check_hash = |what: &str, h: &Value| -> StoreResult<String> {
+            let h = h.as_str().ok_or_else(|| {
+                StoreError::invalid_record(format!("{what} holds a non-string hash"))
+            })?;
+            if h.len() != 64
+                || !h
+                    .bytes()
+                    .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+            {
+                return Err(StoreError::invalid_record(format!(
+                    "{what} hash is not a sha256 hex digest: {h:?}"
+                )));
+            }
+            Ok(h.to_string())
+        };
+        check_hash("rig_hash", &manifest["rig_hash"])?;
+        let check_hashes = |key: &str| -> StoreResult<Vec<String>> {
+            let arr = manifest[key].as_array().ok_or_else(|| {
+                StoreError::invalid_record(format!("manifest {key} is missing or not an array"))
+            })?;
+            if arr.len() > MAX_CHAIN_ENTRIES {
+                return Err(StoreError::invalid_record(format!(
+                    "manifest {key} exceeds the {MAX_CHAIN_ENTRIES}-entry bound"
+                )));
+            }
+            arr.iter().map(|h| check_hash(key, h)).collect()
+        };
+        let art_hashes = check_hashes("art_hashes")?;
+        let frozen_clip_hashes = check_hashes("frozen_clip_hashes")?;
+        if art_hashes.is_empty() && frozen_clip_hashes.is_empty() {
+            return Err(StoreError::invalid_record(
+                "manifest registers no art and no frozen clips".to_string(),
+            ));
+        }
+        if !manifest["provenance"].is_string() {
+            return Err(StoreError::invalid_record(
+                "manifest provenance is missing or not a string".to_string(),
+            ));
+        }
+        let file = self.sprite_file(&project_id, &character_id);
+        self.refuse_if_frozen_file(&project_id, &file)?;
+        if file.exists() {
+            let existing = self.read_sprite(&project_id, &character_id)?;
+            if existing["manifest"] == *manifest {
+                return Ok(Planned {
+                    write: None,
+                    body: sprite_body(&project_id, &character_id, &file),
+                });
+            }
+            return Err(StoreError::new(
+                "conflict",
+                format!(
+                    "character {character_id} already carries a different sprite-motion registration in {project_id}; a changed registration needs a new ruling, not an overwrite"
+                ),
+            ));
+        }
+        let envelope = args
+            .get("envelope")
+            .cloned()
+            .ok_or_else(|| StoreError::invalid("envelope is required"))?;
+        let record = json!({
+            "record_type": "meister_sprite_motion",
+            "schema_version": 1,
+            "project_id": project_id,
+            "character_id": character_id,
+            "status": "candidate",
+            "envelope": envelope,
+            "manifest": manifest.clone(),
+        });
+        let body = sprite_body(&project_id, &character_id, &file);
+        Ok(Planned {
+            write: Some((file, record)),
+            body,
+        })
+    }
+
+    /// `meister_sprite_get`: read one character's sprite-motion
+    /// registration back from the spine — the manifest exactly
+    /// as registered, with its record status and path.
+    pub fn sprite_get(&self, args: &Value) -> StoreResult<Value> {
+        let project_id = arg_id(args, "project_id")?;
+        let character_id = arg_id(args, "character_id")?;
+        self.read_project(&project_id)?;
+        let record = self.read_sprite(&project_id, &character_id)?;
+        let file = self.sprite_file(&project_id, &character_id);
+        Ok(json!({
+            "project_id": project_id,
+            "character_id": character_id,
+            "status": record["status"].as_str().unwrap_or(""),
+            "manifest": record["manifest"].clone(),
+            "record_path": file.display().to_string(),
+        }))
+    }
+
     /// The cast record for one character, if the project
     /// holds it.
     fn find_cast(&self, project_id: &str, character_id: &str) -> Option<Value> {
@@ -3897,6 +4063,15 @@ fn lock_body(project_id: &str, character_id: &str, file: &Path, lock_hash: &str)
         "character_id": character_id,
         "locked": true,
         "lock_hash": lock_hash,
+        "record_path": file.display().to_string(),
+    })
+}
+
+fn sprite_body(project_id: &str, character_id: &str, file: &Path) -> Value {
+    json!({
+        "project_id": project_id,
+        "character_id": character_id,
+        "status": "candidate",
         "record_path": file.display().to_string(),
     })
 }

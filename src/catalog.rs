@@ -284,6 +284,8 @@ pub const PROFILES: &[Profile] = &[
                 "meister_asset_route",
                 "meister_asset_chain_get",
                 "meister_avatar_transfer",
+                "meister_sprite_register",
+                "meister_sprite_get",
             ],
         },
     },
@@ -1094,6 +1096,47 @@ pub fn specs() -> Vec<ToolSpec> {
             ]),
             annotations: read_ann(),
         },
+        ToolSpec {
+            name: "meister_sprite_register",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: true,
+            profiles: &[PROFILE_ASSETS],
+            description: "Register one character's sprite-motion manifest entry (DESIGN §7: rig, art, and frozen-clip hashes, content label, freeze-chain provenance) on the project spine. SFW entries only; a changed re-registration is a conflict, never an overwrite.",
+            input: record_input(
+                &[("project_id", s()), ("manifest", free_obj())],
+                &["project_id", "manifest"],
+            ),
+            output: out_schema(&[
+                ("project_id", s()),
+                ("character_id", s()),
+                ("status", s()),
+                ("record_path", s()),
+            ]),
+            annotations: write_ann(),
+        },
+        ToolSpec {
+            name: "meister_sprite_get",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Read one character's sprite-motion registration back from the spine: the manifest exactly as registered, with its record status and path.",
+            input: read_input(
+                &[("project_id", s()), ("character_id", s())],
+                &["project_id", "character_id"],
+            ),
+            output: out_schema(&[
+                ("project_id", s()),
+                ("character_id", s()),
+                ("status", s()),
+                ("manifest", free_obj()),
+                ("record_path", s()),
+            ]),
+            annotations: read_ann(),
+        },
         // ---- Freeze (Rung 3, FRZ-01): verdict records ----
         ToolSpec {
             name: "meister_verdict_record",
@@ -1406,7 +1449,7 @@ mod tests {
     #[test]
     fn catalog_is_complete_and_bounded() {
         let all = specs();
-        assert_eq!(all.len(), 36);
+        assert_eq!(all.len(), 38);
         // Every group 1..=10 carries at least two tools.
         for group in 1..=10u8 {
             let count = all.iter().filter(|s| s.group == group).count();
@@ -1416,7 +1459,7 @@ mod tests {
         let mut names: Vec<&str> = all.iter().map(|s| s.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 36);
+        assert_eq!(names.len(), 38);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
     }
 
@@ -1450,7 +1493,7 @@ mod tests {
     fn served_definitions_carry_the_seam_marker() {
         let full = profile_named(PROFILE_FULL).expect("the full profile");
         let defs = tool_definitions(full);
-        assert_eq!(defs.len(), 36);
+        assert_eq!(defs.len(), 38);
         for def in &defs {
             let spec = spec_named(&def.name).expect("a catalog spec");
             match (&def.meta, spec.seam) {
@@ -1608,11 +1651,11 @@ mod tests {
                 ("canon", 7),
                 ("systems", 9),
                 ("narrative", 12),
-                ("assets", 8),
+                ("assets", 10),
                 ("qa", 10),
                 ("release", 10),
                 ("niflheim-floor", 17),
-                ("full", 36)
+                ("full", 38)
             ]
         );
         // Core is four tools, all read-only.

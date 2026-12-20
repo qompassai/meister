@@ -191,6 +191,8 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
         "meister_asset_intake" => store_result(store.asset_intake(args)),
         "meister_asset_chain_get" => store_result(store.asset_chain_get(args)),
         "meister_asset_route" => store_result(store.asset_route(args)),
+        "meister_sprite_register" => store_result(store.sprite_register(args)),
+        "meister_sprite_get" => store_result(store.sprite_get(args)),
         "meister_avatar_transfer" => match avatar::transfer(args) {
             Ok(body) => text_result(&body, false),
             Err(message) => text_result(
