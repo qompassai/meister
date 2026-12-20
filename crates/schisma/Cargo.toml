@@ -1,0 +1,18 @@
+[package]
+name = "schisma"
+version = "0.1.0"
+edition = "2024"
+description = "In-situ self-verification instrument: a host surface embeds this crate to answer 'is this working as it should, here, now' — a bounded local probe log, a registry of declared invariant checks, and verdict records in the estate gate vocabulary. Local only: zero dependencies, no network surface."
+license = "Apache-2.0"
+
+[lib]
+name = "schisma"
+path = "src/lib.rs"
+
+# Zero dependencies is a load-bearing property of this crate (DESIGN.md
+# §5): the dependency tree is the egress proof. Do not add a
+# [dependencies] section without an Owner ruling.
+
+[profile.release]
+opt-level = 2
+overflow-checks = true
