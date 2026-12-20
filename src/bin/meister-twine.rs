@@ -16,6 +16,13 @@
 //!   toolchain by hash, compile, and wrap the compiled story in the
 //!   standard estate host shell with a deterministic manifest.
 //! * `toolchain` — verify the pinned toolchain alone.
+//! * `prove` — re-verify an existing build output on demand,
+//!   through the schisma embedding in `twine_prove` (DESIGN §6
+//!   maker checks). `build` also proves its fresh output in-band,
+//!   observe-mode: the verdict rides in the build's JSON and never
+//!   changes the build's exit status. `MEISTER_TWINE_PROVE=0`
+//!   skips the in-build proving (overhead measurement); the `prove`
+//!   verb is unaffected and gates: exit 0 on PASS, 2 on FAIL.
 //!
 //! Lane law: every command that touches story content requires an
 //! explicit `--origin-lane qompass` and `--content-label sfw`.
@@ -25,6 +32,8 @@
 
 #[path = "../hash.rs"]
 mod hash;
+#[path = "../twine_prove.rs"]
+mod prove;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::env;
@@ -1289,17 +1298,65 @@ fn cmd_build(args: &Args) -> Result<Value, CliError> {
     write("manifest.json", manifest_text.as_bytes())?;
     let _ = fs::remove_dir_all(&scratch);
 
+    // Schisma proving, observe-mode (tranche-2 embedding, following
+    // the tranche-1 hosts): the fresh output is proved and the
+    // verdict rides in-band in this JSON, but a FAIL — or a proving
+    // infrastructure error — never changes the build's success
+    // semantics or exit status. The gating surface is the `prove`
+    // verb. `MEISTER_TWINE_PROVE=0` skips proving entirely.
+    let proving = if prove::proving_enabled() {
+        let data_dir = match args.opt("--data-dir") {
+            Some(dir) => Ok(PathBuf::from(dir)),
+            None => prove::default_data_dir(),
+        };
+        match data_dir {
+            Ok(data_dir) => match prove::prove_output(&output_dir, &data_dir) {
+                Ok(report) => report.json(),
+                Err(e) => json!({"verdict": "ERROR", "error": e}),
+            },
+            Err(e) => json!({"verdict": "ERROR", "error": e}),
+        }
+    } else {
+        json!({"verdict": "SKIPPED", "reason": "MEISTER_TWINE_PROVE=0"})
+    };
+
     Ok(json!({
         "ok": true,
         "outputDir": output_dir.display().to_string(),
         "manifestSha256": hash::sha256_hex(manifest_text.as_bytes()),
         "storySha256": hash::sha256_hex(&story_bytes),
         "warnings": analysis.warnings.iter().map(|w| w.json()).collect::<Vec<_>>(),
+        "proving": proving,
     }))
 }
 
+fn cmd_prove(args: &Args) -> Result<Value, CliError> {
+    // `prove` reads build artefacts derived from story content, so
+    // it carries the same lane gate as the other content verbs.
+    lane_gate(args)?;
+    let out_dir = PathBuf::from(args.need("--out")?);
+    let data_dir = match args.opt("--data-dir") {
+        Some(dir) => PathBuf::from(dir),
+        None => prove::default_data_dir().map_err(|e| CliError::new("prove_failed", e))?,
+    };
+    let report =
+        prove::prove_output(&out_dir, &data_dir).map_err(|e| CliError::new("prove_failed", e))?;
+    let value = json!({"ok": report.evaluation.verdict() == "PASS", "proving": report.json()});
+    if report.evaluation.verdict() == "PASS" {
+        Ok(value)
+    } else {
+        // FAIL gates: exit 2 (tranche-1 semantics), with the full
+        // proving report as the message, printed raw by `main`.
+        Err(CliError {
+            code: "prove_failed",
+            message: serde_json::to_string(&value).unwrap_or_default(),
+            exit: 2,
+        })
+    }
+}
+
 fn usage() -> String {
-    "usage:\n  meister-twine validate --source S.twee --origin-lane qompass --content-label sfw\n  meister-twine bridge --source S.twee --output B.json --origin-lane qompass --content-label sfw\n  meister-twine build --source S.twee --output-dir DIR [--toolchain DIR] [--force] --origin-lane qompass --content-label sfw\n  meister-twine toolchain [--toolchain DIR]"
+    "usage:\n  meister-twine validate --source S.twee --origin-lane qompass --content-label sfw\n  meister-twine bridge --source S.twee --output B.json --origin-lane qompass --content-label sfw\n  meister-twine build --source S.twee --output-dir DIR [--toolchain DIR] [--data-dir DIR] [--force] --origin-lane qompass --content-label sfw\n  meister-twine prove --out DIR [--data-dir DIR] --origin-lane qompass --content-label sfw\n  meister-twine toolchain [--toolchain DIR]"
         .to_string()
 }
 
@@ -1323,6 +1380,7 @@ fn main() -> ExitCode {
         "validate" => cmd_validate(&args),
         "bridge" => cmd_bridge(&args),
         "build" => cmd_build(&args),
+        "prove" => cmd_prove(&args),
         "toolchain" => cmd_toolchain(&args),
         _ => Err(CliError::usage(format!(
             "unknown command {cmd:?}\n{}",
@@ -1335,8 +1393,10 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(e) => {
-            // Validation failures carry the full report as the message.
-            if e.code == "validation_failed" && e.message.starts_with('{') {
+            // Validation and prove failures carry the full report as the message.
+            if (e.code == "validation_failed" || e.code == "prove_failed")
+                && e.message.starts_with('{')
+            {
                 eprintln!("{}", e.message);
             } else {
                 eprintln!(

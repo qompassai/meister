@@ -256,6 +256,7 @@ name = "meister"
 version = "0.7.0"
 dependencies = [
  "rmcp",
+ "schisma",
  "serde",
  "serde_json",
  "tokio",
@@ -391,6 +392,10 @@ dependencies = [
  "serde_derive_internals",
  "syn 3.0.10",
 ]
+
+[[package]]
+name = "schisma"
+version = "0.1.0"
 
 [[package]]
 name = "serde"
