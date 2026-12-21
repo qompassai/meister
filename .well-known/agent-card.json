@@ -7,8 +7,8 @@
           "defaultProfile": "core",
           "generatedFrom": {
             "date": "2026-12-21",
-            "generator": "gunsmith 0.13.0",
-            "sourceCommit": "3b975cb"
+            "generator": "gunsmith 0.14.0",
+            "sourceCommit": "dae6de8"
           },
           "implementation": "rmcp",
           "interface": "mcp",
@@ -20,7 +20,6 @@
           },
           "profiles": [
             {
-              "description": "Default. Four read-only tools: the lane check, project list and inspect, and the canon census.",
               "invocation": {
                 "args": [],
                 "command": "/opt/meister/bin/meister",
@@ -30,10 +29,15 @@
                 "protocolEra": "2026-07-28",
                 "transport": "stdio"
               },
-              "profile": "core"
+              "name": "core",
+              "tools": [
+                "meister_canon_check",
+                "meister_lane_check",
+                "meister_project_inspect",
+                "meister_project_list"
+              ]
             },
             {
-              "description": "Core plus project creation and cast identity records and locks.",
               "invocation": {
                 "args": [],
                 "command": "/opt/meister/bin/meister",
@@ -43,10 +47,18 @@
                 "protocolEra": "2026-07-28",
                 "transport": "stdio"
               },
-              "profile": "canon"
+              "name": "canon",
+              "tools": [
+                "meister_canon_check",
+                "meister_cast_add",
+                "meister_cast_lock",
+                "meister_lane_check",
+                "meister_project_create",
+                "meister_project_inspect",
+                "meister_project_list"
+              ]
             },
             {
-              "description": "Core plus scenes and systems authoring and level composition.",
               "invocation": {
                 "args": [],
                 "command": "/opt/meister/bin/meister",
@@ -56,10 +68,20 @@
                 "protocolEra": "2026-07-28",
                 "transport": "stdio"
               },
-              "profile": "systems"
+              "name": "systems",
+              "tools": [
+                "meister_canon_check",
+                "meister_lane_check",
+                "meister_level_compose",
+                "meister_project_inspect",
+                "meister_project_list",
+                "meister_scene_define",
+                "meister_scene_timing_get",
+                "meister_scene_validate",
+                "meister_system_define"
+              ]
             },
             {
-              "description": "Core plus the typed data-table layer: define, validate, and deterministically export project data tables.",
               "invocation": {
                 "args": [],
                 "command": "/opt/meister/bin/meister",
@@ -69,10 +91,18 @@
                 "protocolEra": "2026-07-28",
                 "transport": "stdio"
               },
-              "profile": "tables"
+              "name": "tables",
+              "tools": [
+                "meister_canon_check",
+                "meister_lane_check",
+                "meister_project_inspect",
+                "meister_project_list",
+                "meister_tables_define",
+                "meister_tables_export",
+                "meister_tables_validate"
+              ]
             },
             {
-              "description": "Core plus dialogue, reaction profiles, story arcs, playtest generation, verdict records, and emit.",
               "invocation": {
                 "args": [],
                 "command": "/opt/meister/bin/meister",
@@ -82,10 +112,23 @@
                 "protocolEra": "2026-07-28",
                 "transport": "stdio"
               },
-              "profile": "narrative"
+              "name": "narrative",
+              "tools": [
+                "meister_canon_check",
+                "meister_dialogue_author",
+                "meister_dialogue_get",
+                "meister_dialogue_import_ink",
+                "meister_emit",
+                "meister_lane_check",
+                "meister_playtest_generate",
+                "meister_project_inspect",
+                "meister_project_list",
+                "meister_reaction_set",
+                "meister_story_define",
+                "meister_verdict_record"
+              ]
             },
             {
-              "description": "Core plus asset intake, routing, and keeper-chain inspection.",
               "invocation": {
                 "args": [],
                 "command": "/opt/meister/bin/meister",
@@ -95,10 +138,21 @@
                 "protocolEra": "2026-07-28",
                 "transport": "stdio"
               },
-              "profile": "assets"
+              "name": "assets",
+              "tools": [
+                "meister_asset_chain_get",
+                "meister_asset_intake",
+                "meister_asset_route",
+                "meister_avatar_transfer",
+                "meister_canon_check",
+                "meister_lane_check",
+                "meister_project_inspect",
+                "meister_project_list",
+                "meister_sprite_get",
+                "meister_sprite_register"
+              ]
             },
             {
-              "description": "Core plus content standards, accessibility, playtest, and defect records.",
               "invocation": {
                 "args": [],
                 "command": "/opt/meister/bin/meister",
@@ -108,10 +162,21 @@
                 "protocolEra": "2026-07-28",
                 "transport": "stdio"
               },
-              "profile": "qa"
+              "name": "qa",
+              "tools": [
+                "meister_accessibility_check",
+                "meister_canon_check",
+                "meister_content_summary",
+                "meister_defect_record",
+                "meister_lane_check",
+                "meister_playtest_define",
+                "meister_project_inspect",
+                "meister_project_list",
+                "meister_rating_record",
+                "meister_replay_check"
+              ]
             },
             {
-              "description": "Core plus release handoff and channel credential references. Opt-in only; never part of a bundle.",
               "invocation": {
                 "args": [],
                 "command": "/opt/meister/bin/meister",
@@ -121,10 +186,21 @@
                 "protocolEra": "2026-07-28",
                 "transport": "stdio"
               },
-              "profile": "release"
+              "name": "release",
+              "tools": [
+                "meister_account_inspect",
+                "meister_account_register",
+                "meister_account_verify",
+                "meister_canon_check",
+                "meister_channel_list",
+                "meister_lane_check",
+                "meister_preflight_run",
+                "meister_project_inspect",
+                "meister_project_list",
+                "meister_release_prepare"
+              ]
             },
             {
-              "description": "Bundle: core, systems, and narrative together, for floor production.",
               "invocation": {
                 "args": [],
                 "command": "/opt/meister/bin/meister",
@@ -134,10 +210,28 @@
                 "protocolEra": "2026-07-28",
                 "transport": "stdio"
               },
-              "profile": "niflheim-floor"
+              "name": "niflheim-floor",
+              "tools": [
+                "meister_canon_check",
+                "meister_dialogue_author",
+                "meister_dialogue_get",
+                "meister_dialogue_import_ink",
+                "meister_emit",
+                "meister_lane_check",
+                "meister_level_compose",
+                "meister_playtest_generate",
+                "meister_project_inspect",
+                "meister_project_list",
+                "meister_reaction_set",
+                "meister_scene_define",
+                "meister_scene_timing_get",
+                "meister_scene_validate",
+                "meister_story_define",
+                "meister_system_define",
+                "meister_verdict_record"
+              ]
             },
             {
-              "description": "Every tool. For conformance and audit only.",
               "invocation": {
                 "args": [],
                 "command": "/opt/meister/bin/meister",
@@ -147,15 +241,95 @@
                 "protocolEra": "2026-07-28",
                 "transport": "stdio"
               },
-              "profile": "full"
+              "name": "full",
+              "tools": [
+                "meister_accessibility_check",
+                "meister_account_inspect",
+                "meister_account_register",
+                "meister_account_verify",
+                "meister_asset_chain_get",
+                "meister_asset_intake",
+                "meister_asset_route",
+                "meister_avatar_transfer",
+                "meister_canon_check",
+                "meister_cast_add",
+                "meister_cast_lock",
+                "meister_channel_list",
+                "meister_content_summary",
+                "meister_defect_record",
+                "meister_dialogue_author",
+                "meister_dialogue_get",
+                "meister_dialogue_import_ink",
+                "meister_emit",
+                "meister_lane_check",
+                "meister_level_compose",
+                "meister_playtest_define",
+                "meister_playtest_generate",
+                "meister_preflight_run",
+                "meister_project_create",
+                "meister_project_inspect",
+                "meister_project_list",
+                "meister_rating_record",
+                "meister_reaction_set",
+                "meister_release_prepare",
+                "meister_replay_check",
+                "meister_scene_define",
+                "meister_scene_timing_get",
+                "meister_scene_validate",
+                "meister_sprite_get",
+                "meister_sprite_register",
+                "meister_story_define",
+                "meister_system_define",
+                "meister_tables_define",
+                "meister_tables_export",
+                "meister_tables_validate",
+                "meister_verdict_record"
+              ]
             }
           ],
           "registryName": "ai.qompass/meister",
           "tools": [
+            "meister_accessibility_check",
+            "meister_account_inspect",
+            "meister_account_register",
+            "meister_account_verify",
+            "meister_asset_chain_get",
+            "meister_asset_intake",
+            "meister_asset_route",
+            "meister_avatar_transfer",
             "meister_canon_check",
+            "meister_cast_add",
+            "meister_cast_lock",
+            "meister_channel_list",
+            "meister_content_summary",
+            "meister_defect_record",
+            "meister_dialogue_author",
+            "meister_dialogue_get",
+            "meister_dialogue_import_ink",
+            "meister_emit",
             "meister_lane_check",
+            "meister_level_compose",
+            "meister_playtest_define",
+            "meister_playtest_generate",
+            "meister_preflight_run",
+            "meister_project_create",
             "meister_project_inspect",
-            "meister_project_list"
+            "meister_project_list",
+            "meister_rating_record",
+            "meister_reaction_set",
+            "meister_release_prepare",
+            "meister_replay_check",
+            "meister_scene_define",
+            "meister_scene_timing_get",
+            "meister_scene_validate",
+            "meister_sprite_get",
+            "meister_sprite_register",
+            "meister_story_define",
+            "meister_system_define",
+            "meister_tables_define",
+            "meister_tables_export",
+            "meister_tables_validate",
+            "meister_verdict_record"
           ]
         },
         "required": false,
@@ -171,7 +345,7 @@
   "defaultOutputModes": [
     "application/json"
   ],
-  "description": "Qompass AI's SFW game maker: an MCP server (stdio transport, rmcp, MCP modern era 2026-07-28) holding authoring and project state for SFW games — scaffolding, cast and canon, systems and narrative authoring, asset routing, playtest, and release handoff — with a live lane gate that refuses NSFW and unclassified input before any authoring. This card is a discovery record and capability manifest for catalogues, registries, and client-config generators; Meister does not expose an A2A endpoint. Serving is profile-scoped: Meister serves one surface profile per launch, selected by the MEISTER_PROFILE environment variable. The params block declares every launch (params.profiles, each with its own env invocation) and names the bare launch in params.defaultProfile. The bare invocation — the launch this card's tools list and skills describe, and the launch gunsmith verify checks — serves the core profile (4 tools: meister_canon_check, meister_lane_check, meister_project_inspect, meister_project_list). Each other base launch serves the core tools plus its own, for totals of canon 7, systems 9, tables 7, narrative 12, assets 10, qa 10, release 10; the niflheim-floor bundle (core + systems + narrative) serves 17. The full profile (MEISTER_PROFILE=full) serves the complete 41-tool surface: meister_project_create, meister_project_inspect, meister_project_list, meister_cast_add, meister_cast_lock, meister_canon_check, meister_scene_define, meister_system_define, meister_scene_validate, meister_scene_timing_get, meister_tables_define, meister_tables_validate, meister_tables_export, meister_dialogue_author, meister_dialogue_get, meister_dialogue_import_ink, meister_reaction_set, meister_story_define, meister_level_compose, meister_playtest_generate, meister_rating_record, meister_accessibility_check, meister_content_summary, meister_asset_intake, meister_asset_route, meister_asset_chain_get, meister_avatar_transfer, meister_sprite_register, meister_sprite_get, meister_verdict_record, meister_playtest_define, meister_replay_check, meister_defect_record, meister_emit, meister_channel_list, meister_release_prepare, meister_preflight_run, meister_account_register, meister_account_inspect, meister_account_verify, meister_lane_check. Profile membership and counts were probed live from the installed binary on 2026-12-21; the union of the ten profile surfaces equals the full surface.",
+  "description": "Qompass SFW game maker MCP: authoring and project state for SFW games, with a live lane gate. Serving is profile-scoped: the default launch serves 4 tools; the other declared launches (canon, systems, tables, narrative, assets, qa, release, niflheim-floor, full) serve their own profile surfaces; together the declared profiles cover the complete 41-tool catalog. Every launch profile is declared under params.profiles with its own invocation (command, args, and environment where the launch is env-selected) and tool set; verification re-fetches every declared launch under its own invocation and diffs each declared set against that launch's live surface. Each skill below declares one profile group's tools.",
   "documentationUrl": "https://github.com/qompassai/meister",
   "name": "Meister",
   "provider": {
@@ -183,6 +357,62 @@
       "description": "meister_canon_check: Run the canon census over a project: every claim recomputed from its source artifact and SHA-256 (meister_canon_check, meister_lane_check, meister_project_inspect, meister_project_list).",
       "id": "meister-surface",
       "name": "meister surface",
+      "tags": [
+        "mcp"
+      ]
+    },
+    {
+      "description": "Launch profile canon serves these tools beyond the launches before it (meister_cast_add, meister_cast_lock, meister_project_create).",
+      "id": "canon-pack",
+      "name": "canon pack",
+      "tags": [
+        "mcp"
+      ]
+    },
+    {
+      "description": "Launch profile systems serves these tools beyond the launches before it (meister_level_compose, meister_scene_define, meister_scene_timing_get, meister_scene_validate, meister_system_define).",
+      "id": "systems-pack",
+      "name": "systems pack",
+      "tags": [
+        "mcp"
+      ]
+    },
+    {
+      "description": "Launch profile tables serves these tools beyond the launches before it (meister_tables_define, meister_tables_export, meister_tables_validate).",
+      "id": "tables-pack",
+      "name": "tables pack",
+      "tags": [
+        "mcp"
+      ]
+    },
+    {
+      "description": "Launch profile narrative serves these tools beyond the launches before it (meister_dialogue_author, meister_dialogue_get, meister_dialogue_import_ink, meister_emit, meister_playtest_generate, meister_reaction_set, meister_story_define, meister_verdict_record).",
+      "id": "narrative-pack",
+      "name": "narrative pack",
+      "tags": [
+        "mcp"
+      ]
+    },
+    {
+      "description": "Launch profile assets serves these tools beyond the launches before it (meister_asset_chain_get, meister_asset_intake, meister_asset_route, meister_avatar_transfer, meister_sprite_get, meister_sprite_register).",
+      "id": "assets-pack",
+      "name": "assets pack",
+      "tags": [
+        "mcp"
+      ]
+    },
+    {
+      "description": "Launch profile qa serves these tools beyond the launches before it (meister_accessibility_check, meister_content_summary, meister_defect_record, meister_playtest_define, meister_rating_record, meister_replay_check).",
+      "id": "qa-pack",
+      "name": "qa pack",
+      "tags": [
+        "mcp"
+      ]
+    },
+    {
+      "description": "Launch profile release serves these tools beyond the launches before it (meister_account_inspect, meister_account_register, meister_account_verify, meister_channel_list, meister_preflight_run, meister_release_prepare).",
+      "id": "release-pack",
+      "name": "release pack",
       "tags": [
         "mcp"
       ]
