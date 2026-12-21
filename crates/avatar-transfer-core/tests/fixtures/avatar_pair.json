@@ -1,0 +1,420 @@
+{
+ "assets": {
+  "clips": [
+   {
+    "bindings": [
+     {
+      "data": [
+       0.0,
+       1.0
+      ],
+      "object_ref": false,
+      "path": "Armature/Hips",
+      "property": "m_LocalPosition.x"
+     },
+     {
+      "data": [
+       2.0
+      ],
+      "object_ref": false,
+      "path": "Cap",
+      "property": "m_LocalPosition.y"
+     }
+    ],
+    "name": "wave"
+   }
+  ],
+  "controllers": [
+   {
+    "has_asset": true,
+    "layers": [
+     {
+      "state_machine": {
+       "children": [],
+       "states": [
+        {
+         "motion": {
+          "clip": 0
+         },
+         "name": "Wave"
+        }
+       ]
+      }
+     }
+    ],
+    "name": "FX",
+    "override_base": null,
+    "overrides": []
+   }
+  ],
+  "meshes": [
+   {
+    "blendshapes": [
+     "Smile",
+     "Blink"
+    ],
+    "name": "Body",
+    "origin": "source_base"
+   },
+   {
+    "blendshapes": [],
+    "name": "CapMesh",
+    "origin": "source_base"
+   },
+   {
+    "blendshapes": [
+     "Blink",
+     "Smile"
+    ],
+    "name": "BodyAlt",
+    "origin": "source_base"
+   }
+  ]
+ },
+ "source": {
+  "name": "SrcAvatar",
+  "nodes": [
+   {
+    "active": true,
+    "children": [
+     1,
+     3,
+     4,
+     5
+    ],
+    "components": [],
+    "name": "SrcRoot",
+    "parent": null,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "active": true,
+    "children": [
+     2
+    ],
+    "components": [],
+    "name": "Armature",
+    "parent": 0,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "active": true,
+    "children": [],
+    "components": [],
+    "name": "Hips",
+    "parent": 1,
+    "position": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "active": true,
+    "children": [],
+    "components": [
+     {
+      "avatar_asset": null,
+      "blend_weights": [
+       80.0,
+       20.0
+      ],
+      "bones": [
+       2
+      ],
+      "controller": null,
+      "fields": [],
+      "kind": "skinned_mesh_renderer",
+      "materials": [
+       7
+      ],
+      "mesh": 0,
+      "missing": false,
+      "root_bone": 2
+     }
+    ],
+    "name": "Body",
+    "parent": 0,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "active": true,
+    "children": [],
+    "components": [
+     {
+      "avatar_asset": null,
+      "blend_weights": [],
+      "bones": [],
+      "controller": null,
+      "fields": [],
+      "kind": "mesh_renderer",
+      "materials": [
+       9
+      ],
+      "mesh": 1,
+      "missing": false,
+      "root_bone": null
+     }
+    ],
+    "name": "Cap",
+    "parent": 0,
+    "position": [
+     0.0,
+     2.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "active": true,
+    "children": [],
+    "components": [
+     {
+      "avatar_asset": 42,
+      "blend_weights": [],
+      "bones": [],
+      "controller": 0,
+      "fields": [],
+      "kind": "animator",
+      "materials": [],
+      "mesh": null,
+      "missing": false,
+      "root_bone": null
+     }
+    ],
+    "name": "Anim",
+    "parent": 0,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  ],
+  "root": 0
+ },
+ "target": {
+  "name": "TgtAvatar",
+  "nodes": [
+   {
+    "active": true,
+    "children": [
+     1,
+     3,
+     4
+    ],
+    "components": [],
+    "name": "TgtRoot",
+    "parent": null,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "active": true,
+    "children": [
+     2
+    ],
+    "components": [],
+    "name": "Rig",
+    "parent": 0,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   {
+    "active": true,
+    "children": [],
+    "components": [],
+    "name": "Hips",
+    "parent": 1,
+    "position": [
+     0.0,
+     0.5,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "active": true,
+    "children": [],
+    "components": [
+     {
+      "avatar_asset": null,
+      "blend_weights": [
+       0.0,
+       0.0
+      ],
+      "bones": [
+       2
+      ],
+      "controller": null,
+      "fields": [],
+      "kind": "skinned_mesh_renderer",
+      "materials": [
+       3
+      ],
+      "mesh": 2,
+      "missing": false,
+      "root_bone": 2
+     }
+    ],
+    "name": "Body",
+    "parent": 0,
+    "position": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "active": true,
+    "children": [],
+    "components": [],
+    "name": "Junk",
+    "parent": 0,
+    "position": [
+     9.0,
+     9.0,
+     9.0
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  ],
+  "root": 0
+ }
+}

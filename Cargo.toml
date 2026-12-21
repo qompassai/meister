@@ -16,6 +16,9 @@ toml = "0.8"
 cinematic-core = { path = "crates/cinematic-core" }
 canon-core = { path = "crates/canon-core" }
 tables-core = { path = "crates/tables-core" }
+# The folded avatar-transfer core (crates/avatar-transfer-core):
+# one capability, in-tree, shared with no other org's tree.
+avatar-transfer-core = { path = "crates/avatar-transfer-core" }
 # Fleet pin (D-113): one rmcp version across every estate server;
 # modern era only (2026-07-28). Bumps are single fleet events.
 rmcp = { version = "=3.8.0", default-features = false, features = ["server"] }
@@ -26,3 +29,16 @@ sha2 = "0.10"
 
 [profile.release]
 lto = true
+
+[workspace]
+members = ["crates/avatar-transfer-core"]
+# The other crates/ path dependencies stay standalone crates, as on
+# main before this landing: path deps under the root would otherwise
+# be swept into workspace membership (and their own profiles ignored).
+exclude = [
+    "crates/canon-core",
+    "crates/cinematic-core",
+    "crates/schisma",
+    "crates/tables-core",
+]
+resolver = "2"

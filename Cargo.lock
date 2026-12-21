@@ -114,6 +114,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "avatar-transfer-core"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "avif-serialize"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -720,6 +727,7 @@ dependencies = [
 name = "meister"
 version = "0.7.0"
 dependencies = [
+ "avatar-transfer-core",
  "canon-core",
  "cinematic-core",
  "rmcp",

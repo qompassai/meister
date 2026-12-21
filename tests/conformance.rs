@@ -146,8 +146,8 @@ fn discover_and_list_serve_the_full_annotated_surface() {
     let tools = resps[1]["result"]["tools"].as_array().unwrap();
     assert_eq!(
         tools.len(),
-        38,
-        "the full surface (31 at Rung 0, 33 since Rung 3, 34 since M2, 35 since TIMING-01, 38 since the tables layer)"
+        41,
+        "the full surface (31 at Rung 0, 33 since Rung 3, 34 since M2, 35 since TIMING-01, 38 since the tables layer, 41 since the sprite-motion registration landing)"
     );
     for tool in tools {
         let name = tool["name"].as_str().unwrap();
@@ -841,10 +841,13 @@ const NARRATIVE_OWN: [&str; 8] = [
     "meister_verdict_record",
     "meister_emit",
 ];
-const ASSETS_OWN: [&str; 3] = [
+const ASSETS_OWN: [&str; 6] = [
     "meister_asset_chain_get",
     "meister_asset_intake",
     "meister_asset_route",
+    "meister_avatar_transfer",
+    "meister_sprite_get",
+    "meister_sprite_register",
 ];
 const QA_OWN: [&str; 6] = [
     "meister_accessibility_check",

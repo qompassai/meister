@@ -25,6 +25,7 @@
 #![forbid(unsafe_code)]
 
 mod app;
+mod avatar;
 mod catalog;
 mod config_file;
 mod graph;

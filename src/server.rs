@@ -46,6 +46,7 @@ use rmcp::{ErrorData, RoleServer, ServerHandler};
 use serde_json::{Value, json};
 
 use crate::app;
+use crate::avatar;
 use crate::catalog::{self, Profile, ToolSpec};
 use crate::lane::{self, GateOutcome};
 use crate::store::{Store, StoreError};
@@ -193,6 +194,15 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
         "meister_asset_intake" => store_result(store.asset_intake(args)),
         "meister_asset_chain_get" => store_result(store.asset_chain_get(args)),
         "meister_asset_route" => store_result(store.asset_route(args)),
+        "meister_sprite_register" => store_result(store.sprite_register(args)),
+        "meister_sprite_get" => store_result(store.sprite_get(args)),
+        "meister_avatar_transfer" => match avatar::transfer(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        },
         // Rungs 6 and 8 (2026-12-01, dual-usability census M1):
         // the QA and release groups are real store-backed
         // handlers. No catalog tool falls through to the seam
