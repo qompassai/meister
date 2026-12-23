@@ -1,0 +1,12 @@
+[package]
+name = "curse-depth-core"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+description = "Curse-depth mechanism core: the tiered curse-depth + non-consumable dispel-ladder + zone-gauge mechanism family (measured mechanism of record SK-0683, from the Hypnosis Night Princess clean-room build), folded into meister as this tree's own equivalent of the torogao fold - each org tree carries its own copy, no cross-tree dependency. Std-only. MECHANISM ONLY - this crate contains no game content."
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"

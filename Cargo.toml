@@ -38,6 +38,7 @@ members = ["crates/avatar-transfer-core"]
 exclude = [
     "crates/canon-core",
     "crates/cinematic-core",
+    "crates/curse-depth-core",
     "crates/schisma",
     "crates/tables-core",
 ]
