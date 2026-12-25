@@ -6,9 +6,9 @@
         "params": {
           "defaultProfile": "core",
           "generatedFrom": {
-            "date": "2026-12-21",
-            "generator": "gunsmith 0.14.0",
-            "sourceCommit": "dae6de8"
+            "date": "2026-12-25",
+            "generator": "gunsmith 0.16.0",
+            "sourceCommit": "cbc72e4"
           },
           "implementation": "rmcp",
           "interface": "mcp",
@@ -78,6 +78,10 @@
                 "meister_scene_define",
                 "meister_scene_timing_get",
                 "meister_scene_validate",
+                "meister_shotplan_create",
+                "meister_shotplan_review",
+                "meister_shotplan_shots_set",
+                "meister_shotplan_step_advance",
                 "meister_system_define"
               ]
             },
@@ -226,6 +230,10 @@
                 "meister_scene_define",
                 "meister_scene_timing_get",
                 "meister_scene_validate",
+                "meister_shotplan_create",
+                "meister_shotplan_review",
+                "meister_shotplan_shots_set",
+                "meister_shotplan_step_advance",
                 "meister_story_define",
                 "meister_system_define",
                 "meister_verdict_record"
@@ -276,6 +284,10 @@
                 "meister_scene_define",
                 "meister_scene_timing_get",
                 "meister_scene_validate",
+                "meister_shotplan_create",
+                "meister_shotplan_review",
+                "meister_shotplan_shots_set",
+                "meister_shotplan_step_advance",
                 "meister_sprite_get",
                 "meister_sprite_register",
                 "meister_story_define",
@@ -322,6 +334,10 @@
             "meister_scene_define",
             "meister_scene_timing_get",
             "meister_scene_validate",
+            "meister_shotplan_create",
+            "meister_shotplan_review",
+            "meister_shotplan_shots_set",
+            "meister_shotplan_step_advance",
             "meister_sprite_get",
             "meister_sprite_register",
             "meister_story_define",
@@ -345,7 +361,7 @@
   "defaultOutputModes": [
     "application/json"
   ],
-  "description": "Qompass SFW game maker MCP: authoring and project state for SFW games, with a live lane gate. Serving is profile-scoped: the default launch serves 4 tools; the other declared launches (canon, systems, tables, narrative, assets, qa, release, niflheim-floor, full) serve their own profile surfaces; together the declared profiles cover the complete 41-tool catalog. Every launch profile is declared under params.profiles with its own invocation (command, args, and environment where the launch is env-selected) and tool set; verification re-fetches every declared launch under its own invocation and diffs each declared set against that launch's live surface. Each skill below declares one profile group's tools.",
+  "description": "Qompass SFW game maker MCP: authoring and project state for SFW games, with a live lane gate. Serving is profile-scoped: the default launch serves 4 tools; the other declared launches (canon, systems, tables, narrative, assets, qa, release, niflheim-floor, full) serve their own profile surfaces; together the declared profiles cover the complete 45-tool catalog. Every launch profile is declared under params.profiles with its own invocation (command, args, and environment where the launch is env-selected) and tool set; verification re-fetches every declared launch under its own invocation and diffs each declared set against that launch's live surface. Each skill below declares one profile group's tools.",
   "documentationUrl": "https://github.com/qompassai/meister",
   "name": "Meister",
   "provider": {
@@ -370,7 +386,7 @@
       ]
     },
     {
-      "description": "Launch profile systems serves these tools beyond the launches before it (meister_level_compose, meister_scene_define, meister_scene_timing_get, meister_scene_validate, meister_system_define).",
+      "description": "Launch profile systems serves these tools beyond the launches before it (meister_level_compose, meister_scene_define, meister_scene_timing_get, meister_scene_validate, meister_shotplan_create, meister_shotplan_review, meister_shotplan_shots_set, meister_shotplan_step_advance, meister_system_define).",
       "id": "systems-pack",
       "name": "systems pack",
       "tags": [
