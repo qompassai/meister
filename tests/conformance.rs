@@ -146,8 +146,8 @@ fn discover_and_list_serve_the_full_annotated_surface() {
     let tools = resps[1]["result"]["tools"].as_array().unwrap();
     assert_eq!(
         tools.len(),
-        41,
-        "the full surface (31 at Rung 0, 33 since Rung 3, 34 since M2, 35 since TIMING-01, 38 since the tables layer, 41 since the sprite-motion registration landing)"
+        45,
+        "the full surface (31 at Rung 0, 33 since Rung 3, 34 since M2, 35 since TIMING-01, 38 since the tables layer, 41 since the sprite-motion registration landing, 45 since the shotplan landing)"
     );
     for tool in tools {
         let name = tool["name"].as_str().unwrap();
@@ -819,11 +819,15 @@ const CANON_OWN: [&str; 3] = [
     "meister_cast_lock",
     "meister_project_create",
 ];
-const SYSTEMS_OWN: [&str; 5] = [
+const SYSTEMS_OWN: [&str; 9] = [
     "meister_level_compose",
     "meister_scene_define",
     "meister_scene_timing_get",
     "meister_scene_validate",
+    "meister_shotplan_create",
+    "meister_shotplan_review",
+    "meister_shotplan_shots_set",
+    "meister_shotplan_step_advance",
     "meister_system_define",
 ];
 const TABLES_OWN: [&str; 3] = [

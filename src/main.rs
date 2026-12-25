@@ -35,6 +35,7 @@ mod ink;
 mod lane;
 mod pack;
 mod server;
+mod shotplan;
 mod store;
 mod style_canon;
 mod teach;

@@ -256,6 +256,10 @@ pub const PROFILES: &[Profile] = &[
                 "meister_scene_validate",
                 "meister_scene_timing_get",
                 "meister_level_compose",
+                "meister_shotplan_create",
+                "meister_shotplan_shots_set",
+                "meister_shotplan_step_advance",
+                "meister_shotplan_review",
             ],
         },
     },
@@ -555,7 +559,7 @@ pub fn check_declared_profiles() -> Result<(), ProfileError> {
     check_profiles(&tools, PROFILES)
 }
 
-/// The full catalog, in group order. Count: 41 tools (40 group
+/// The full catalog, in group order. Count: 45 tools (44 group
 /// tools + the live lane check). The >25 count carries its written
 /// reason in COMPLIANCE.md (Tiger Style MCP Rule 1).
 pub fn specs() -> Vec<ToolSpec> {
@@ -1446,6 +1450,107 @@ pub fn specs() -> Vec<ToolSpec> {
             ]),
             annotations: read_open_ann(),
         },
+        // ---- Shot planning: the anime production workflow spine ----
+        // Production workflow adapted from anime-studio by seeconever (MIT).
+        ToolSpec {
+            name: "meister_shotplan_create",
+            seam: false,
+            group: 3,
+            rung: 2,
+            record_carrying: true,
+            profiles: &[PROFILE_SYSTEMS],
+            description: "Open a shotplan production: id, title, fps (default 24) and identity blocks (exactly 6 lines and exactly 5 hex palette colours each; malformed blocks are refused by name). Nine steps, all NotStarted.",
+            input: record_input(
+                &[
+                    ("production_id", s()),
+                    ("title", s()),
+                    ("fps", integer()),
+                    ("identity", arr(free_obj())),
+                ],
+                &["production_id", "title", "identity"],
+            ),
+            output: out_schema(&[
+                ("production_id", s()),
+                ("title", s()),
+                ("fps", integer()),
+                ("status", s()),
+            ]),
+            annotations: write_ann(),
+        },
+        ToolSpec {
+            name: "meister_shotplan_shots_set",
+            seam: false,
+            group: 3,
+            rung: 2,
+            record_carrying: true,
+            profiles: &[PROFILE_SYSTEMS],
+            description: "Set the step-3 shot table. Route must be LayeredCode, SpecTimeline or Stage3D (any other route is refused by name, NoRouteForShot); per shot, hold spans must be contiguous from frame 0 and sum exactly to round(seconds * fps), refused with the arithmetic shown.",
+            input: record_input(
+                &[("production_id", s()), ("shots", arr(free_obj()))],
+                &["production_id", "shots"],
+            ),
+            output: out_schema(&[
+                ("production_id", s()),
+                ("shot_count", integer()),
+                ("total_frames", integer()),
+                ("status", s()),
+            ]),
+            annotations: write_ann(),
+        },
+        ToolSpec {
+            name: "meister_shotplan_step_advance",
+            seam: false,
+            group: 3,
+            rung: 2,
+            record_carrying: true,
+            profiles: &[PROFILE_SYSTEMS],
+            description: "Advance one production step to Approved, in order (skipping is refused). Gate steps 3, 4 and 5 require an artefact_ref and a gate_note and record a GateRecord. Step 9 (edit) is refused here: approving it is meister_shotplan_review's act only.",
+            input: record_input(
+                &[
+                    ("production_id", s()),
+                    ("step", integer()),
+                    ("artefact_ref", s()),
+                    ("gate_note", s()),
+                ],
+                &["production_id", "step"],
+            ),
+            output: out_schema(&[
+                ("production_id", s()),
+                ("step", integer()),
+                ("state", s()),
+                ("status", s()),
+            ]),
+            annotations: write_ann(),
+        },
+        ToolSpec {
+            name: "meister_shotplan_review",
+            seam: false,
+            group: 3,
+            rung: 2,
+            record_carrying: true,
+            profiles: &[PROFILE_SYSTEMS],
+            description: "Record one review round: the 13-item checklist (each Pass, Fail or NotRun), the weakest list (at most 3) and the evidence strip reference. The production is Approved only when rounds >= 3 and the latest round has zero Fail and zero NotRun; refusals name the blocking items.",
+            input: record_input(
+                &[
+                    ("production_id", s()),
+                    (
+                        "checklist",
+                        arr(s_enum(&["Pass", "Fail", "NotRun"])),
+                    ),
+                    ("weakest", arr(s())),
+                    ("evidence_strip_ref", s()),
+                ],
+                &["production_id", "checklist", "evidence_strip_ref"],
+            ),
+            output: out_schema(&[
+                ("production_id", s()),
+                ("round", integer()),
+                ("approved", boolean()),
+                ("status", s()),
+                ("blocking", arr(s())),
+            ]),
+            annotations: write_ann(),
+        },
         // ---- Cross-cutting: the lane gate, live at Rung 0 ----
         ToolSpec {
             name: "meister_lane_check",
@@ -1529,7 +1634,7 @@ mod tests {
     #[test]
     fn catalog_is_complete_and_bounded() {
         let all = specs();
-        assert_eq!(all.len(), 41);
+        assert_eq!(all.len(), 45);
         // Every group 1..=10 carries at least two tools.
         for group in 1..=10u8 {
             let count = all.iter().filter(|s| s.group == group).count();
@@ -1539,7 +1644,7 @@ mod tests {
         let mut names: Vec<&str> = all.iter().map(|s| s.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 41);
+        assert_eq!(names.len(), 45);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
     }
 
@@ -1573,7 +1678,7 @@ mod tests {
     fn served_definitions_carry_the_seam_marker() {
         let full = profile_named(PROFILE_FULL).expect("the full profile");
         let defs = tool_definitions(full);
-        assert_eq!(defs.len(), 41);
+        assert_eq!(defs.len(), 45);
         for def in &defs {
             let spec = spec_named(&def.name).expect("a catalog spec");
             match (&def.meta, spec.seam) {
@@ -1730,14 +1835,14 @@ mod tests {
             [
                 ("core", 4),
                 ("canon", 7),
-                ("systems", 9),
+                ("systems", 13),
                 ("tables", 7),
                 ("narrative", 12),
                 ("assets", 10),
                 ("qa", 10),
                 ("release", 10),
-                ("niflheim-floor", 17),
-                ("full", 41)
+                ("niflheim-floor", 21),
+                ("full", 45)
             ]
         );
         // Core is four tools, all read-only.

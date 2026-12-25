@@ -49,6 +49,7 @@ use crate::app;
 use crate::avatar;
 use crate::catalog::{self, Profile, ToolSpec};
 use crate::lane::{self, GateOutcome};
+use crate::shotplan;
 use crate::store::{Store, StoreError};
 
 fn text_result(value: &Value, is_error: bool) -> CallToolResult {
@@ -217,6 +218,10 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
         "meister_channel_list" => store_result(store.list_channels(args)),
         "meister_release_prepare" => store_result(store.prepare_release(args)),
         "meister_preflight_run" => store_result(store.run_preflight(args)),
+        "meister_shotplan_create" => store_result(shotplan::create(&store, args)),
+        "meister_shotplan_shots_set" => store_result(shotplan::shots_set(&store, args)),
+        "meister_shotplan_step_advance" => store_result(shotplan::step_advance(&store, args)),
+        "meister_shotplan_review" => store_result(shotplan::review(&store, args)),
         "meister_account_register" => store_result(store.register_account(args)),
         "meister_account_inspect" => store_result(store.inspect_account(args)),
         "meister_account_verify" => store_result(store.verify_account(args)),

@@ -147,7 +147,7 @@ pub struct StoreError {
 }
 
 impl StoreError {
-    fn new(code: &'static str, message: impl Into<String>) -> Self {
+    pub(crate) fn new(code: &'static str, message: impl Into<String>) -> Self {
         StoreError {
             code,
             message: message.into(),
@@ -155,11 +155,11 @@ impl StoreError {
         }
     }
 
-    fn invalid(message: impl Into<String>) -> Self {
+    pub(crate) fn invalid(message: impl Into<String>) -> Self {
         Self::new("invalid_input", message)
     }
 
-    fn invalid_record(message: impl Into<String>) -> Self {
+    pub(crate) fn invalid_record(message: impl Into<String>) -> Self {
         Self::new("invalid_record", message)
     }
 
@@ -168,14 +168,14 @@ impl StoreError {
     }
 }
 
-type StoreResult<T> = Result<T, StoreError>;
+pub(crate) type StoreResult<T> = Result<T, StoreError>;
 
 /// A mutation that has passed every validation: the record to
 /// write (none when the call is an idempotent repeat) and the
 /// body to answer with.
-struct Planned {
-    write: Option<(PathBuf, Value)>,
-    body: Value,
+pub(crate) struct Planned {
+    pub(crate) write: Option<(PathBuf, Value)>,
+    pub(crate) body: Value,
 }
 
 /// The store: one root directory holding every project.
@@ -962,7 +962,7 @@ impl Store {
     /// file; and once under the lock, so the write commits against
     /// the state it was validated on. Only then is anything
     /// written.
-    fn mutate(&self, plan: impl Fn() -> StoreResult<Planned>) -> StoreResult<Value> {
+    pub(crate) fn mutate(&self, plan: impl Fn() -> StoreResult<Planned>) -> StoreResult<Value> {
         plan()?;
         let _guard = lock_store(&self.root, self.lock_wait)?;
         let planned = plan()?;
@@ -1018,6 +1018,12 @@ impl Store {
 
     fn project_dir(&self, project_id: &str) -> PathBuf {
         self.root.join(project_id)
+    }
+
+    /// The store root: sibling record families (see
+    /// `shotplan`) live under it beside the project dirs.
+    pub(crate) fn root(&self) -> &Path {
+        &self.root
     }
 
     fn project_file(&self, project_id: &str) -> PathBuf {
@@ -4327,7 +4333,7 @@ fn sprite_body(project_id: &str, character_id: &str, file: &Path) -> Value {
 /// An id: `[a-z0-9]` then up to 63 of `[a-z0-9_-]`. Ids name
 /// files, so anything else — dots, slashes, uppercase — is
 /// refused before it can become a path.
-fn valid_id(raw: &str) -> StoreResult<String> {
+pub(crate) fn valid_id(raw: &str) -> StoreResult<String> {
     let mut chars = raw.chars();
     let ok = raw.len() <= MAX_ID_CHARS
         && matches!(chars.next(), Some(c) if c.is_ascii_lowercase() || c.is_ascii_digit())
@@ -4341,7 +4347,7 @@ fn valid_id(raw: &str) -> StoreResult<String> {
     }
 }
 
-fn arg_id(args: &Value, field: &str) -> StoreResult<String> {
+pub(crate) fn arg_id(args: &Value, field: &str) -> StoreResult<String> {
     let raw = args
         .get(field)
         .and_then(Value::as_str)
@@ -4374,7 +4380,7 @@ fn slugify(name: &str) -> StoreResult<String> {
     })
 }
 
-fn req_text(args: &Value, field: &str, max_chars: usize) -> StoreResult<String> {
+pub(crate) fn req_text(args: &Value, field: &str, max_chars: usize) -> StoreResult<String> {
     let text = args
         .get(field)
         .and_then(Value::as_str)
@@ -9953,7 +9959,7 @@ fn census_lock(
 // File primitives
 // ---------------------------------------------------------------
 
-fn read_json_file(path: &Path) -> StoreResult<Option<Value>> {
+pub(crate) fn read_json_file(path: &Path) -> StoreResult<Option<Value>> {
     let metadata = match fs::metadata(path) {
         Ok(m) => m,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
