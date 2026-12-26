@@ -34,6 +34,7 @@ mod hash;
 mod ink;
 mod lane;
 mod pack;
+mod production;
 mod server;
 mod shotplan;
 mod store;

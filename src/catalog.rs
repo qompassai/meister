@@ -256,6 +256,12 @@ pub const PROFILES: &[Profile] = &[
                 "meister_scene_validate",
                 "meister_scene_timing_get",
                 "meister_level_compose",
+                "meister_production_create",
+                "meister_production_branch_submit",
+                "meister_production_review",
+                "meister_production_resume",
+                "meister_production_compare",
+                "meister_production_fit_review",
                 "meister_shotplan_create",
                 "meister_shotplan_shots_set",
                 "meister_shotplan_step_advance",
@@ -559,7 +565,7 @@ pub fn check_declared_profiles() -> Result<(), ProfileError> {
     check_profiles(&tools, PROFILES)
 }
 
-/// The full catalog, in group order. Count: 45 tools (44 group
+/// The full catalog, in group order. Count: 51 tools (50 group
 /// tools + the live lane check). The >25 count carries its written
 /// reason in COMPLIANCE.md (Tiger Style MCP Rule 1).
 pub fn specs() -> Vec<ToolSpec> {
@@ -1450,6 +1456,158 @@ pub fn specs() -> Vec<ToolSpec> {
             ]),
             annotations: read_open_ann(),
         },
+        // ---- Character production: coordination graph and fitting review ----
+        ToolSpec {
+            name: "meister_production_create",
+            seam: false,
+            group: 3,
+            rung: 2,
+            record_carrying: true,
+            profiles: &[PROFILE_SYSTEMS],
+            description: "Open a character production: id, title and character name. Four specialist branches (head, body, hair, garments), all NotStarted, no writer, fit NotRun.",
+            input: record_input(
+                &[("production_id", s()), ("title", s()), ("character", s())],
+                &["production_id", "title", "character"],
+            ),
+            output: out_schema(&[
+                ("production_id", s()),
+                ("title", s()),
+                ("character", s()),
+                ("branches", arr(s())),
+                ("status", s()),
+            ]),
+            annotations: write_ann(),
+        },
+        ToolSpec {
+            name: "meister_production_branch_submit",
+            seam: false,
+            group: 3,
+            rung: 2,
+            record_carrying: true,
+            profiles: &[PROFILE_SYSTEMS],
+            description: "Submit one branch (head, body, hair or garments; any other branch is refused by name) for approval, with its artefact_ref and the matched comparison_ref attached as evidence. Submitting claims the single writer slot: a submission from another branch while one is under review is refused by name (single_writer).",
+            input: record_input(
+                &[
+                    ("production_id", s()),
+                    ("branch", s()),
+                    ("artefact_ref", s()),
+                    ("comparison_ref", s()),
+                    ("note", s()),
+                ],
+                &["production_id", "branch", "artefact_ref", "comparison_ref"],
+            ),
+            output: out_schema(&[
+                ("production_id", s()),
+                ("branch", s()),
+                ("state", s()),
+                ("writer", s()),
+                ("status", s()),
+            ]),
+            annotations: write_ann(),
+        },
+        ToolSpec {
+            name: "meister_production_review",
+            seam: false,
+            group: 3,
+            rung: 2,
+            record_carrying: true,
+            profiles: &[PROFILE_SYSTEMS],
+            description: "Decide one Submitted branch (Approve or Reject) — the only route to a branch Approved, and only with the submission's matched comparison evidence attached. Either decision releases the writer slot; a Reject returns the branch to NotStarted. When all four branches are Approved the production is Approved.",
+            input: record_input(
+                &[
+                    ("production_id", s()),
+                    ("branch", s()),
+                    ("decision", s_enum(&["Approve", "Reject"])),
+                ],
+                &["production_id", "branch", "decision"],
+            ),
+            output: out_schema(&[
+                ("production_id", s()),
+                ("branch", s()),
+                ("decision", s()),
+                ("approved_branches", integer()),
+                ("status", s()),
+            ]),
+            annotations: write_ann(),
+        },
+        ToolSpec {
+            name: "meister_production_resume",
+            seam: false,
+            group: 3,
+            rung: 2,
+            record_carrying: true,
+            profiles: &[PROFILE_SYSTEMS],
+            description: "Return the saved character production record exactly as it stands on disk — branches, writer, comparisons and fit rounds — so a saved run resumes from its recorded state. Stores nothing.",
+            input: record_input(&[("production_id", s())], &["production_id"]),
+            output: out_schema(&[
+                ("production_id", s()),
+                ("title", s()),
+                ("character", s()),
+                ("status", s()),
+                ("fit_status", s()),
+            ]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_production_compare",
+            seam: false,
+            group: 3,
+            rung: 2,
+            record_carrying: true,
+            profiles: &[PROFILE_SYSTEMS],
+            description: "Record one paired-view comparison for a branch: fit_preview_ref against review_sheet_ref, a result (Pass, Fail or NotRun), an optional weakest_crop flag naming the weakest crop, and held_out marking a view the fitting work was not tuned against.",
+            input: record_input(
+                &[
+                    ("production_id", s()),
+                    ("branch", s()),
+                    ("fit_preview_ref", s()),
+                    ("review_sheet_ref", s()),
+                    ("result", s_enum(&["Pass", "Fail", "NotRun"])),
+                    ("held_out", boolean()),
+                    ("weakest_crop", s()),
+                ],
+                &[
+                    "production_id",
+                    "branch",
+                    "fit_preview_ref",
+                    "review_sheet_ref",
+                    "result",
+                ],
+            ),
+            output: out_schema(&[
+                ("production_id", s()),
+                ("branch", s()),
+                ("result", s()),
+                ("weakest_flagged", boolean()),
+                ("comparison_count", integer()),
+            ]),
+            annotations: write_ann(),
+        },
+        ToolSpec {
+            name: "meister_production_fit_review",
+            seam: false,
+            group: 3,
+            rung: 2,
+            record_carrying: true,
+            profiles: &[PROFILE_SYSTEMS],
+            description: "Record one fit review round: the 6-item checklist (each Pass, Fail or NotRun) and the evidence_ref. The fit is Approved only when rounds >= 3, the latest checklist is all Pass, no recorded comparison is Fail or NotRun, every branch carries a comparison, and a held-out view has passed; the answer names every blocking item.",
+            input: record_input(
+                &[
+                    ("production_id", s()),
+                    ("checklist", arr(s_enum(&["Pass", "Fail", "NotRun"]))),
+                    ("evidence_ref", s()),
+                ],
+                &["production_id", "checklist", "evidence_ref"],
+            ),
+            output: out_schema(&[
+                ("production_id", s()),
+                ("round", integer()),
+                ("approved", boolean()),
+                ("fit_status", s()),
+                ("blocking", arr(s())),
+            ]),
+            annotations: write_ann(),
+        },
         // ---- Shot planning: the anime production workflow spine ----
         // Production workflow adapted from anime-studio by seeconever (MIT).
         ToolSpec {
@@ -1533,10 +1691,7 @@ pub fn specs() -> Vec<ToolSpec> {
             input: record_input(
                 &[
                     ("production_id", s()),
-                    (
-                        "checklist",
-                        arr(s_enum(&["Pass", "Fail", "NotRun"])),
-                    ),
+                    ("checklist", arr(s_enum(&["Pass", "Fail", "NotRun"]))),
                     ("weakest", arr(s())),
                     ("evidence_strip_ref", s()),
                 ],
@@ -1634,7 +1789,7 @@ mod tests {
     #[test]
     fn catalog_is_complete_and_bounded() {
         let all = specs();
-        assert_eq!(all.len(), 45);
+        assert_eq!(all.len(), 51);
         // Every group 1..=10 carries at least two tools.
         for group in 1..=10u8 {
             let count = all.iter().filter(|s| s.group == group).count();
@@ -1644,7 +1799,7 @@ mod tests {
         let mut names: Vec<&str> = all.iter().map(|s| s.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 45);
+        assert_eq!(names.len(), 51);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
     }
 
@@ -1678,7 +1833,7 @@ mod tests {
     fn served_definitions_carry_the_seam_marker() {
         let full = profile_named(PROFILE_FULL).expect("the full profile");
         let defs = tool_definitions(full);
-        assert_eq!(defs.len(), 45);
+        assert_eq!(defs.len(), 51);
         for def in &defs {
             let spec = spec_named(&def.name).expect("a catalog spec");
             match (&def.meta, spec.seam) {
@@ -1835,14 +1990,14 @@ mod tests {
             [
                 ("core", 4),
                 ("canon", 7),
-                ("systems", 13),
+                ("systems", 19),
                 ("tables", 7),
                 ("narrative", 12),
                 ("assets", 10),
                 ("qa", 10),
                 ("release", 10),
-                ("niflheim-floor", 21),
-                ("full", 45)
+                ("niflheim-floor", 27),
+                ("full", 51)
             ]
         );
         // Core is four tools, all read-only.
