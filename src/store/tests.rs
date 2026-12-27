@@ -3102,6 +3102,75 @@ fn renpy_emit_twice_is_byte_identical() {
 }
 
 #[test]
+fn lumen_lvn_emit_renders_the_project_shape() {
+    let (store, _root, emit_root) = emit_store("lvn1");
+    branching_dialogue(&store);
+    let body = store
+        .emit(&emit_args("lumen-lvn/1", "gate-lvn", json!(["rec-dlg2"])))
+        .unwrap();
+    assert_eq!(body["file_count"], 1);
+    let story = fs::read_to_string(emit_root.join("gate-lvn/story.lvn")).unwrap();
+    for needle in [
+        "@format lvn-script/1",
+        "@title \"First Light\"",
+        "f.met_warden: bool = false shared",
+        "@actor warden",
+        "* gate_words_open | \"gate-words\"",
+        "warden \"State your errand.\"",
+        "set f.met_warden = true",
+        "menu:",
+        "\"Ask about the gate\":",
+        "jump gate_words_gate",
+        "if f.met_warden == true:",
+        "jump gate_words_leave",
+        "* meister_end",
+        "    end",
+    ] {
+        assert!(
+            story.contains(needle),
+            "story.lvn missing {needle}:\n{story}"
+        );
+    }
+    let _ = fs::remove_dir_all(&_root);
+}
+
+#[test]
+fn lumen_lvn_emit_twice_is_byte_identical() {
+    let (store, _root, emit_root) = emit_store("lvn2");
+    branching_dialogue(&store);
+    store
+        .emit(&emit_args("lumen-lvn/1", "lvn-a", json!(["rec-dlg2"])))
+        .unwrap();
+    store
+        .emit(&emit_args("lumen-lvn/1", "lvn-b", json!(["rec-dlg2"])))
+        .unwrap();
+    let a = fs::read(emit_root.join("lvn-a/story.lvn")).unwrap();
+    let b = fs::read(emit_root.join("lvn-b/story.lvn")).unwrap();
+    assert_eq!(a, b, "story.lvn differs between emissions");
+    let _ = fs::remove_dir_all(&_root);
+}
+
+#[test]
+fn adv_lumen_lvn_emit_refuses_a_non_dialogue_subject() {
+    let (store, _root, _emit_root) = emit_store("lvn3");
+    store
+        .record_verdict(&verdict_args(
+            "pack-1",
+            "adopt",
+            json!([subject_now(&store, "first-light", "rec-cast-warden")]),
+        ))
+        .unwrap();
+    let err = store
+        .emit(&emit_args(
+            "lumen-lvn/1",
+            "lvn-x",
+            json!(["rec-cast-warden"]),
+        ))
+        .unwrap_err();
+    assert_eq!(err.code, "subject_kind");
+    let _ = fs::remove_dir_all(&_root);
+}
+#[test]
 fn adv_renpy_emit_refuses_a_non_dialogue_subject() {
     let (store, _root, _emit_root) = emit_store("vn3");
     // Freeze the cast record and offer it as a subject.

@@ -6,8 +6,8 @@ use super::census::{
 use super::descent::{validate_chamber_scenes, validate_descent_layout, validate_level_narrative};
 use super::emit::{
     ASSET_KINDS, CHAIN_FIELDS, EMITTERS, GENESIS_KEYS, chain_field_present, chain_has_custody_node,
-    content_module, dialogue_nodes, genesis_block, record_hash, render_renpy_line,
-    rpy_escape_string, rpy_ident, rpy_literal, story_nodes,
+    content_module, dialogue_nodes, genesis_block, lvn_escape_string, lvn_literal, record_hash,
+    render_lvn_line, render_renpy_line, rpy_escape_string, rpy_ident, rpy_literal, story_nodes,
 };
 use super::files::{read_json_file, write_json_atomic};
 use super::identity::{validate_identity, validate_lock};
@@ -2166,6 +2166,7 @@ impl Store {
         // themselves, not from content modules.
         match emitter {
             "renpy-vn/1" => return self.render_renpy(project_id, records, set_hash),
+            "lumen-lvn/1" => return self.render_lumen_lvn(project_id, records, set_hash),
             "ink-json/1" => return self.render_ink_json(project_id, records),
             "style-canon-clip/1" => return self.render_style_canon_clip(records),
             _ => {}
@@ -2577,6 +2578,183 @@ channel = \"nightly-2026-10-30\"
         ])
     }
 
+    /// Emitter `lumen-lvn/1` (G-L3): the subjects as one LVN
+    /// project file, `story.lvn` — the meister -> lumen route.
+    /// Canon goes in as dialogue records; LVN source comes out;
+    /// lumen-lvn's own compiler freezes it (LVN SPEC LQ-8:
+    /// canon is meister's structured story data, LVN is the
+    /// host-side authoring surface). Dialogues play in
+    /// dialogue-id order; a dialogue's last line jumps to the
+    /// next dialogue with lines, and the last jumps to
+    /// `meister_end`, which ends the story. Each dialogue's
+    /// first block carries a save-anchor heading.
+    pub(super) fn render_lumen_lvn(
+        &self,
+        project_id: &str,
+        records: &[(String, Value)],
+        set_hash: &str,
+    ) -> StoreResult<Vec<(String, String)>> {
+        let dialogues = Self::dialogue_subjects(records, "lumen-lvn/1")?;
+        let project = self.read_project(project_id)?;
+        let project_name = project["name"].as_str().unwrap_or(project_id);
+        let declarations = self.flag_declarations(project_id)?;
+
+        // Flag variables: LVN name per flag, collisions
+        // refused. Every used flag is declared `shared`:
+        // line conditions are flow conditions, which LVN
+        // allows over shared variables only.
+        let mut flag_lvn: BTreeMap<String, String> = BTreeMap::new();
+        for flag in Self::used_flags(&dialogues) {
+            if !declarations.contains_key(&flag) {
+                return Err(StoreError::new(
+                    "flag_undeclared",
+                    format!("flag {flag} is not declared in this project"),
+                ));
+            }
+            let name = rpy_ident(&flag);
+            if flag_lvn.values().any(|v| v == &name) {
+                return Err(StoreError::new(
+                    "flag_name_collision",
+                    format!("flag {flag} maps to LVN name {name}, already taken"),
+                ));
+            }
+            flag_lvn.insert(flag, name);
+        }
+
+        // Actors: every non-empty speaker, collisions refused.
+        let mut speakers: BTreeSet<String> = BTreeSet::new();
+        for dialogue in &dialogues {
+            if let Some(lines) = dialogue["lines"].as_array() {
+                for line in lines {
+                    if let Some(speaker) = line["speaker"].as_str()
+                        && !speaker.is_empty()
+                    {
+                        speakers.insert(speaker.to_string());
+                    }
+                }
+            }
+        }
+        let mut speaker_lvn: BTreeMap<String, String> = BTreeMap::new();
+        for speaker in &speakers {
+            let name = rpy_ident(speaker);
+            if speaker_lvn.values().any(|v| v == &name) {
+                return Err(StoreError::new(
+                    "speaker_name_collision",
+                    format!("speaker {speaker} maps to LVN name {name}, already taken"),
+                ));
+            }
+            speaker_lvn.insert(speaker.clone(), name);
+        }
+
+        // Labels: one per line, collisions refused.
+        let label_of = |dialogue: &Value, line: &Value| -> String {
+            format!(
+                "{}_{}",
+                rpy_ident(dialogue["dialogue_id"].as_str().unwrap_or("")),
+                rpy_ident(line["id"].as_str().unwrap_or(""))
+            )
+        };
+        let mut labels: BTreeSet<String> = BTreeSet::new();
+        for dialogue in &dialogues {
+            if let Some(lines) = dialogue["lines"].as_array() {
+                for line in lines {
+                    let label = label_of(dialogue, line);
+                    if !labels.insert(label.clone()) {
+                        return Err(StoreError::new(
+                            "label_collision",
+                            format!("two lines map to LVN label {label}"),
+                        ));
+                    }
+                }
+            }
+        }
+        if !dialogues
+            .iter()
+            .any(|d| d["lines"].as_array().is_some_and(|lines| !lines.is_empty()))
+        {
+            return Err(StoreError::new(
+                "subject_empty",
+                "the subjects hold no lines to emit",
+            ));
+        }
+
+        let mut story = format!(
+            "# Generated by meister_emit (emitter lumen-lvn/1). Do not edit by hand.\n\
+             # Subject set: {set_hash}\n\n\
+             @format lvn-script/1\n\
+             @title \"{}\"\n",
+            lvn_escape_string(project_name)
+        );
+
+        if !flag_lvn.is_empty() {
+            story.push_str("\n@state\n");
+            for (flag, name) in &flag_lvn {
+                let declaration = &declarations[flag];
+                let initial = declaration.get("initial").cloned().unwrap_or(json!(false));
+                let ty = match declaration["type"].as_str() {
+                    Some(t @ ("bool" | "int" | "float" | "string")) => t.to_string(),
+                    _ => match &initial {
+                        Value::Bool(_) => "bool".to_string(),
+                        Value::Number(n) if n.is_f64() => "float".to_string(),
+                        Value::Number(_) => "int".to_string(),
+                        Value::String(_) => "string".to_string(),
+                        other => {
+                            return Err(StoreError::new(
+                                "flag_type_unsupported",
+                                format!("flag {flag} initial {other} has no LVN type"),
+                            ));
+                        }
+                    },
+                };
+                let literal = lvn_literal(&initial)?;
+                story.push_str(&format!("    f.{name}: {ty} = {literal} shared\n"));
+            }
+        }
+
+        for name in speaker_lvn.values() {
+            story.push_str(&format!("\n@actor {name}\n    expressions: neutral\n"));
+        }
+
+        for (di, dialogue) in dialogues.iter().enumerate() {
+            let lines = dialogue["lines"].as_array().cloned().unwrap_or_default();
+            for (li, line) in lines.iter().enumerate() {
+                let label = label_of(dialogue, line);
+                let next = if li + 1 < lines.len() {
+                    label_of(dialogue, &lines[li + 1])
+                } else {
+                    dialogues[di + 1..]
+                        .iter()
+                        .find_map(|d| {
+                            d["lines"]
+                                .as_array()
+                                .and_then(|ls| ls.first())
+                                .map(|l| label_of(d, l))
+                        })
+                        .unwrap_or_else(|| "meister_end".to_string())
+                };
+                story.push('\n');
+                if li == 0 {
+                    story.push_str(&format!(
+                        "* {label} | \"{}\"\n",
+                        lvn_escape_string(dialogue["dialogue_id"].as_str().unwrap_or(""),)
+                    ));
+                } else {
+                    story.push_str(&format!("* {label}\n"));
+                }
+                story.push_str(&render_lvn_line(
+                    line,
+                    &next,
+                    dialogue,
+                    &label_of,
+                    &speaker_lvn,
+                    &flag_lvn,
+                )?);
+            }
+        }
+        story.push_str("\n* meister_end\n    end\n");
+
+        Ok(vec![("story.lvn".to_string(), story)])
+    }
     pub(super) fn asset_file(&self, project_id: &str, asset_id: &str) -> PathBuf {
         self.project_dir(project_id)
             .join("assets")

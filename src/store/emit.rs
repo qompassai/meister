@@ -70,11 +70,12 @@ pub(super) fn record_hash(record: &Value) -> String {
     sha256_hex(canonical_json(record).as_bytes())
 }
 
-/// The emitters this build carries (EMT-01..03, M2, M1).
-pub(crate) const EMITTERS: [&str; 5] = [
+/// The emitters this build carries (EMT-01..03, M2, M1, G-L3).
+pub(crate) const EMITTERS: [&str; 6] = [
     "bevy-rust-content/1",
     "bevy-shell/1",
     "ink-json/1",
+    "lumen-lvn/1",
     "renpy-vn/1",
     "style-canon-clip/1",
 ];
@@ -296,6 +297,160 @@ pub(super) fn render_renpy_line(
     out
 }
 
+/// An LVN literal for a JSON scalar (flag initials, condition
+/// comparisons, effect assignments). LVN has no null, object,
+/// or array literal: a non-scalar value refuses by name.
+pub(super) fn lvn_literal(value: &Value) -> StoreResult<String> {
+    match value {
+        Value::Bool(b) => Ok(b.to_string()),
+        Value::Number(n) => Ok(n.to_string()),
+        Value::String(s) => Ok(format!("\"{}\"", lvn_escape_string(s))),
+        _ => Err(StoreError::new(
+            "flag_value_unsupported",
+            format!("LVN literals are scalars; {value} has no LVN form"),
+        )),
+    }
+}
+
+/// Escape a string for an LVN double-quoted string literal.
+/// The LVN parser's whole escape set is `\"`, `\\`, `\n`,
+/// `\t`, `\{`; a carriage return folds to `\n`.
+pub(super) fn lvn_escape_string(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        match ch {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' | '\r' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+/// Escape dialogue text for an LVN say statement: string
+/// escapes plus `{` -> `\{`, so meister text is never read as
+/// an LVN pace mark, interpolation, or variation construct.
+pub(super) fn lvn_escape_text(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        match ch {
+            '{' => out.push_str("\\{"),
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' | '\r' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+/// An LVN `menu:` block at the given indent (in 4-space
+/// units): every branch jumps to its target block, so the
+/// menu is a valid block ending.
+fn render_lvn_menu(choices: &[(String, String)], indent: usize) -> String {
+    let pad = "    ".repeat(indent);
+    let mut out = format!("{pad}menu:\n");
+    for (label, target) in choices {
+        out.push_str(&format!("{pad}    \"{}\":\n", lvn_escape_text(label)));
+        out.push_str(&format!("{pad}        jump {target}\n"));
+    }
+    out
+}
+
+/// Render one dialogue line as the body of its LVN block (the
+/// block line itself is the caller's). Conditions guard the
+/// say (and its menu); effects assign after the say; a line
+/// without choices ends in an explicit jump to `next`.
+/// Guard shapes, each verified against the LVN compiler:
+/// no conditions — content, then menu or jump; conditions
+/// without choices — an `if` over the content (if-bodies
+/// rejoin structurally), then the jump; conditions with
+/// choices — an `if not (…)` guard jump, then the content
+/// and its menu at block level.
+pub(super) fn render_lvn_line(
+    line: &Value,
+    next: &str,
+    dialogue: &Value,
+    label_of: &dyn Fn(&Value, &Value) -> String,
+    speaker_lvn: &BTreeMap<String, String>,
+    flag_lvn: &BTreeMap<String, String>,
+) -> StoreResult<String> {
+    let speaker = line["speaker"].as_str().unwrap_or("");
+    let text = lvn_escape_text(line["text"].as_str().unwrap_or(""));
+    let say = match speaker_lvn.get(speaker) {
+        Some(actor) => format!("{actor} \"{text}\""),
+        None => format!("\"{text}\""),
+    };
+    let mut conditions: Vec<String> = Vec::new();
+    if let Some(list) = line["conditions"].as_array() {
+        for entry in list {
+            let Some(flag) = entry["flag"].as_str() else {
+                continue;
+            };
+            let Some(name) = flag_lvn.get(flag) else {
+                continue;
+            };
+            let equals = entry.get("equals").cloned().unwrap_or(json!(true));
+            conditions.push(format!("f.{name} == {}", lvn_literal(&equals)?));
+        }
+    }
+    let mut effects: Vec<String> = Vec::new();
+    if let Some(list) = line["effects"].as_array() {
+        for entry in list {
+            let Some(flag) = entry["flag"].as_str() else {
+                continue;
+            };
+            let Some(name) = flag_lvn.get(flag) else {
+                continue;
+            };
+            let set = entry.get("set").cloned().unwrap_or(json!(true));
+            effects.push(format!("set f.{name} = {}", lvn_literal(&set)?));
+        }
+    }
+    let mut choices: Vec<(String, String)> = Vec::new();
+    if let Some(list) = line["choices"].as_array() {
+        for choice in list {
+            let (Some(label), Some(target_id)) =
+                (choice["label"].as_str(), choice["target"].as_str())
+            else {
+                continue;
+            };
+            let target_line = json!({"id": target_id});
+            choices.push((label.to_string(), label_of(dialogue, &target_line)));
+        }
+    }
+
+    let mut content: Vec<String> = vec![say];
+    content.extend(effects);
+    let mut out = String::new();
+    if conditions.is_empty() {
+        for stmt in &content {
+            out.push_str(&format!("    {stmt}\n"));
+        }
+        if choices.is_empty() {
+            out.push_str(&format!("    jump {next}\n"));
+        } else {
+            out.push_str(&render_lvn_menu(&choices, 1));
+        }
+    } else if choices.is_empty() {
+        out.push_str(&format!("    if {}:\n", conditions.join(" and ")));
+        for stmt in &content {
+            out.push_str(&format!("        {stmt}\n"));
+        }
+        out.push_str(&format!("    jump {next}\n"));
+    } else {
+        out.push_str(&format!("    if not ({}):\n", conditions.join(" and ")));
+        out.push_str(&format!("        jump {next}\n"));
+        for stmt in &content {
+            out.push_str(&format!("    {stmt}\n"));
+        }
+        out.push_str(&render_lvn_menu(&choices, 1));
+    }
+    Ok(out)
+}
 /// One generated content module: the frozen record's
 /// canonical JSON as a const, under a header naming the
 /// emitter, the subject set, and the source record.
