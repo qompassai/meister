@@ -3170,6 +3170,74 @@ fn adv_lumen_lvn_emit_refuses_a_non_dialogue_subject() {
     assert_eq!(err.code, "subject_kind");
     let _ = fs::remove_dir_all(&_root);
 }
+
+#[test]
+fn web_bundle_emit_renders_the_project_shape() {
+    let (store, _root, emit_root) = emit_store("web1");
+    branching_dialogue(&store);
+    let body = store
+        .emit(&emit_args("web-bundle/1", "gate-web", json!(["rec-dlg2"])))
+        .unwrap();
+    assert_eq!(body["file_count"], 2);
+    let game = fs::read_to_string(emit_root.join("gate-web/game.js")).unwrap();
+    for needle in [
+        "emitter web-bundle/1",
+        "window.__webvn",
+        "\"gate-words\"",
+        "\"State your errand.\"",
+        "\"Ask about the gate\"",
+        "\"met-warden\":false",
+        "\"set\":true",
+    ] {
+        assert!(game.contains(needle), "game.js missing {needle}:\n{game}");
+    }
+    let level: Value =
+        serde_json::from_str(&fs::read_to_string(emit_root.join("gate-web/level.json")).unwrap())
+            .unwrap();
+    assert_eq!(level["title"], "First Light");
+    assert_eq!(level["heroNode"], "Root");
+    assert_eq!(level["orbs"].as_array().unwrap().len(), 1);
+    let _ = fs::remove_dir_all(&_root);
+}
+
+#[test]
+fn web_bundle_emit_twice_is_byte_identical() {
+    let (store, _root, emit_root) = emit_store("web2");
+    branching_dialogue(&store);
+    store
+        .emit(&emit_args("web-bundle/1", "web-a", json!(["rec-dlg2"])))
+        .unwrap();
+    store
+        .emit(&emit_args("web-bundle/1", "web-b", json!(["rec-dlg2"])))
+        .unwrap();
+    for rel in ["game.js", "level.json"] {
+        let a = fs::read(emit_root.join("web-a").join(rel)).unwrap();
+        let b = fs::read(emit_root.join("web-b").join(rel)).unwrap();
+        assert_eq!(a, b, "{rel} differs between emissions");
+    }
+    let _ = fs::remove_dir_all(&_root);
+}
+
+#[test]
+fn adv_web_bundle_emit_refuses_a_non_dialogue_subject() {
+    let (store, _root, _emit_root) = emit_store("web3");
+    store
+        .record_verdict(&verdict_args(
+            "pack-1",
+            "adopt",
+            json!([subject_now(&store, "first-light", "rec-cast-warden")]),
+        ))
+        .unwrap();
+    let err = store
+        .emit(&emit_args(
+            "web-bundle/1",
+            "web-x",
+            json!(["rec-cast-warden"]),
+        ))
+        .unwrap_err();
+    assert_eq!(err.code, "subject_kind");
+    let _ = fs::remove_dir_all(&_root);
+}
 #[test]
 fn adv_renpy_emit_refuses_a_non_dialogue_subject() {
     let (store, _root, _emit_root) = emit_store("vn3");

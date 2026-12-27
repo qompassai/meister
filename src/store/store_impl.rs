@@ -5,9 +5,10 @@ use super::census::{
 };
 use super::descent::{validate_chamber_scenes, validate_descent_layout, validate_level_narrative};
 use super::emit::{
-    ASSET_KINDS, CHAIN_FIELDS, EMITTERS, GENESIS_KEYS, chain_field_present, chain_has_custody_node,
-    content_module, dialogue_nodes, genesis_block, lvn_escape_string, lvn_literal, record_hash,
-    render_lvn_line, render_renpy_line, rpy_escape_string, rpy_ident, rpy_literal, story_nodes,
+    ASSET_KINDS, CHAIN_FIELDS, EMITTERS, GENESIS_KEYS, WEB_VN_PRESENTER, chain_field_present,
+    chain_has_custody_node, content_module, dialogue_nodes, genesis_block, lvn_escape_string,
+    lvn_literal, record_hash, render_lvn_line, render_renpy_line, rpy_escape_string, rpy_ident,
+    rpy_literal, story_nodes,
 };
 use super::files::{read_json_file, write_json_atomic};
 use super::identity::{validate_identity, validate_lock};
@@ -2167,6 +2168,7 @@ impl Store {
         match emitter {
             "renpy-vn/1" => return self.render_renpy(project_id, records, set_hash),
             "lumen-lvn/1" => return self.render_lumen_lvn(project_id, records, set_hash),
+            "web-bundle/1" => return self.render_web_bundle(project_id, records, set_hash),
             "ink-json/1" => return self.render_ink_json(project_id, records),
             "style-canon-clip/1" => return self.render_style_canon_clip(records),
             _ => {}
@@ -2754,6 +2756,151 @@ channel = \"nightly-2026-10-30\"
         story.push_str("\n* meister_end\n    end\n");
 
         Ok(vec![("story.lvn".to_string(), story)])
+    }
+
+    /// Emitter `web-bundle/1` (web kit fold, 2026-12-27):
+    /// the subjects as a web-runtime game project --
+    /// `game.js` (the fixed VN presenter of
+    /// `store::emit::WEB_VN_PRESENTER` with the canon
+    /// embedded as data) + `level.json` (the packager's
+    /// stage spec) -- which the engines' `web build` verbs
+    /// package into an estate-web-bundle/1 bundle. Canon
+    /// values travel verbatim under their own ids (no
+    /// renaming, so no name-collision class exists); the
+    /// refusals are the shapes with no web form:
+    /// `subject_kind` / `subject_empty` (via
+    /// dialogue_subjects and the lines check),
+    /// `flag_undeclared`, `label_collision` (two lines of
+    /// one dialogue sharing an id -- the presenter's
+    /// address space), and `choice_target_missing` (a
+    /// choice whose target is not a line of its own
+    /// dialogue; the presenter plays within one dialogue
+    /// at a time). The stage spec carries one marker orb
+    /// because the packager's level contract requires a
+    /// non-empty orbs array; the presenter does not collect
+    /// orbs. `heroNode` is the runtime export form's
+    /// measured root name; the packager re-validates it
+    /// against the real GLB at package time.
+    pub(super) fn render_web_bundle(
+        &self,
+        project_id: &str,
+        records: &[(String, Value)],
+        set_hash: &str,
+    ) -> StoreResult<Vec<(String, String)>> {
+        let dialogues = Self::dialogue_subjects(records, "web-bundle/1")?;
+        let project = self.read_project(project_id)?;
+        let project_name = project["name"].as_str().unwrap_or(project_id);
+        let declarations = self.flag_declarations(project_id)?;
+
+        // Flags: initial values from the declarations,
+        // under the canon ids themselves.
+        let mut flags = serde_json::Map::new();
+        for flag in Self::used_flags(&dialogues) {
+            let declaration = declarations.get(&flag).ok_or_else(|| {
+                StoreError::new(
+                    "flag_undeclared",
+                    format!("flag {flag} is not declared in this project"),
+                )
+            })?;
+            flags.insert(
+                flag,
+                declaration.get("initial").cloned().unwrap_or(json!(false)),
+            );
+        }
+
+        // Dialogues: well-shaped entries verbatim; line ids
+        // unique per dialogue; choice targets resolve
+        // inside their own dialogue.
+        let mut out_dialogues = Vec::new();
+        let mut any_lines = false;
+        for dialogue in &dialogues {
+            let lines = dialogue["lines"].as_array().cloned().unwrap_or_default();
+            let ids: BTreeSet<&str> = lines.iter().filter_map(|l| l["id"].as_str()).collect();
+            let mut seen: BTreeSet<&str> = BTreeSet::new();
+            let mut out_lines = Vec::new();
+            for line in &lines {
+                let (Some(id), Some(speaker), Some(text)) = (
+                    line["id"].as_str(),
+                    line["speaker"].as_str(),
+                    line["text"].as_str(),
+                ) else {
+                    continue;
+                };
+                if !seen.insert(id) {
+                    return Err(StoreError::new(
+                        "label_collision",
+                        format!(
+                            "dialogue {} holds two lines named {id}",
+                            dialogue["dialogue_id"].as_str().unwrap_or("?")
+                        ),
+                    ));
+                }
+                any_lines = true;
+                let mut entry = serde_json::Map::new();
+                entry.insert("id".into(), json!(id));
+                entry.insert("speaker".into(), json!(speaker));
+                entry.insert("text".into(), json!(text));
+                for key in ["conditions", "effects"] {
+                    if let Some(list) = line[key].as_array()
+                        && !list.is_empty()
+                    {
+                        entry.insert(key.into(), Value::Array(list.clone()));
+                    }
+                }
+                if let Some(choices) = line["choices"].as_array()
+                    && !choices.is_empty()
+                {
+                    for choice in choices {
+                        let target = choice["target"].as_str().unwrap_or("");
+                        if !ids.contains(target) {
+                            return Err(StoreError::new(
+                                "choice_target_missing",
+                                format!(
+                                    "line {id} choice targets {target}, not a line of dialogue {}",
+                                    dialogue["dialogue_id"].as_str().unwrap_or("?")
+                                ),
+                            ));
+                        }
+                    }
+                    entry.insert("choices".into(), Value::Array(choices.clone()));
+                }
+                out_lines.push(Value::Object(entry));
+            }
+            out_dialogues.push(json!({
+                "id": dialogue["dialogue_id"].as_str().unwrap_or(""),
+                "lines": out_lines,
+            }));
+        }
+        if !any_lines {
+            return Err(StoreError::new(
+                "subject_empty",
+                "the subjects hold no lines to emit",
+            ));
+        }
+
+        let story = json!({
+            "title": project_name,
+            "flags": Value::Object(flags),
+            "dialogues": out_dialogues,
+        });
+        let game_js = WEB_VN_PRESENTER
+            .replace("/*__SET_HASH__*/", set_hash)
+            .replace("/*__STORY__*/", &canonical_json(&story));
+        let level = json!({
+            "title": project_name,
+            "heroNode": "Root",
+            "ground": {"size": 24, "color": [0.16, 0.17, 0.2, 1]},
+            "orbRadius": 0.32,
+            "orbs": [{"at": [8, -6], "y": 0.55, "color": [1.0, 0.75, 0.25, 1]}],
+            "stepLimit": 1800,
+        });
+        Ok(vec![
+            ("game.js".to_string(), game_js),
+            (
+                "level.json".to_string(),
+                format!("{}\n", canonical_json(&level)),
+            ),
+        ])
     }
     pub(super) fn asset_file(&self, project_id: &str, asset_id: &str) -> PathBuf {
         self.project_dir(project_id)

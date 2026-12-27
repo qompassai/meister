@@ -70,15 +70,174 @@ pub(super) fn record_hash(record: &Value) -> String {
     sha256_hex(canonical_json(record).as_bytes())
 }
 
-/// The emitters this build carries (EMT-01..03, M2, M1, G-L3).
-pub(crate) const EMITTERS: [&str; 6] = [
+/// The emitters this build carries (EMT-01..03, M2, M1,
+/// G-L3, and the web kit fold of 2026-12-27).
+pub(crate) const EMITTERS: [&str; 7] = [
     "bevy-rust-content/1",
     "bevy-shell/1",
     "ink-json/1",
     "lumen-lvn/1",
     "renpy-vn/1",
     "style-canon-clip/1",
+    "web-bundle/1",
 ];
+
+/// The fixed VN presenter `web-bundle/1` emits as
+/// `game.js`: the kit runtime's stage form (hero on a
+/// stage, lines in the HUD) with the story placeholder
+/// replaced by the canon as data at emission time.
+pub(super) const WEB_VN_PRESENTER: &str = r##"// Meister web-bundle/1 presenter — emitted by meister_emit
+// (emitter web-bundle/1, kit fold 2026-12-27) as the game.js
+// of a web-bundle project. Do not edit by hand: the canon
+// below is data emitted from the project's frozen dialogue
+// records, and the packager (package-game.mjs) ships this
+// file beside the composed game.glb + level.json.
+// Subject set: /*__SET_HASH__*/
+//
+// The presenter is deliberately small: the hero stands on
+// the stage and slowly turns; the canon plays line by line
+// in the HUD. A line's conditions gate its presentation
+// (a line whose conditions fail is skipped, effects and
+// all); a presented line's effects apply as it appears.
+// Lines with choices wait for a pick (number keys, or
+// __webvn.choose(i)); any other line advances on Space /
+// Enter / click, or __webvn.advance(). Play runs through
+// the dialogues in emitted order and ends done.
+import { createRuntime, loadGLB } from './runtime.js';
+import * as m4 from './mat4.js';
+
+const STORY = /*__STORY__*/;
+
+const hud = document.getElementById('hud');
+const canvas = document.getElementById('game');
+window.__webvn = { ready: false };
+
+// Presentation switch, carried from the kit's proof games:
+// ?present=off runs everything except the canvas present,
+// which headless SwiftShader surfaces do not survive.
+const PRESENT = new URLSearchParams(location.search).get('present') !== 'off';
+
+try {
+  const level = await (await fetch('./level.json')).json();
+  const rt = await createRuntime({ canvas });
+  const scene = await loadGLB(rt, './game.glb');
+  const heroNode = scene.nodes.find((n) => n.name === level.heroNode);
+  if (!heroNode) throw new Error(`hero node "${level.heroNode}" not in scene`);
+  const heroBase0 = heroNode.base;
+
+  const size = level.ground.size;
+  const center = [0, level.groundY + 0.5, 0];
+  const eye = [0, level.groundY + size * 0.55, size * 0.66];
+  const camera = {
+    eye, center, fovY: 0.75, near: 0.1, far: 100,
+    view: m4.lookAt(eye, center, [0, 1, 0]),
+  };
+
+  const flags = { ...STORY.flags };
+  const holds = (line) => (line.conditions || []).every((c) =>
+    c.equals === undefined ? !!flags[c.flag] : flags[c.flag] === c.equals);
+  const applyEffects = (line) => {
+    for (const e of line.effects || []) flags[e.flag] = e.set;
+  };
+
+  // Play position: dialogue index + line index into STORY.
+  let di = 0;
+  let li = 0;
+  let done = false;
+  // Move to the next presentable line at or after (di, li),
+  // applying each presented line's effects as it lands.
+  function settle() {
+    while (di < STORY.dialogues.length) {
+      const lines = STORY.dialogues[di].lines;
+      if (li >= lines.length) { di += 1; li = 0; continue; }
+      const line = lines[li];
+      if (!holds(line)) { li += 1; continue; }
+      applyEffects(line);
+      done = false;
+      return;
+    }
+    done = true;
+  }
+  settle();
+
+  const currentLine = () => (done ? null : STORY.dialogues[di].lines[li]);
+
+  function hudText() {
+    const line = currentLine();
+    if (!line) return `${STORY.title} — End`;
+    let text = line.speaker ? `${line.speaker} — ${line.text}` : line.text;
+    if (line.choices && line.choices.length) {
+      text += '  ' + line.choices.map((c, i) => `[${i + 1}] ${c.label}`).join('  ');
+    } else {
+      text += '  (Space to continue)';
+    }
+    return text;
+  }
+
+  function advance() {
+    const line = currentLine();
+    if (!line || (line.choices && line.choices.length)) return;
+    li += 1;
+    settle();
+    hud.textContent = hudText();
+  }
+
+  function choose(i) {
+    const line = currentLine();
+    if (!line || !line.choices || !line.choices[i]) return;
+    const target = line.choices[i].target;
+    const lines = STORY.dialogues[di].lines;
+    const at = lines.findIndex((l) => l.id === target);
+    if (at < 0) return;
+    li = at;
+    settle();
+    hud.textContent = hudText();
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const line = currentLine();
+    if (line && line.choices && line.choices.length && /^[1-9]$/.test(e.key)) {
+      choose(Number(e.key) - 1);
+    } else if (e.code === 'Space' || e.code === 'Enter') {
+      e.preventDefault();
+      advance();
+    }
+  });
+  canvas.addEventListener('click', advance);
+
+  const yawQuat = (a) => [0, Math.sin(a / 2), 0, Math.cos(a / 2)];
+  const frame = (now) => {
+    heroNode.base = m4.multiply(m4.fromTRS([0, 0, 0], yawQuat(now / 1000 * 0.3), [1, 1, 1]), heroBase0);
+    scene.update();
+    if (PRESENT) rt.render(scene, camera);
+    requestAnimationFrame(frame);
+  };
+  hud.textContent = hudText();
+  requestAnimationFrame(frame);
+
+  window.__webvn = {
+    ready: true,
+    current() {
+      const line = currentLine();
+      if (!line) return null;
+      return {
+        dialogue: STORY.dialogues[di].id,
+        id: line.id,
+        speaker: line.speaker,
+        text: line.text,
+        choices: (line.choices || []).map((c) => c.label),
+      };
+    },
+    advance,
+    choose,
+    flags: () => ({ ...flags }),
+    get done() { return done; },
+  };
+} catch (e) {
+  window.__webvn = { ready: false, error: `${e && e.code ? e.code + ': ' : ''}${e && e.message ? e.message : String(e)}` };
+  hud.textContent = 'ERROR ' + window.__webvn.error;
+}
+"##;
 
 /// Escape a string into a Rust string literal body.
 pub(super) fn escape_rust_str(text: &str) -> String {
