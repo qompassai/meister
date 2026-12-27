@@ -26,6 +26,17 @@
 //! and every card entry is launched to prove it selects a real
 //! profile. server.json stays single-identity: it names no
 //! profile.
+//!
+//! The card's shape is gunsmith's generator output (0.14.0+):
+//! profile entries carry exactly {name, invocation, tools} — the
+//! name under `name`, the profile's served tool names under
+//! `tools`, no per-entry description — and `skills` carries one
+//! group per profile whose launch adds tools beyond every launch
+//! before it (the generator's delta rule), each skill's
+//! description closing with that delta in a trailing
+//! parenthetical. That generator shape is the estate's tested
+//! shape by this law: any future generator shape change must
+//! move this test in the same act.
 
 use std::collections::BTreeSet;
 use std::io::Write;
@@ -82,10 +93,11 @@ fn card_declares_no_a2a_endpoint_and_carries_invocation() {
     assert_eq!(invocation["command"], "/opt/meister/bin/meister");
     assert_eq!(invocation["args"], serde_json::json!([]));
     assert_eq!(invocation["protocolEra"], "2026-07-28");
-    // The ten tool groups plus the group-0 cross-cutting skill
-    // (meister_lane_check / meister_emit, build-out F5) are the
-    // card's skills.
-    assert_eq!(card["skills"].as_array().map(Vec::len), Some(11));
+    // The card's skills are the generator's delta groups over
+    // the profile entries: one per profile that adds tools, each
+    // closing with its delta. No count is pinned here — the
+    // expected set is derived from the entries themselves.
+    assert_eq!(check_card_skills(&card), Ok(()));
 }
 
 // ---------- EFLO-04: one invocation entry per profile ----------
@@ -170,7 +182,7 @@ fn check_card_profiles(card: &serde_json::Value, declared: &[String]) -> Result<
         .ok_or("the extension params carry no profiles array")?;
     let mut names: Vec<&str> = Vec::new();
     for entry in entries {
-        let name = entry["profile"]
+        let name = entry["name"]
             .as_str()
             .ok_or("a profile entry has no string name")?;
         if names.contains(&name) {
@@ -180,8 +192,36 @@ fn check_card_profiles(card: &serde_json::Value, declared: &[String]) -> Result<
         if !declared.iter().any(|d| d == name) {
             return Err(format!("profile {name} is not declared by the server"));
         }
-        if !entry["description"].as_str().is_some_and(|d| !d.is_empty()) {
-            return Err(format!("profile {name} has no description"));
+        // The generator's entry shape, exactly: {name, invocation,
+        // tools}. A key gained or lost is a generator shape change
+        // and must move this law in the same act.
+        let keys: BTreeSet<&str> = entry
+            .as_object()
+            .ok_or("a profile entry is not an object")?
+            .keys()
+            .map(String::as_str)
+            .collect();
+        if keys != BTreeSet::from(["invocation", "name", "tools"]) {
+            return Err(format!(
+                "profile {name}: entry keys {keys:?} are not the generator shape"
+            ));
+        }
+        // The entry names the tools its launch serves (the launch
+        // test holds this list against the live surface).
+        let tools = entry["tools"]
+            .as_array()
+            .ok_or_else(|| format!("profile {name} carries no tools array"))?;
+        if tools.is_empty() {
+            return Err(format!("profile {name} carries an empty tools array"));
+        }
+        let mut tool_names: BTreeSet<&str> = BTreeSet::new();
+        for tool in tools {
+            let tool = tool
+                .as_str()
+                .ok_or_else(|| format!("profile {name} has a non-string tool name"))?;
+            if !tool_names.insert(tool) {
+                return Err(format!("profile {name} lists tool {tool} twice"));
+            }
         }
         // The entry is a whole invocation: the base invocation
         // plus exactly the one environment variable.
@@ -210,6 +250,89 @@ fn check_card_profiles(card: &serde_json::Value, declared: &[String]) -> Result<
         .ok_or("the extension params name no defaultProfile")?;
     if !names.contains(&default) {
         return Err(format!("defaultProfile {default} is not a listed profile"));
+    }
+    Ok(())
+}
+
+/// The card's skills law, in the generator's shape: one skill
+/// per profile whose entry adds tools beyond every entry before
+/// it (the delta rule gunsmith's `profile_skills` builds by), in
+/// profile order, each skill carrying exactly {description, id,
+/// name, tags} and its description closing with that delta in a
+/// trailing parenthetical. Returns the first violation.
+fn check_card_skills(card: &serde_json::Value) -> Result<(), String> {
+    let params = &card["capabilities"]["extensions"][0]["params"];
+    let entries = params["profiles"]
+        .as_array()
+        .ok_or("the extension params carry no profiles array")?;
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    let mut deltas: Vec<(&str, BTreeSet<&str>)> = Vec::new();
+    for entry in entries {
+        let name = entry["name"]
+            .as_str()
+            .ok_or("a profile entry has no string name")?;
+        let mut delta = BTreeSet::new();
+        for tool in entry["tools"]
+            .as_array()
+            .ok_or("a profile entry carries no tools array")?
+        {
+            let tool = tool
+                .as_str()
+                .ok_or("a profile entry has a non-string tool name")?;
+            if seen.insert(tool) {
+                delta.insert(tool);
+            }
+        }
+        if !delta.is_empty() {
+            deltas.push((name, delta));
+        }
+    }
+    let skills = card["skills"]
+        .as_array()
+        .ok_or("the card carries no skills array")?;
+    if skills.len() != deltas.len() {
+        return Err(format!(
+            "{} profiles add tools but the card declares {} skills",
+            deltas.len(),
+            skills.len()
+        ));
+    }
+    for (skill, (profile, delta)) in skills.iter().zip(&deltas) {
+        let keys: BTreeSet<&str> = skill
+            .as_object()
+            .ok_or("a skill entry is not an object")?
+            .keys()
+            .map(String::as_str)
+            .collect();
+        if keys != BTreeSet::from(["description", "id", "name", "tags"]) {
+            return Err(format!(
+                "the skill for profile {profile} has keys outside the generator shape"
+            ));
+        }
+        if !skill["id"].as_str().is_some_and(|id| !id.is_empty()) {
+            return Err(format!("the skill for profile {profile} has no id"));
+        }
+        if !skill["name"].as_str().is_some_and(|n| !n.is_empty()) {
+            return Err(format!("the skill for profile {profile} has no name"));
+        }
+        let description = skill["description"]
+            .as_str()
+            .filter(|d| !d.is_empty())
+            .ok_or_else(|| format!("the skill for profile {profile} has no description"))?;
+        let parenthetical = description
+            .strip_suffix('.')
+            .unwrap_or(description)
+            .rsplit_once('(')
+            .and_then(|(_, rest)| rest.strip_suffix(')'))
+            .ok_or_else(|| {
+                format!("the skill for profile {profile} closes with no tool parenthetical")
+            })?;
+        let listed: BTreeSet<&str> = parenthetical.split(", ").collect();
+        if listed != *delta {
+            return Err(format!(
+                "the skill for profile {profile} lists {listed:?}, not its delta {delta:?}"
+            ));
+        }
     }
     Ok(())
 }
@@ -246,10 +369,23 @@ fn every_card_profile_launches_from_the_card_alone() {
     let params = &card["capabilities"]["extensions"][0]["params"];
     let mut sets = std::collections::BTreeMap::new();
     for entry in params["profiles"].as_array().unwrap() {
-        let name = entry["profile"].as_str().unwrap();
+        let name = entry["name"].as_str().unwrap();
         let env = entry["invocation"]["env"].as_object().unwrap();
         let tools = served(&launch(env));
         assert!(!tools.is_empty(), "profile {name} served nothing");
+        // The entry's declared tools are the tools its launch
+        // actually serves — the card does not over- or
+        // under-report a profile's surface.
+        let declared_tools: BTreeSet<String> = entry["tools"]
+            .as_array()
+            .expect("entry tools array")
+            .iter()
+            .map(|tool| tool.as_str().expect("tool names are strings").to_string())
+            .collect();
+        assert_eq!(
+            tools, declared_tools,
+            "profile {name}: card tools vs served tools"
+        );
         sets.insert(name.to_string(), tools);
     }
     // The bare invocation (no env) launches defaultProfile.
@@ -271,7 +407,7 @@ fn adv_a_card_profile_missing_from_the_catalog_fails() {
     let mut card = read_json(".well-known/agent-card.json");
     let declared = declared_profiles();
     let mut ghost = profile_entries(&mut card)[0].clone();
-    ghost["profile"] = "ghost".into();
+    ghost["name"] = "ghost".into();
     ghost["invocation"]["env"] = serde_json::json!({PROFILE_ENV: "ghost"});
     profile_entries(&mut card).push(ghost.clone());
     assert_eq!(
@@ -289,7 +425,7 @@ fn adv_a_card_with_a_duplicate_profile_fails() {
     let mut card = read_json(".well-known/agent-card.json");
     let declared = declared_profiles();
     let twin = profile_entries(&mut card)[2].clone();
-    let name = twin["profile"].as_str().unwrap().to_string();
+    let name = twin["name"].as_str().unwrap().to_string();
     profile_entries(&mut card).push(twin);
     assert_eq!(
         check_card_profiles(&card, &declared),
@@ -308,7 +444,7 @@ fn adv_a_card_that_drops_reorders_or_miswires_a_profile_fails() {
         check_card_profiles(&card, &declared),
         Err(format!(
             "declared profile {} is missing from the card",
-            dropped["profile"].as_str().unwrap()
+            dropped["name"].as_str().unwrap()
         ))
     );
     // Out of declared order.
@@ -337,4 +473,27 @@ fn adv_a_card_that_drops_reorders_or_miswires_a_profile_fails() {
         .unwrap()
         .remove("profiles");
     assert!(check_card_profiles(&card, &declared).is_err());
+}
+
+#[test]
+fn adv_a_card_that_misstates_its_skills_fails() {
+    let pristine = read_json(".well-known/agent-card.json");
+    // A skill dropped from the card.
+    let mut card = pristine.clone();
+    card["skills"].as_array_mut().unwrap().remove(1);
+    assert!(check_card_skills(&card).is_err());
+    // A tool renamed inside a skill's closing parenthetical.
+    let mut card = pristine.clone();
+    let description = card["skills"][0]["description"]
+        .as_str()
+        .unwrap()
+        .replace("meister_lane_check", "meister_lane_cheat");
+    card["skills"][0]["description"] = description.into();
+    assert!(check_card_skills(&card).is_err());
+    // A tool renamed in a profile entry's tools: the entry's
+    // delta no longer matches the skill that closes with it.
+    let mut card = pristine;
+    card["capabilities"]["extensions"][0]["params"]["profiles"][1]["tools"][0] =
+        "meister_renamed_tool".into();
+    assert!(check_card_skills(&card).is_err());
 }
