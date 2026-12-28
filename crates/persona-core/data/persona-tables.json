@@ -1,0 +1,591 @@
+{
+ "emotion_map": {
+  "✨": {
+   "expression": "sparkle",
+   "motion_group": "Happy"
+  },
+  "👀": {
+   "expression": "suspicious",
+   "motion_group": "Thinking"
+  },
+  "💕": {
+   "expression": "adoring",
+   "motion_group": "Happy"
+  },
+  "💪": {
+   "expression": "determined",
+   "motion_group": "Confident"
+  },
+  "🔥": {
+   "expression": "passionate",
+   "motion_group": "Excited"
+  },
+  "😂": {
+   "expression": "laughing",
+   "motion_group": "Happy"
+  },
+  "😅": {
+   "expression": "awkward",
+   "motion_group": "Nervous"
+  },
+  "😊": {
+   "expression": "happy",
+   "motion_group": "Happy"
+  },
+  "😎": {
+   "expression": "cool",
+   "motion_group": "Confident"
+  },
+  "😏": {
+   "expression": "smug",
+   "motion_group": "Confident"
+  },
+  "😢": {
+   "expression": "sad",
+   "motion_group": "Sad"
+  },
+  "😤": {
+   "expression": "frustrated",
+   "motion_group": "Angry"
+  },
+  "😲": {
+   "expression": "shocked",
+   "motion_group": "Surprised"
+  },
+  "😳": {
+   "expression": "embarrassed",
+   "motion_group": "Nervous"
+  },
+  "🙄": {
+   "expression": "dismissive",
+   "motion_group": "Annoyed"
+  },
+  "🤔": {
+   "expression": "thinking",
+   "motion_group": "Thinking"
+  },
+  "🤩": {
+   "expression": "excited_star",
+   "motion_group": "Excited"
+  }
+ },
+ "phoneme_poses": {
+  "A": {
+   "cheek_puff": 0.0,
+   "form": 0.4,
+   "funnel": 0.0,
+   "jaw_open": 0.3,
+   "mouth_x": 0.0,
+   "open_y": 0.3,
+   "press_lip": 0.8,
+   "pucker_widen": -0.7,
+   "shrug": 0.0
+  },
+  "I": {
+   "cheek_puff": 0.0,
+   "form": 0.3,
+   "funnel": 0.0,
+   "jaw_open": 0.4,
+   "mouth_x": 0.0,
+   "open_y": 0.4,
+   "press_lip": 0.8,
+   "pucker_widen": -0.6,
+   "shrug": 0.0
+  },
+  "O": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.8,
+   "jaw_open": 0.3,
+   "mouth_x": 0.0,
+   "open_y": 0.3,
+   "press_lip": 0.1,
+   "pucker_widen": 0.6,
+   "shrug": 0.0
+  },
+  "Q": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.7,
+   "jaw_open": 0.3,
+   "mouth_x": 0.0,
+   "open_y": 0.3,
+   "press_lip": 0.1,
+   "pucker_widen": 0.5,
+   "shrug": 0.0
+  },
+  "SIL": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.0,
+   "press_lip": 0.0,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "W": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.9,
+   "jaw_open": 0.3,
+   "mouth_x": 0.0,
+   "open_y": 0.3,
+   "press_lip": 0.0,
+   "pucker_widen": 0.8,
+   "shrug": 0.0
+  },
+  "Y": {
+   "cheek_puff": 0.0,
+   "form": 0.2,
+   "funnel": 0.0,
+   "jaw_open": 0.3,
+   "mouth_x": 0.0,
+   "open_y": 0.3,
+   "press_lip": 0.8,
+   "pucker_widen": -0.5,
+   "shrug": 0.0
+  },
+  "a": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.7,
+   "mouth_x": 0.0,
+   "open_y": 0.7,
+   "press_lip": 0.8,
+   "pucker_widen": -0.4,
+   "shrug": 0.0
+  },
+  "b": {
+   "cheek_puff": 0.6,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.0,
+   "press_lip": -1.0,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "d": {
+   "cheek_puff": 0.2,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.05,
+   "mouth_x": 0.0,
+   "open_y": 0.05,
+   "press_lip": 0.0,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "f": {
+   "cheek_puff": 0.0,
+   "form": -0.2,
+   "funnel": 0.0,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.05,
+   "press_lip": -0.2,
+   "pucker_widen": -0.1,
+   "shrug": 0.0
+  },
+  "h": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.2,
+   "mouth_x": 0.0,
+   "open_y": 0.2,
+   "press_lip": 0.5,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "i": {
+   "cheek_puff": 0.0,
+   "form": 0.7,
+   "funnel": 0.0,
+   "jaw_open": 0.1,
+   "mouth_x": 0.0,
+   "open_y": 0.1,
+   "press_lip": 0.9,
+   "pucker_widen": -0.9,
+   "shrug": 0.4
+  },
+  "j": {
+   "cheek_puff": 0.0,
+   "form": 0.6,
+   "funnel": 0.0,
+   "jaw_open": 0.1,
+   "mouth_x": 0.0,
+   "open_y": 0.1,
+   "press_lip": 0.8,
+   "pucker_widen": -0.8,
+   "shrug": 0.3
+  },
+  "k": {
+   "cheek_puff": 0.4,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.15,
+   "mouth_x": 0.0,
+   "open_y": 0.1,
+   "press_lip": 0.2,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "l": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.2,
+   "mouth_x": 0.0,
+   "open_y": 0.2,
+   "press_lip": 0.6,
+   "pucker_widen": -0.3,
+   "shrug": 0.0
+  },
+  "m": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.0,
+   "press_lip": -1.0,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "n": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.05,
+   "mouth_x": 0.0,
+   "open_y": 0.05,
+   "press_lip": 0.0,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "p": {
+   "cheek_puff": 0.8,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.0,
+   "press_lip": -1.0,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "s": {
+   "cheek_puff": 0.0,
+   "form": 0.3,
+   "funnel": 0.0,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.0,
+   "press_lip": 0.9,
+   "pucker_widen": -0.6,
+   "shrug": 0.0
+  },
+  "t": {
+   "cheek_puff": 0.3,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.05,
+   "mouth_x": 0.0,
+   "open_y": 0.05,
+   "press_lip": 0.0,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "u": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 1.0,
+   "jaw_open": 0.15,
+   "mouth_x": 0.0,
+   "open_y": 0.15,
+   "press_lip": -0.2,
+   "pucker_widen": 1.0,
+   "shrug": 0.0
+  },
+  "v": {
+   "cheek_puff": 0.0,
+   "form": -0.2,
+   "funnel": 0.0,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.05,
+   "press_lip": -0.1,
+   "pucker_widen": -0.1,
+   "shrug": 0.0
+  },
+  "w": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 1.0,
+   "jaw_open": 0.1,
+   "mouth_x": 0.0,
+   "open_y": 0.1,
+   "press_lip": -0.3,
+   "pucker_widen": 0.9,
+   "shrug": 0.0
+  },
+  "z": {
+   "cheek_puff": 0.0,
+   "form": 0.2,
+   "funnel": 0.0,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.0,
+   "press_lip": 0.8,
+   "pucker_widen": -0.5,
+   "shrug": 0.0
+  },
+  "æ": {
+   "cheek_puff": 0.0,
+   "form": 0.3,
+   "funnel": 0.0,
+   "jaw_open": 0.7,
+   "mouth_x": 0.0,
+   "open_y": 0.7,
+   "press_lip": 0.9,
+   "pucker_widen": -0.8,
+   "shrug": 0.0
+  },
+  "ð": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.05,
+   "press_lip": 0.1,
+   "pucker_widen": -0.2,
+   "shrug": 0.0
+  },
+  "ŋ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.2,
+   "mouth_x": 0.0,
+   "open_y": 0.15,
+   "press_lip": 0.4,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "ɑ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 1.0,
+   "mouth_x": 0.0,
+   "open_y": 0.9,
+   "press_lip": 0.8,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "ɒ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.2,
+   "jaw_open": 0.9,
+   "mouth_x": 0.0,
+   "open_y": 0.8,
+   "press_lip": 0.8,
+   "pucker_widen": 0.1,
+   "shrug": 0.0
+  },
+  "ɔ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.5,
+   "jaw_open": 0.7,
+   "mouth_x": 0.0,
+   "open_y": 0.6,
+   "press_lip": 0.7,
+   "pucker_widen": 0.3,
+   "shrug": 0.0
+  },
+  "ə": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.3,
+   "mouth_x": 0.0,
+   "open_y": 0.3,
+   "press_lip": 0.5,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "ɛ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.5,
+   "mouth_x": 0.0,
+   "open_y": 0.5,
+   "press_lip": 0.7,
+   "pucker_widen": -0.5,
+   "shrug": 0.0
+  },
+  "ɜ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.4,
+   "mouth_x": 0.0,
+   "open_y": 0.4,
+   "press_lip": 0.6,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "ɡ": {
+   "cheek_puff": 0.5,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.15,
+   "mouth_x": 0.0,
+   "open_y": 0.1,
+   "press_lip": 0.2,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "ɪ": {
+   "cheek_puff": 0.0,
+   "form": 0.2,
+   "funnel": 0.0,
+   "jaw_open": 0.2,
+   "mouth_x": 0.0,
+   "open_y": 0.2,
+   "press_lip": 0.8,
+   "pucker_widen": -0.6,
+   "shrug": 0.0
+  },
+  "ɹ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.4,
+   "jaw_open": 0.15,
+   "mouth_x": 0.0,
+   "open_y": 0.15,
+   "press_lip": 0.3,
+   "pucker_widen": 0.2,
+   "shrug": 0.0
+  },
+  "ɾ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.05,
+   "mouth_x": 0.0,
+   "open_y": 0.05,
+   "press_lip": 0.3,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "ʃ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.9,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.1,
+   "press_lip": 0.2,
+   "pucker_widen": 0.6,
+   "shrug": 0.0
+  },
+  "ʊ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.8,
+   "jaw_open": 0.2,
+   "mouth_x": 0.0,
+   "open_y": 0.2,
+   "press_lip": 0.1,
+   "pucker_widen": 0.7,
+   "shrug": 0.0
+  },
+  "ʌ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.6,
+   "mouth_x": 0.0,
+   "open_y": 0.6,
+   "press_lip": 0.7,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "ʒ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.8,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.1,
+   "press_lip": 0.2,
+   "pucker_widen": 0.5,
+   "shrug": 0.0
+  },
+  "ʤ": {
+   "cheek_puff": 0.3,
+   "form": 0.0,
+   "funnel": 0.8,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.1,
+   "press_lip": 0.2,
+   "pucker_widen": 0.5,
+   "shrug": 0.0
+  },
+  "ʧ": {
+   "cheek_puff": 0.4,
+   "form": 0.0,
+   "funnel": 0.9,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.1,
+   "press_lip": 0.2,
+   "pucker_widen": 0.6,
+   "shrug": 0.0
+  },
+  "θ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.0,
+   "mouth_x": 0.0,
+   "open_y": 0.05,
+   "press_lip": 0.2,
+   "pucker_widen": -0.3,
+   "shrug": 0.0
+  },
+  "ᵊ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.1,
+   "mouth_x": 0.0,
+   "open_y": 0.1,
+   "press_lip": 0.2,
+   "pucker_widen": 0.0,
+   "shrug": 0.0
+  },
+  "ᵻ": {
+   "cheek_puff": 0.0,
+   "form": 0.0,
+   "funnel": 0.0,
+   "jaw_open": 0.15,
+   "mouth_x": 0.0,
+   "open_y": 0.15,
+   "press_lip": 0.6,
+   "pucker_widen": -0.2,
+   "shrug": 0.0
+  }
+ }
+}

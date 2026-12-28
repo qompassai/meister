@@ -1,0 +1,95 @@
+{
+ "format": "persona-emotion/1",
+ "hold_seconds": 3.0,
+ "neutral": {
+  "expression": "neutral",
+  "motion_group": "Talking"
+ },
+ "tags": [
+  {
+   "tag": "✨",
+   "expression": "sparkle",
+   "motion_group": "Happy"
+  },
+  {
+   "tag": "👀",
+   "expression": "suspicious",
+   "motion_group": "Thinking"
+  },
+  {
+   "tag": "💕",
+   "expression": "adoring",
+   "motion_group": "Happy"
+  },
+  {
+   "tag": "💪",
+   "expression": "determined",
+   "motion_group": "Confident"
+  },
+  {
+   "tag": "🔥",
+   "expression": "passionate",
+   "motion_group": "Excited"
+  },
+  {
+   "tag": "😂",
+   "expression": "laughing",
+   "motion_group": "Happy"
+  },
+  {
+   "tag": "😅",
+   "expression": "awkward",
+   "motion_group": "Nervous"
+  },
+  {
+   "tag": "😊",
+   "expression": "happy",
+   "motion_group": "Happy"
+  },
+  {
+   "tag": "😎",
+   "expression": "cool",
+   "motion_group": "Confident"
+  },
+  {
+   "tag": "😏",
+   "expression": "smug",
+   "motion_group": "Confident"
+  },
+  {
+   "tag": "😢",
+   "expression": "sad",
+   "motion_group": "Sad"
+  },
+  {
+   "tag": "😤",
+   "expression": "frustrated",
+   "motion_group": "Angry"
+  },
+  {
+   "tag": "😲",
+   "expression": "shocked",
+   "motion_group": "Surprised"
+  },
+  {
+   "tag": "😳",
+   "expression": "embarrassed",
+   "motion_group": "Nervous"
+  },
+  {
+   "tag": "🙄",
+   "expression": "dismissive",
+   "motion_group": "Annoyed"
+  },
+  {
+   "tag": "🤔",
+   "expression": "thinking",
+   "motion_group": "Thinking"
+  },
+  {
+   "tag": "🤩",
+   "expression": "excited_star",
+   "motion_group": "Excited"
+  }
+ ]
+}

@@ -146,8 +146,8 @@ fn discover_and_list_serve_the_full_annotated_surface() {
     let tools = resps[1]["result"]["tools"].as_array().unwrap();
     assert_eq!(
         tools.len(),
-        52,
-        "the full surface (31 at Rung 0, 33 since Rung 3, 34 since M2, 35 since TIMING-01, 38 since the tables layer, 41 since the sprite-motion registration landing, 45 since the shotplan landing, 51 since the character-production landing, 52 since the OpenSeeFace source landing)"
+        54,
+        "the full surface (31 at Rung 0, 33 since Rung 3, 34 since M2, 35 since TIMING-01, 38 since the tables layer, 41 since the sprite-motion registration landing, 45 since the shotplan landing, 51 since the character-production landing, 52 since the OpenSeeFace source landing, 54 since the persona authoring landing)"
     );
     for tool in tools {
         let name = tool["name"].as_str().unwrap();
@@ -841,10 +841,12 @@ const TABLES_OWN: [&str; 3] = [
     "meister_tables_export",
     "meister_tables_validate",
 ];
-const NARRATIVE_OWN: [&str; 8] = [
+const NARRATIVE_OWN: [&str; 10] = [
     "meister_dialogue_author",
     "meister_dialogue_get",
     "meister_dialogue_import_ink",
+    "meister_persona_bake",
+    "meister_persona_define",
     "meister_playtest_generate",
     "meister_reaction_set",
     "meister_story_define",

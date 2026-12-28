@@ -290,6 +290,8 @@ pub const PROFILES: &[Profile] = &[
             tools: &[
                 "meister_dialogue_author",
                 "meister_dialogue_get",
+                "meister_persona_define",
+                "meister_persona_bake",
                 "meister_dialogue_import_ink",
                 "meister_reaction_set",
                 "meister_story_define",
@@ -566,7 +568,7 @@ pub fn check_declared_profiles() -> Result<(), ProfileError> {
     check_profiles(&tools, PROFILES)
 }
 
-/// The full catalog, in group order. Count: 51 tools (50 group
+/// The full catalog, in group order. Count: 54 tools (53 group
 /// tools + the live lane check). The >25 count carries its written
 /// reason in COMPLIANCE.md (Tiger Style MCP Rule 1).
 pub fn specs() -> Vec<ToolSpec> {
@@ -982,6 +984,57 @@ pub fn specs() -> Vec<ToolSpec> {
                 ],
             ),
             output: out_schema(&[("character_id", s()), ("emotion", s()), ("status", s())]),
+            annotations: write_ann(),
+        },
+        ToolSpec {
+            name: "meister_persona_define",
+            seam: false,
+            group: 4,
+            rung: 3,
+            record_carrying: true,
+            profiles: &[PROFILE_NARRATIVE],
+            description: "Define a persona-emotion/1 spec: the closed [EMOTION:...] tag table with its hold and neutral fallback, validated and stored under its canonical SHA-256.",
+            input: record_input(
+                &[
+                    ("project_id", s()),
+                    ("persona_id", s()),
+                    ("spec", free_obj()),
+                ],
+                &["project_id", "persona_id", "spec"],
+            ),
+            output: out_schema(&[
+                ("persona_id", s()),
+                ("sha256", s()),
+                ("tags", integer()),
+                ("valid", boolean()),
+            ]),
+            annotations: write_ann(),
+        },
+        ToolSpec {
+            name: "meister_persona_bake",
+            seam: false,
+            group: 4,
+            rung: 3,
+            record_carrying: true,
+            profiles: &[PROFILE_NARRATIVE],
+            description: "Bake one authored passage against a stored persona spec: timed phoneme tokens become estate-faceparams/1 mouth frames and its emotion tags become timed expression events, frozen as a persona-bake/1 record.",
+            input: record_input(
+                &[
+                    ("project_id", s()),
+                    ("persona_id", s()),
+                    ("bake_id", s()),
+                    ("text", s()),
+                    ("tokens", arr(free_obj())),
+                ],
+                &["project_id", "persona_id", "bake_id", "text", "tokens"],
+            ),
+            output: out_schema(&[
+                ("bake_id", s()),
+                ("persona_id", s()),
+                ("spec_sha256", s()),
+                ("frames", integer()),
+                ("events", integer()),
+            ]),
             annotations: write_ann(),
         },
         // ---- Group 5: Story, plot, and level making (Rung 3) ----
@@ -1810,7 +1863,7 @@ mod tests {
     #[test]
     fn catalog_is_complete_and_bounded() {
         let all = specs();
-        assert_eq!(all.len(), 52);
+        assert_eq!(all.len(), 54);
         // Every group 1..=10 carries at least two tools.
         for group in 1..=10u8 {
             let count = all.iter().filter(|s| s.group == group).count();
@@ -1820,7 +1873,7 @@ mod tests {
         let mut names: Vec<&str> = all.iter().map(|s| s.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 52);
+        assert_eq!(names.len(), 54);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
     }
 
@@ -1854,7 +1907,7 @@ mod tests {
     fn served_definitions_carry_the_seam_marker() {
         let full = profile_named(PROFILE_FULL).expect("the full profile");
         let defs = tool_definitions(full);
-        assert_eq!(defs.len(), 52);
+        assert_eq!(defs.len(), 54);
         for def in &defs {
             let spec = spec_named(&def.name).expect("a catalog spec");
             match (&def.meta, spec.seam) {
@@ -2013,12 +2066,12 @@ mod tests {
                 ("canon", 7),
                 ("systems", 19),
                 ("tables", 7),
-                ("narrative", 12),
+                ("narrative", 14),
                 ("assets", 11),
                 ("qa", 10),
                 ("release", 10),
-                ("niflheim-floor", 27),
-                ("full", 52)
+                ("niflheim-floor", 29),
+                ("full", 54)
             ]
         );
         // Core is four tools, all read-only.

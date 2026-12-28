@@ -101,6 +101,7 @@ const RECORD_DIRS: &[&str] = &[
     "handoffs",
     "tables",
     "sprites",
+    "persona",
 ];
 const MAX_SOURCE_BYTES: u64 = 33_554_432;
 
@@ -193,6 +194,7 @@ mod descent;
 mod emit;
 mod files;
 mod identity;
+mod persona;
 mod qa;
 mod stage;
 mod store_impl;

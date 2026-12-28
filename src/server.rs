@@ -186,6 +186,8 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
         "meister_tables_define" => store_result(store.define_tables(args)),
         "meister_tables_validate" => store_result(store.validate_tables(args)),
         "meister_tables_export" => store_result(store.export_tables(args)),
+        "meister_persona_define" => store_result(store.define_persona(args)),
+        "meister_persona_bake" => store_result(store.bake_persona(args)),
         "meister_dialogue_author" => store_result(store.author_dialogue(args)),
         "meister_dialogue_get" => store_result(store.get_dialogue(args)),
         "meister_dialogue_import_ink" => store_result(store.import_ink_dialogue(args)),
