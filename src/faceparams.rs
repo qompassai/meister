@@ -12,7 +12,8 @@
 //! C4-DESIGN amendment, and param-inject-1.md §4 Groups / §6):
 //!
 //! - Header line: `format: "estate-faceparams/1"`, the flat face
-//!   set in `params[]`, and the extended groups in
+//!   params the take declares in `params[]` (possibly none — a
+//!   groups-only take is valid), and the extended groups in
 //!   `groups: [{id, channels: [{id, min, max, default}]}]`.
 //! - One JSON object per frame: flat face values under `p`,
 //!   group values under `g: {group_id: {channel_id: value}}`
@@ -330,8 +331,12 @@ pub fn parse_take(text: &str) -> FaceResult<Take> {
             format!("faceparams_format: {:?}", header["format"]),
         ));
     }
-    // Flat face set: every id of record declared, no others,
-    // with the spec's own ranges.
+    // Flat face set: every declared id is checked against the
+    // spec of record (no unknown ids, no duplicates, the spec's
+    // own ranges). Completeness is NOT required (Owner ruling
+    // 2026-12-28): a take declares the params its producer
+    // emits — a groups-only take declares none (`params: []`) —
+    // matching the Python, torogao and lumen readers.
     let params = header["params"].as_array().ok_or_else(|| {
         FaceError::new(
             "faceparams_missing_params",
@@ -363,14 +368,6 @@ pub fn parse_take(text: &str) -> FaceResult<Take> {
             "face_param_spec_mismatch",
             format!("face_param_spec_mismatch: {id}"),
         )?;
-    }
-    for (id, ..) in &FACE_PARAMS {
-        if !seen_face.contains(id) {
-            return Err(FaceError::new(
-                "face_param_missing",
-                format!("face_param_missing: {id}"),
-            ));
-        }
     }
     // Groups: optional (a plain face-only take is valid), but a
     // declared group must be a group of record with exactly the
@@ -1043,6 +1040,58 @@ mod tests {
             }),
             "faceparams_format",
             "faceparams_format",
+        );
+    }
+
+    #[test]
+    fn a_groups_only_take_validates_and_compiles() {
+        // Owner ruling 2026-12-28: no completeness law over the
+        // flat face set. A groups-only take (`params: []`, frames
+        // carry no `p`) is the real Holistic producer shape.
+        let text = mutated(|l| {
+            l[0]["params"] = json!([]);
+            for frame in l.iter_mut().skip(1) {
+                frame.as_object_mut().unwrap().remove("p");
+            }
+        });
+        let take = parse_take(&text).unwrap();
+        assert_eq!(take.groups, ["pose", "hand_left", "hand_right"]);
+        let compiled = compile_take(&take, "groups-only");
+        // 132 pose + 63 + 63 group channels, no face channels.
+        assert_eq!(compiled.clip["channels"].as_array().unwrap().len(), 258);
+        // The planted gesture still rides the sidecar.
+        assert!(compiled.gestures.is_some());
+    }
+
+    #[test]
+    fn declared_face_params_are_still_spec_checked() {
+        // A partial declaration is valid: declared ids are
+        // checked, the full set is not required.
+        let text = mutated(|l| {
+            let keep = l[0]["params"].as_array().unwrap()[..3].to_vec();
+            l[0]["params"] = Value::Array(keep);
+        });
+        parse_take(&text).unwrap();
+        // A declared param whose ranges disagree with the spec
+        // still refuses by name.
+        refuses(
+            &mutated(|l| {
+                l[0]["params"] = json!([{
+                    "id": "ParamAngleX", "min": -30.0, "max": 31.0, "default": 0.0
+                }]);
+            }),
+            "face_param_spec_mismatch",
+            "face_param_spec_mismatch: ParamAngleX",
+        );
+        // An unknown declared id still refuses by name.
+        refuses(
+            &mutated(|l| {
+                l[0]["params"] = json!([{
+                    "id": "ParamCheekPuff", "min": 0.0, "max": 1.0, "default": 0.0
+                }]);
+            }),
+            "unknown_face_param",
+            "unknown_face_param: ParamCheekPuff",
         );
     }
 }
