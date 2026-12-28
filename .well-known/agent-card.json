@@ -8,7 +8,7 @@
           "generatedFrom": {
             "date": "2026-12-28",
             "generator": "gunsmith 0.16.0",
-            "sourceCommit": "6cf2481"
+            "sourceCommit": "f05c82c"
           },
           "implementation": "rmcp",
           "interface": "mcp",
@@ -157,20 +157,20 @@
                 "meister_asset_route",
                 "meister_avatar_transfer",
                 "meister_canon_check",
+                "meister_commentary_run",
                 "meister_lane_check",
                 "meister_osf_decode",
+                "meister_project_inspect",
+                "meister_project_list",
                 "meister_rig_auto_from_layers",
                 "meister_rig_describe",
                 "meister_rig_measure_layers",
                 "meister_rig_probe",
                 "meister_rig_render_poses",
                 "meister_rig_validate",
-                "meister_project_inspect",
-                "meister_project_list",
                 "meister_sprite_get",
                 "meister_sprite_register",
-                "meister_turn_replay",
-                "meister_commentary_run"
+                "meister_turn_replay"
               ]
             },
             {
@@ -288,6 +288,7 @@
                 "meister_cast_add",
                 "meister_cast_lock",
                 "meister_channel_list",
+                "meister_commentary_run",
                 "meister_content_summary",
                 "meister_defect_record",
                 "meister_dialogue_author",
@@ -299,12 +300,6 @@
                 "meister_osf_decode",
                 "meister_persona_bake",
                 "meister_persona_define",
-                "meister_rig_auto_from_layers",
-                "meister_rig_describe",
-                "meister_rig_measure_layers",
-                "meister_rig_probe",
-                "meister_rig_render_poses",
-                "meister_rig_validate",
                 "meister_playtest_define",
                 "meister_playtest_generate",
                 "meister_preflight_run",
@@ -321,6 +316,12 @@
                 "meister_reaction_set",
                 "meister_release_prepare",
                 "meister_replay_check",
+                "meister_rig_auto_from_layers",
+                "meister_rig_describe",
+                "meister_rig_measure_layers",
+                "meister_rig_probe",
+                "meister_rig_render_poses",
+                "meister_rig_validate",
                 "meister_scene_define",
                 "meister_scene_timing_get",
                 "meister_scene_validate",
@@ -336,7 +337,6 @@
                 "meister_tables_export",
                 "meister_tables_validate",
                 "meister_turn_replay",
-                "meister_commentary_run",
                 "meister_verdict_record"
               ]
             }
@@ -355,6 +355,7 @@
             "meister_cast_add",
             "meister_cast_lock",
             "meister_channel_list",
+            "meister_commentary_run",
             "meister_content_summary",
             "meister_defect_record",
             "meister_dialogue_author",
@@ -366,12 +367,6 @@
             "meister_osf_decode",
             "meister_persona_bake",
             "meister_persona_define",
-            "meister_rig_auto_from_layers",
-            "meister_rig_describe",
-            "meister_rig_measure_layers",
-            "meister_rig_probe",
-            "meister_rig_render_poses",
-            "meister_rig_validate",
             "meister_playtest_define",
             "meister_playtest_generate",
             "meister_preflight_run",
@@ -388,6 +383,12 @@
             "meister_reaction_set",
             "meister_release_prepare",
             "meister_replay_check",
+            "meister_rig_auto_from_layers",
+            "meister_rig_describe",
+            "meister_rig_measure_layers",
+            "meister_rig_probe",
+            "meister_rig_render_poses",
+            "meister_rig_validate",
             "meister_scene_define",
             "meister_scene_timing_get",
             "meister_scene_validate",
@@ -403,7 +404,6 @@
             "meister_tables_export",
             "meister_tables_validate",
             "meister_turn_replay",
-            "meister_commentary_run",
             "meister_verdict_record"
           ]
         },
@@ -469,7 +469,7 @@
       ]
     },
     {
-      "description": "Launch profile assets serves these tools beyond the launches before it (meister_asset_chain_get, meister_asset_intake, meister_asset_route, meister_avatar_transfer, meister_osf_decode, meister_rig_auto_from_layers, meister_rig_describe, meister_rig_measure_layers, meister_rig_probe, meister_rig_render_poses, meister_rig_validate, meister_sprite_get, meister_sprite_register, meister_turn_replay, meister_commentary_run).",
+      "description": "Launch profile assets serves these tools beyond the launches before it (meister_asset_chain_get, meister_asset_intake, meister_asset_route, meister_avatar_transfer, meister_commentary_run, meister_osf_decode, meister_rig_auto_from_layers, meister_rig_describe, meister_rig_measure_layers, meister_rig_probe, meister_rig_render_poses, meister_rig_validate, meister_sprite_get, meister_sprite_register, meister_turn_replay).",
       "id": "assets-pack",
       "name": "assets pack",
       "tags": [
