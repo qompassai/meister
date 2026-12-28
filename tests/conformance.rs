@@ -146,8 +146,8 @@ fn discover_and_list_serve_the_full_annotated_surface() {
     let tools = resps[1]["result"]["tools"].as_array().unwrap();
     assert_eq!(
         tools.len(),
-        54,
-        "the full surface (31 at Rung 0, 33 since Rung 3, 34 since M2, 35 since TIMING-01, 38 since the tables layer, 41 since the sprite-motion registration landing, 45 since the shotplan landing, 51 since the character-production landing, 52 since the OpenSeeFace source landing, 54 since the persona authoring landing)"
+        55,
+        "the full surface (31 at Rung 0, 33 since Rung 3, 34 since M2, 35 since TIMING-01, 38 since the tables layer, 41 since the sprite-motion registration landing, 45 since the shotplan landing, 51 since the character-production landing, 52 since the OpenSeeFace source landing, 54 since the persona authoring landing, 55 since the companion turn pipeline landing)"
     );
     for tool in tools {
         let name = tool["name"].as_str().unwrap();
@@ -853,12 +853,13 @@ const NARRATIVE_OWN: [&str; 10] = [
     "meister_verdict_record",
     "meister_emit",
 ];
-const ASSETS_OWN: [&str; 7] = [
+const ASSETS_OWN: [&str; 8] = [
     "meister_asset_chain_get",
     "meister_asset_intake",
     "meister_asset_route",
     "meister_avatar_transfer",
     "meister_osf_decode",
+    "meister_turn_replay",
     "meister_sprite_get",
     "meister_sprite_register",
 ];

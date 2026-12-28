@@ -53,6 +53,7 @@ use crate::osf;
 use crate::production;
 use crate::shotplan;
 use crate::store::{Store, StoreError};
+use crate::turn;
 
 fn text_result(value: &Value, is_error: bool) -> CallToolResult {
     let content = vec![ContentBlock::text(value.to_string())];
@@ -202,6 +203,13 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
         "meister_sprite_register" => store_result(store.sprite_register(args)),
         "meister_sprite_get" => store_result(store.sprite_get(args)),
         "meister_osf_decode" => match osf::decode_take(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        },
+        "meister_turn_replay" => match turn::replay_turn(args) {
             Ok(body) => text_result(&body, false),
             Err(message) => text_result(
                 &json!({"error": {"code": "document_invalid", "message": message}}),

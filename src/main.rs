@@ -41,6 +41,7 @@ mod shotplan;
 mod store;
 mod style_canon;
 mod teach;
+mod turn;
 
 use std::process::ExitCode;
 use std::sync::Arc;

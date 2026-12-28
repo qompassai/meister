@@ -312,6 +312,7 @@ pub const PROFILES: &[Profile] = &[
                 "meister_avatar_transfer",
                 "meister_osf_decode",
                 "meister_sprite_register",
+                "meister_turn_replay",
                 "meister_sprite_get",
             ],
         },
@@ -568,7 +569,7 @@ pub fn check_declared_profiles() -> Result<(), ProfileError> {
     check_profiles(&tools, PROFILES)
 }
 
-/// The full catalog, in group order. Count: 54 tools (53 group
+/// The full catalog, in group order. Count: 55 tools (54 group
 /// tools + the live lane check). The >25 count carries its written
 /// reason in COMPLIANCE.md (Tiger Style MCP Rule 1).
 pub fn specs() -> Vec<ToolSpec> {
@@ -1249,14 +1250,35 @@ pub fn specs() -> Vec<ToolSpec> {
             record_carrying: false,
             profiles: &[PROFILE_ASSETS],
             description: "Decode OpenSeeFace protocol frames (hex, 1785 bytes each) into an estate-faceparams/1 take: the 11 C4 face parameters per frame plus the raw features in aux. A pure transform over the bytes; success=0 frames hold the previous parameters.",
-            input: read_input(
-                &[("frames_hex", arr(s()))],
-                &["frames_hex"],
-            ),
+            input: read_input(&[("frames_hex", arr(s()))], &["frames_hex"]),
             output: out_schema(&[
                 ("stream", s()),
                 ("frames", integer()),
                 ("face_frames", integer()),
+            ]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_turn_replay",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Replay one authored companion turn (hearing, thinking, speaking stages in order) through one named avatar drive backend (live2d, vrm, or sprite) over a character core in estate-faceparams/1 shape: returns the recorded typed event stream and the speaking stage's frame. A pure transform; an out-of-order turn, an unknown backend, or a failing drive is refused by name.",
+            input: read_input(
+                &[
+                    ("backend", s()),
+                    ("character", free_obj()),
+                    ("events", arr(free_obj())),
+                ],
+                &["backend", "character", "events"],
+            ),
+            output: out_schema(&[
+                ("backend", s()),
+                ("frame", free_obj()),
+                ("events", arr(free_obj())),
+                ("dropped_subscribers", arr(s())),
             ]),
             annotations: read_ann(),
         },
@@ -1863,7 +1885,7 @@ mod tests {
     #[test]
     fn catalog_is_complete_and_bounded() {
         let all = specs();
-        assert_eq!(all.len(), 54);
+        assert_eq!(all.len(), 55);
         // Every group 1..=10 carries at least two tools.
         for group in 1..=10u8 {
             let count = all.iter().filter(|s| s.group == group).count();
@@ -1873,7 +1895,7 @@ mod tests {
         let mut names: Vec<&str> = all.iter().map(|s| s.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 54);
+        assert_eq!(names.len(), 55);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
     }
 
@@ -1907,7 +1929,7 @@ mod tests {
     fn served_definitions_carry_the_seam_marker() {
         let full = profile_named(PROFILE_FULL).expect("the full profile");
         let defs = tool_definitions(full);
-        assert_eq!(defs.len(), 54);
+        assert_eq!(defs.len(), 55);
         for def in &defs {
             let spec = spec_named(&def.name).expect("a catalog spec");
             match (&def.meta, spec.seam) {
@@ -2067,11 +2089,11 @@ mod tests {
                 ("systems", 19),
                 ("tables", 7),
                 ("narrative", 14),
-                ("assets", 11),
+                ("assets", 12),
                 ("qa", 10),
                 ("release", 10),
                 ("niflheim-floor", 29),
-                ("full", 54)
+                ("full", 55)
             ]
         );
         // Core is four tools, all read-only.
