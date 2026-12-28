@@ -24,8 +24,12 @@
 //! - Groups: `pose` (33 MediaPipe landmarks × _X/_Y/_Z/_V =
 //!   132 channels), `hand_left` / `hand_right` (21 × _X/_Y/_Z =
 //!   63 each). A channel id is the PascalCased landmark name +
-//!   `_` + axis; X/Y are 0..1, Z is −2..2, V is 0..1, every
-//!   default 0.0. The executable spec of record is the C4
+//!   `_` + axis. Hand channels are frame coordinates: X/Y are
+//!   0..1, Z is −2..2. Pose landmarks are an extrapolated body
+//!   estimate, not frame coordinates (cure 2026-12-28, from
+//!   real MediaPipe Holistic output): pose X is −1..3, Y is
+//!   −1..6, Z is −5..5, V is 0..1. Every default is 0.0. The
+//!   executable spec of record is the C4
 //!   package's `facetrack/groups.py` `GROUP_SPEC`; the tables
 //!   below are that spec in Rust form.
 //! - Gesture types are the MediaPipe Gesture Recognizer canned
@@ -189,30 +193,45 @@ fn pascal(snake: &str) -> String {
         .collect()
 }
 
-fn axis_range(axis: char) -> (f64, f64, f64) {
+/// Hand-group axis ranges: frame coordinates, so X/Y are
+/// 0..1 and Z is −2..2.
+fn hand_axis_range(axis: char) -> (f64, f64, f64) {
     match axis {
         'Z' => (-2.0, 2.0, 0.0),
-        _ => (0.0, 1.0, 0.0), // X, Y, V
+        _ => (0.0, 1.0, 0.0), // X, Y
+    }
+}
+
+/// Pose-group axis ranges (cure 2026-12-28): MediaPipe pose
+/// landmarks are an extrapolated body estimate, not frame
+/// coordinates — real output runs past the frame on every
+/// axis. X is −1..3, Y is −1..6, Z is −5..5, V stays 0..1.
+fn pose_axis_range(axis: char) -> (f64, f64, f64) {
+    match axis {
+        'X' => (-1.0, 3.0, 0.0),
+        'Y' => (-1.0, 6.0, 0.0),
+        'Z' => (-5.0, 5.0, 0.0),
+        _ => (0.0, 1.0, 0.0), // V
     }
 }
 
 /// The group spec of record, generated from the landmark
 /// tables: (group id, [(channel id, min, max, default)]).
 pub fn group_spec() -> Vec<(&'static str, Vec<(String, f64, f64, f64)>)> {
-    let build = |landmarks: &[&str], axes: &str| {
+    let build = |landmarks: &[&str], axes: &str, range: fn(char) -> (f64, f64, f64)| {
         let mut out = Vec::new();
         for lm in landmarks {
             for axis in axes.chars() {
-                let (min, max, default) = axis_range(axis);
+                let (min, max, default) = range(axis);
                 out.push((format!("{}_{axis}", pascal(lm)), min, max, default));
             }
         }
         out
     };
     vec![
-        ("pose", build(&POSE_LANDMARKS, "XYZV")),
-        ("hand_left", build(&HAND_LANDMARKS, "XYZ")),
-        ("hand_right", build(&HAND_LANDMARKS, "XYZ")),
+        ("pose", build(&POSE_LANDMARKS, "XYZV", pose_axis_range)),
+        ("hand_left", build(&HAND_LANDMARKS, "XYZ", hand_axis_range)),
+        ("hand_right", build(&HAND_LANDMARKS, "XYZ", hand_axis_range)),
     ]
 }
 
@@ -781,11 +800,20 @@ mod tests {
         assert_eq!(pose[0].0, "Nose_X");
         assert_eq!(pose[3].0, "Nose_V");
         assert_eq!(pose[44].0, "LeftShoulder_X"); // landmark 11 × 4 axes
-        assert_eq!((pose[44].1, pose[44].2, pose[44].3), (0.0, 1.0, 0.0));
+        // Pose envelope (cure 2026-12-28): X −1..3, Y −1..6,
+        // Z −5..5, V 0..1.
+        assert_eq!((pose[44].1, pose[44].2, pose[44].3), (-1.0, 3.0, 0.0));
+        let nose_y = pose.iter().find(|c| c.0 == "Nose_Y").unwrap();
+        assert_eq!((nose_y.1, nose_y.2), (-1.0, 6.0));
         let nose_z = pose.iter().find(|c| c.0 == "Nose_Z").unwrap();
-        assert_eq!((nose_z.1, nose_z.2), (-2.0, 2.0));
+        assert_eq!((nose_z.1, nose_z.2), (-5.0, 5.0));
+        let nose_v = pose.iter().find(|c| c.0 == "Nose_V").unwrap();
+        assert_eq!((nose_v.1, nose_v.2), (0.0, 1.0));
         let hand = &spec[1].1;
         assert_eq!(hand[0].0, "Wrist_X");
+        assert_eq!((hand[0].1, hand[0].2, hand[0].3), (0.0, 1.0, 0.0));
+        let wrist_z = hand.iter().find(|c| c.0 == "Wrist_Z").unwrap();
+        assert_eq!((wrist_z.1, wrist_z.2), (-2.0, 2.0));
         assert_eq!(hand.iter().last().unwrap().0, "PinkyTip_Z");
     }
 
@@ -943,13 +971,16 @@ mod tests {
             "unknown_group_channel",
             "unknown_group_channel: pose/Nose_W",
         );
-        // Out-of-range group channel (X is 0..1).
+        // Out-of-range group channel (pose Y is −1..6 under
+        // the cured envelope; 6.5 is past it — pose Nose_X =
+        // 1.5 is inside the cured X −1..3 and no longer
+        // refuses).
         refuses(
             &mutated(|l| {
-                l[1]["g"]["pose"]["Nose_X"] = json!(1.5);
+                l[1]["g"]["pose"]["Nose_Y"] = json!(6.5);
             }),
             "group_channel_out_of_range",
-            "group_channel_out_of_range: pose/Nose_X",
+            "group_channel_out_of_range: pose/Nose_Y",
         );
         // Out-of-range face param.
         refuses(
