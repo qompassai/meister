@@ -27,6 +27,7 @@
 mod app;
 mod avatar;
 mod catalog;
+mod commentary;
 mod config_file;
 mod faceparams;
 mod graph;

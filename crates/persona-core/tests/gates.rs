@@ -416,3 +416,125 @@ fn adv_bake_negative_timing_refuses() {
     let err = bake(&spec(), "ha", &tokens).unwrap_err();
     assert_eq!(err.code, "token_time");
 }
+
+// ---------- item 10: aituber crosswalk ----------
+
+use persona_core::{
+    AituberTag, NEUTRAL_STATE_TAG, aituber_text_to_emotion, emotion_text_to_aituber,
+    emotion_to_aituber, parse_aituber,
+};
+
+#[test]
+fn crosswalk_pairs_match_the_closed_set_rows() {
+    // Each paired emoji's (expression, motion_group) in the
+    // item-5 tables is the design of record's stated row.
+    let spec = spec();
+    let row = |tag: &str| {
+        let entry = spec.tags.iter().find(|t| t.tag == tag).unwrap();
+        (entry.expression.as_str(), entry.motion_group.as_str())
+    };
+    assert_eq!(row("😊"), ("happy", "Happy"));
+    assert_eq!(row("😢"), ("sad", "Sad"));
+    assert_eq!(row("😤"), ("frustrated", "Angry"));
+    assert_eq!(row("😲"), ("shocked", "Surprised"));
+    assert_eq!(row("😎"), ("cool", "Confident"));
+    assert_eq!(spec.neutral_expression, "neutral");
+    assert_eq!(spec.neutral_motion_group, "Talking");
+}
+
+#[test]
+fn crosswalk_round_trip_identity_on_aituber_six() {
+    for tag in [
+        AituberTag::Neutral,
+        AituberTag::Happy,
+        AituberTag::Sad,
+        AituberTag::Angry,
+        AituberTag::Relaxed,
+        AituberTag::Surprised,
+    ] {
+        let emotion = tag.emotion_tag().unwrap_or(NEUTRAL_STATE_TAG);
+        assert_eq!(emotion_to_aituber(emotion).unwrap(), tag);
+    }
+}
+
+#[test]
+fn crosswalk_round_trip_identity_on_paired_emotion_subset() {
+    for emoji in ["😊", "😢", "😤", "😎", "😲"] {
+        let back = emotion_to_aituber(emoji).unwrap().emotion_tag().unwrap();
+        assert_eq!(back, emoji);
+    }
+}
+
+#[test]
+fn crosswalk_text_round_trip_preserves_offsets() {
+    let text = "[neutral]Good morning![happy]Thank you for your hard work today!";
+    let emotion_side = aituber_text_to_emotion(text).unwrap();
+    assert_eq!(
+        emotion_side.clean_text,
+        "Good morning!Thank you for your hard work today!"
+    );
+    assert_eq!(emotion_side.markers.len(), 2);
+    assert_eq!(emotion_side.markers[0].tag, NEUTRAL_STATE_TAG);
+    assert_eq!(emotion_side.markers[0].offset, 0);
+    assert_eq!(emotion_side.markers[1].tag, "😊");
+    assert_eq!(emotion_side.markers[1].offset, 13);
+
+    let back = emotion_text_to_aituber(
+        "[EMOTION:neutral]Good morning![EMOTION:😊]Thank you for your hard work today!",
+    )
+    .unwrap();
+    assert_eq!(back.clean_text, emotion_side.clean_text);
+    assert_eq!(back.markers.len(), 2);
+    assert_eq!(back.markers[0].tag, AituberTag::Neutral);
+    assert_eq!(back.markers[0].offset, 0);
+    assert_eq!(back.markers[1].tag, AituberTag::Happy);
+    assert_eq!(back.markers[1].offset, 13);
+}
+
+#[test]
+fn crosswalk_aituber_parse_offsets_and_literal_brackets() {
+    let parsed = parse_aituber("hi [sad]there [Note] and [1] stay").unwrap();
+    assert_eq!(parsed.clean_text, "hi there [Note] and [1] stay");
+    assert_eq!(parsed.markers.len(), 1);
+    assert_eq!(parsed.markers[0].tag, AituberTag::Sad);
+    assert_eq!(parsed.markers[0].offset, 3);
+}
+
+// ---------- item 10 crosswalk: adversarial ----------
+
+#[test]
+fn crosswalk_no_counterpart_for_the_twelve_unpaired() {
+    let unpaired = [
+        "🤩", "😏", "💪", "😳", "🤔", "👀", "😅", "🙄", "💕", "😂", "🔥", "✨",
+    ];
+    assert_eq!(unpaired.len(), 12);
+    for emoji in unpaired {
+        let err = emotion_to_aituber(emoji).unwrap_err();
+        assert_eq!(err.code, "crosswalk_no_counterpart", "tag {emoji}");
+    }
+    // And at text level the refusal names itself, mid-text.
+    let err = emotion_text_to_aituber("great [EMOTION:🔥] play").unwrap_err();
+    assert_eq!(err.code, "crosswalk_no_counterpart");
+}
+
+#[test]
+fn crosswalk_unknown_tag_named_in_both_dialects() {
+    let err = emotion_to_aituber("🚀").unwrap_err();
+    assert_eq!(err.code, "crosswalk_unknown_tag");
+    let err = emotion_text_to_aituber("hm [EMOTION:🚀] ok").unwrap_err();
+    assert_eq!(err.code, "crosswalk_unknown_tag");
+    let err = parse_aituber("hm [bored] ok").unwrap_err();
+    assert_eq!(err.code, "crosswalk_unknown_tag");
+    let err = AituberTag::parse("Bored").unwrap_err();
+    assert_eq!(err.code, "crosswalk_unknown_tag");
+}
+
+#[test]
+fn crosswalk_malformed_aituber_text_refused_by_name() {
+    let err = parse_aituber("trailing [happy").unwrap_err();
+    assert_eq!(err.code, "aituber_unterminated");
+    // A bracketed non-tag tail is literal, not a refusal.
+    let parsed = parse_aituber("see [the appendix").unwrap();
+    assert_eq!(parsed.clean_text, "see [the appendix");
+    assert!(parsed.markers.is_empty());
+}

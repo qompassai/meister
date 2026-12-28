@@ -979,3 +979,238 @@ pub fn bake_document(spec: &PersonaSpec, bake: &Bake) -> Value {
         "events": events,
     })
 }
+
+// ----------------------------------------------------------------
+// C — the aituber-dialect emotion crosswalk (VTuber grill item 10)
+//
+// Mechanism-only clean-room: the aituber dialect's closed tag set
+// (neutral, happy, sad, angry, relaxed, surprised) and its pairs
+// against this crate's [EMOTION:…] closed set are re-derived from
+// the source's documented behaviour, as fixed in the item-10
+// shared design of record. No source code or content crosses in.
+// ----------------------------------------------------------------
+
+/// The marker tag that carries the protocol neutral state on the
+/// `[EMOTION:…]` side of a translation: the neutral state has no
+/// emoji in the closed set (it is the spec's `neutral` expression
+/// with the `Talking` motion group), so a translated marker names
+/// it directly instead of inventing a tag.
+pub const NEUTRAL_STATE_TAG: &str = "neutral";
+
+/// One tag of the aituber dialect's closed set.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AituberTag {
+    Neutral,
+    Happy,
+    Sad,
+    Angry,
+    Relaxed,
+    Surprised,
+}
+
+impl AituberTag {
+    /// The dialect spelling, e.g. `happy` for the `[happy]` tag.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            AituberTag::Neutral => "neutral",
+            AituberTag::Happy => "happy",
+            AituberTag::Sad => "sad",
+            AituberTag::Angry => "angry",
+            AituberTag::Relaxed => "relaxed",
+            AituberTag::Surprised => "surprised",
+        }
+    }
+
+    /// Parse one dialect spelling; anything outside the closed
+    /// set is the named refusal `crosswalk_unknown_tag`.
+    pub fn parse(spelling: &str) -> PersonaResult<AituberTag> {
+        match spelling {
+            "neutral" => Ok(AituberTag::Neutral),
+            "happy" => Ok(AituberTag::Happy),
+            "sad" => Ok(AituberTag::Sad),
+            "angry" => Ok(AituberTag::Angry),
+            "relaxed" => Ok(AituberTag::Relaxed),
+            "surprised" => Ok(AituberTag::Surprised),
+            other => Err(PersonaError::new(
+                "crosswalk_unknown_tag",
+                format!("{other:?} is not a tag of the aituber dialect's closed set"),
+            )),
+        }
+    }
+
+    /// The `[EMOTION:…]` counterpart: the paired emoji tag, or
+    /// `None` for `Neutral`, which maps to the protocol neutral
+    /// state (see [`NEUTRAL_STATE_TAG`]) rather than to a tag.
+    /// The pairs are the design of record's: happy/sad exact,
+    /// angry/surprised by motion group, relaxed the one affinity
+    /// pair (😎 cool / Confident, the closed set's only
+    /// low-arousal composed expression).
+    pub fn emotion_tag(&self) -> Option<&'static str> {
+        match self {
+            AituberTag::Neutral => None,
+            AituberTag::Happy => Some("😊"),
+            AituberTag::Sad => Some("😢"),
+            AituberTag::Angry => Some("😤"),
+            AituberTag::Relaxed => Some("😎"),
+            AituberTag::Surprised => Some("😲"),
+        }
+    }
+}
+
+/// The aituber counterpart of one `[EMOTION:…]` closed-set tag.
+/// A closed-set tag with no counterpart is the named refusal
+/// `crosswalk_no_counterpart` (the 12 unpaired tags); a tag
+/// outside the closed set is `crosswalk_unknown_tag`. The
+/// protocol neutral state ([`NEUTRAL_STATE_TAG`]) maps to
+/// [`AituberTag::Neutral`].
+pub fn emotion_to_aituber(tag: &str) -> PersonaResult<AituberTag> {
+    if tag == NEUTRAL_STATE_TAG {
+        return Ok(AituberTag::Neutral);
+    }
+    if !tables().emotions.contains_key(tag) {
+        return Err(PersonaError::new(
+            "crosswalk_unknown_tag",
+            format!("{tag:?} is not a tag of the [EMOTION:…] closed set"),
+        ));
+    }
+    match tag {
+        "😊" => Ok(AituberTag::Happy),
+        "😢" => Ok(AituberTag::Sad),
+        "😤" => Ok(AituberTag::Angry),
+        "😎" => Ok(AituberTag::Relaxed),
+        "😲" => Ok(AituberTag::Surprised),
+        other => Err(PersonaError::new(
+            "crosswalk_no_counterpart",
+            format!("{other:?} has no counterpart in the aituber dialect"),
+        )),
+    }
+}
+
+/// One marker of an aituber-dialect parse: the tag and its
+/// character offset in the cleaned text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AituberMarker {
+    pub tag: AituberTag,
+    pub offset: usize,
+}
+
+/// Aituber-dialect parse output: the cleaned text and the markers
+/// in order, at cleaned-text character offsets — the same
+/// extraction semantics as [`extract_emotions`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AituberExtraction {
+    pub clean_text: String,
+    pub markers: Vec<AituberMarker>,
+}
+
+/// Is `word` shaped like a dialect tag: one or more lowercase
+/// ASCII letters? Only tag-shaped bracketed tokens engage the
+/// dialect's rules; any other bracketed text is literal.
+fn tag_shaped(word: &str) -> bool {
+    !word.is_empty() && word.chars().all(|c| c.is_ascii_lowercase())
+}
+
+/// Parse aituber-dialect text to (clean text, markers at
+/// clean-text offsets). A bracketed tag-shaped token outside the
+/// closed set is the named refusal `crosswalk_unknown_tag`, never
+/// silently passed through; an unterminated tag-shaped opening is
+/// `aituber_unterminated`. Bracketed text that is not tag-shaped
+/// (`[Note]`, `[1]`) is literal text.
+pub fn parse_aituber(text: &str) -> PersonaResult<AituberExtraction> {
+    if text.chars().count() > MAX_TEXT_CHARS {
+        return Err(PersonaError::new(
+            "bound_exceeded",
+            format!("text is over the bound of {MAX_TEXT_CHARS} chars"),
+        ));
+    }
+    let mut clean = String::with_capacity(text.len());
+    let mut markers = Vec::new();
+    let mut rest = text;
+    while let Some(open) = rest.find('[') {
+        let (before, _) = rest.split_at(open);
+        let inner_start = open + 1;
+        match rest[inner_start..].find(']') {
+            Some(close_rel) => {
+                let word = &rest[inner_start..inner_start + close_rel];
+                if tag_shaped(word) {
+                    let tag = AituberTag::parse(word)?;
+                    clean.push_str(before);
+                    markers.push(AituberMarker {
+                        tag,
+                        offset: clean.chars().count(),
+                    });
+                    rest = &rest[inner_start + close_rel + 1..];
+                } else {
+                    // Literal bracket: keep the '[' and scan on.
+                    clean.push_str(before);
+                    clean.push('[');
+                    rest = &rest[inner_start..];
+                }
+            }
+            None => {
+                // No closing bracket anywhere: a tail that is
+                // exactly one tag-shaped word is an unterminated
+                // tag; anything else is literal text.
+                if tag_shaped(&rest[inner_start..]) {
+                    return Err(PersonaError::new(
+                        "aituber_unterminated",
+                        "an aituber tag has no closing ]",
+                    ));
+                }
+                clean.push_str(rest);
+                rest = "";
+            }
+        }
+    }
+    clean.push_str(rest);
+    Ok(AituberExtraction {
+        clean_text: clean,
+        markers,
+    })
+}
+
+/// Translate aituber-dialect text to the `[EMOTION:…]` side:
+/// clean text plus markers at the same clean-text offsets, each
+/// carrying its paired emoji tag — or [`NEUTRAL_STATE_TAG`] for a
+/// `[neutral]` marker, which is the protocol neutral state.
+pub fn aituber_text_to_emotion(text: &str) -> PersonaResult<Extraction> {
+    let parsed = parse_aituber(text)?;
+    let markers = parsed
+        .markers
+        .into_iter()
+        .map(|marker| Marker {
+            tag: marker
+                .tag
+                .emotion_tag()
+                .unwrap_or(NEUTRAL_STATE_TAG)
+                .to_string(),
+            offset: marker.offset,
+        })
+        .collect();
+    Ok(Extraction {
+        clean_text: parsed.clean_text,
+        markers,
+        empty_tags_skipped: 0,
+    })
+}
+
+/// Translate `[EMOTION:…]` text to the aituber side: clean text
+/// plus markers at the same clean-text offsets. Extraction is
+/// [`extract_emotions`] itself; each marker then crosses by
+/// [`emotion_to_aituber`], so an unpaired tag is
+/// `crosswalk_no_counterpart` and a tag outside the closed set is
+/// `crosswalk_unknown_tag`.
+pub fn emotion_text_to_aituber(text: &str) -> PersonaResult<AituberExtraction> {
+    let extracted = extract_emotions(text)?;
+    let mut markers = Vec::with_capacity(extracted.markers.len());
+    for marker in &extracted.markers {
+        markers.push(AituberMarker {
+            tag: emotion_to_aituber(&marker.tag)?,
+            offset: marker.offset,
+        });
+    }
+    Ok(AituberExtraction {
+        clean_text: extracted.clean_text,
+        markers,
+    })
+}

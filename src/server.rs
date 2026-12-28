@@ -47,6 +47,7 @@ use serde_json::{Value, json};
 
 use crate::app;
 use crate::avatar;
+use crate::commentary;
 use crate::catalog::{self, Profile, ToolSpec};
 use crate::lane::{self, GateOutcome};
 use crate::osf;
@@ -210,6 +211,13 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
                 true,
             ),
         },
+        "meister_commentary_run" => match commentary::run_commentary(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        },
         "meister_turn_replay" => match turn::replay_turn(args) {
             Ok(body) => text_result(&body, false),
             Err(message) => text_result(
@@ -223,7 +231,7 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
                 &json!({"error": {"code": "document_invalid", "message": message}}),
                 true,
             ),
-        }
+        },
         "meister_rig_describe" => match rig::describe(args) {
             Ok(body) => text_result(&body, false),
             Err(message) => text_result(
@@ -258,7 +266,7 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
                 &json!({"error": {"code": "document_invalid", "message": message}}),
                 true,
             ),
-        },
+        }
         "meister_avatar_transfer" => match avatar::transfer(args) {
             Ok(body) => text_result(&body, false),
             Err(message) => text_result(

@@ -319,6 +319,7 @@ pub const PROFILES: &[Profile] = &[
                 "meister_rig_probe",
                 "meister_sprite_register",
                 "meister_turn_replay",
+                "meister_commentary_run",
                 "meister_sprite_get",
             ],
         },
@@ -1290,6 +1291,33 @@ pub fn specs() -> Vec<ToolSpec> {
             annotations: read_ann(),
         },
         ToolSpec {
+            name: "meister_commentary_run",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Run one planted game-commentary session (VTuber grill item 10): opaque gameplay frames arrive at their at_ms, a planted vision commentator answers per frame id with commentary text or a named failure, and mode time advances on the given ticks; every interval the latest frame's commentary is queued at Normal in the bounded prioritised speak queue. Returns the drained utterances, the named vision-failure events, and the counts. A pure transform; a malformed document is refused by name.",
+            input: read_input(
+                &[
+                    ("interval_ms", integer()),
+                    ("queue_capacity", integer()),
+                    ("frames", arr(free_obj())),
+                    ("responses", free_obj()),
+                    ("ticks_ms", arr(integer())),
+                ],
+                &["interval_ms", "frames", "responses"],
+            ),
+            output: out_schema(&[
+                ("utterances", arr(free_obj())),
+                ("described", integer()),
+                ("vision_failures", integer()),
+                ("queue_drops", integer()),
+                ("events", arr(free_obj())),
+            ]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
             name: "meister_rig_validate",
             seam: false,
             group: 7,
@@ -2034,7 +2062,7 @@ mod tests {
     #[test]
     fn catalog_is_complete_and_bounded() {
         let all = specs();
-        assert_eq!(all.len(), 61);
+        assert_eq!(all.len(), 62);
         // Every group 1..=10 carries at least two tools.
         for group in 1..=10u8 {
             let count = all.iter().filter(|s| s.group == group).count();
@@ -2044,7 +2072,7 @@ mod tests {
         let mut names: Vec<&str> = all.iter().map(|s| s.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 61);
+        assert_eq!(names.len(), 62);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
     }
 
@@ -2078,7 +2106,7 @@ mod tests {
     fn served_definitions_carry_the_seam_marker() {
         let full = profile_named(PROFILE_FULL).expect("the full profile");
         let defs = tool_definitions(full);
-        assert_eq!(defs.len(), 61);
+        assert_eq!(defs.len(), 62);
         for def in &defs {
             let spec = spec_named(&def.name).expect("a catalog spec");
             match (&def.meta, spec.seam) {
@@ -2238,11 +2266,11 @@ mod tests {
                 ("systems", 19),
                 ("tables", 7),
                 ("narrative", 14),
-                ("assets", 18),
+                ("assets", 19),
                 ("qa", 10),
                 ("release", 10),
                 ("niflheim-floor", 29),
-                ("full", 61)
+                ("full", 62)
             ]
         );
         // Core is four tools, all read-only.
