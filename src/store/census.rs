@@ -596,6 +596,7 @@ pub(crate) const SYSTEM_KINDS: &[&str] = &[
     "minigame",
     "style_canon",
     "param_inject",
+    "faceparams_take",
 ];
 
 pub(super) const MAX_FLAGS: usize = 1_024;
@@ -646,6 +647,8 @@ pub(super) fn validate_system_spec(
             crate::style_canon::validate_canon(spec).map_err(|e| StoreError::new(e.code, e.message))
         }
         "param_inject" => super::emit::validate_param_inject_spec(spec),
+        "faceparams_take" => crate::faceparams::validate_take_spec(spec)
+            .map_err(|e| StoreError::new(e.code, e.message)),
         _ => Err(StoreError::invalid(format!("unknown system kind {kind}"))),
     }
 }

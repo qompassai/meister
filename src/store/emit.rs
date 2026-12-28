@@ -72,9 +72,10 @@ pub(super) fn record_hash(record: &Value) -> String {
 
 /// The emitters this build carries (EMT-01..03, M2, M1,
 /// G-L3, and the web kit fold of 2026-12-27).
-pub(crate) const EMITTERS: [&str; 8] = [
+pub(crate) const EMITTERS: [&str; 9] = [
     "bevy-rust-content/1",
     "bevy-shell/1",
+    "faceparams-clip/1",
     "ink-json/1",
     "lumen-lvn/1",
     "param-inject/1",

@@ -4660,3 +4660,62 @@ fn adv_pack_carrier_misuse_is_refused() {
     assert_eq!(tree(&root), before, "refusals are pre-mutation");
     let _ = fs::remove_dir_all(&root);
 }
+
+#[test]
+fn faceparams_take_define_freeze_emit_compiles_the_planted_clip() {
+    let (store, _root, emit_root) = emit_store("fp1");
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/faceparams/take-extended.jsonl");
+    let take_text = fs::read_to_string(&path).unwrap();
+    store
+        .define_system(&json!({"envelope": env_id("rec-take"),
+            "project_id": "first-light", "system_id": "take-planted",
+            "kind": "faceparams_take", "spec": {"take": take_text}}))
+        .unwrap();
+    store
+        .record_verdict(&verdict_args(
+            "pack-1",
+            "adopt",
+            json!([subject_now(&store, "first-light", "rec-take")]),
+        ))
+        .unwrap();
+    let body = store
+        .emit(&emit_args(
+            "faceparams-clip/1",
+            "take-out",
+            json!(["rec-take"]),
+        ))
+        .unwrap();
+    // Clip + gesture sidecar.
+    assert_eq!(body["file_count"], 2);
+    let clip: Value = serde_json::from_str(
+        &fs::read_to_string(emit_root.join("take-out/take-planted.clip.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(clip["format"], "torogao-motion-clip/2");
+    assert_eq!(clip["channels"].as_array().unwrap().len(), 269);
+    let sidecar: Value = serde_json::from_str(
+        &fs::read_to_string(emit_root.join("take-out/take-planted.gestures.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(sidecar["format"], "estate-faceparams-gestures/1");
+    assert_eq!(sidecar["events"].as_array().unwrap().len(), 1);
+    assert_eq!(sidecar["events"][0]["type"], "Thumb_Up");
+    let _ = fs::remove_dir_all(&_root);
+}
+
+#[test]
+fn adv_faceparams_take_define_refuses_an_unknown_group_by_name() {
+    let (store, _root, _emit_root) = emit_store("fp2");
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/faceparams/take-extended.jsonl");
+    let mut take_text = fs::read_to_string(&path).unwrap();
+    take_text = take_text.replacen("\"pose\"", "\"torso\"", 1);
+    let err = store
+        .define_system(&json!({"envelope": env_id("rec-take-bad"),
+            "project_id": "first-light", "system_id": "take-bad",
+            "kind": "faceparams_take", "spec": {"take": take_text}}))
+        .unwrap_err();
+    assert_eq!(err.code, "unknown_group_id");
+    let _ = fs::remove_dir_all(&_root);
+}

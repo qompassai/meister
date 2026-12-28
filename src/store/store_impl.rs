@@ -2178,6 +2178,7 @@ impl Store {
             }
             "ink-json/1" => return self.render_ink_json(project_id, records),
             "style-canon-clip/1" => return self.render_style_canon_clip(records),
+            "faceparams-clip/1" => return self.render_faceparams_clip(records),
             _ => {}
         }
         let mut modules: Vec<(String, String, String)> = records
@@ -2413,6 +2414,65 @@ channel = \"nightly-2026-10-30\"
                 ),
                 format!("{}\n", canonical_json(&clip)),
             ));
+        }
+        Ok(files)
+    }
+
+
+    /// The `faceparams-clip/1` emitter (VTuber grill item 3,
+    /// 2026-12-28): each subject must be a frozen
+    /// `faceparams_take` system record; its spec's take —
+    /// an estate-faceparams/1 extended take, validated at
+    /// define time by `crate::faceparams` — is compiled to a
+    /// `torogao-motion-clip/2` document. Gesture events ride a
+    /// `<system_id>.gestures.json` sidecar beside the clip
+    /// (motion-clip/2 has no event form; they are never faked
+    /// into a channel). One clip per take, ordered by
+    /// system_id. Any other subject kind refuses by name
+    /// (`subject_kind`).
+    pub(super) fn render_faceparams_clip(
+        &self,
+        records: &[(String, Value)],
+    ) -> StoreResult<Vec<(String, String)>> {
+        let mut subjects: Vec<&Value> = Vec::with_capacity(records.len());
+        for (_, record) in records {
+            if record["record_type"].as_str() != Some("meister_system")
+                || record["kind"].as_str() != Some(crate::faceparams::SYSTEM_KIND)
+            {
+                return Err(StoreError::new(
+                    "subject_kind",
+                    format!(
+                        "emitter {} takes faceparams_take system records only; subject {} is {}",
+                        crate::faceparams::EMITTER,
+                        record["envelope"]["record_id"].as_str().unwrap_or("?"),
+                        record["kind"].as_str().unwrap_or("?"),
+                    ),
+                ));
+            }
+            subjects.push(record);
+        }
+        subjects.sort_by(|a, b| {
+            a["system_id"]
+                .as_str()
+                .unwrap_or("")
+                .cmp(b["system_id"].as_str().unwrap_or(""))
+        });
+        let mut files = Vec::new();
+        for record in subjects {
+            let system_id = record["system_id"].as_str().unwrap_or("take");
+            let take = crate::faceparams::parse_take(record["spec"]["take"].as_str().unwrap_or(""))
+                .map_err(|e| StoreError::new(e.code, e.message))?;
+            let compiled = crate::faceparams::compile_take(&take, system_id);
+            files.push((
+                format!("{system_id}.clip.json"),
+                format!("{}\n", canonical_json(&compiled.clip)),
+            ));
+            if let Some(sidecar) = &compiled.gestures {
+                files.push((
+                    format!("{system_id}.gestures.json"),
+                    format!("{}\n", canonical_json(sidecar)),
+                ));
+            }
         }
         Ok(files)
     }
