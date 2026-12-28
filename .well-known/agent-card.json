@@ -156,6 +156,7 @@
                 "meister_avatar_transfer",
                 "meister_canon_check",
                 "meister_lane_check",
+                "meister_osf_decode",
                 "meister_project_inspect",
                 "meister_project_list",
                 "meister_sprite_get",
@@ -283,6 +284,7 @@
                 "meister_emit",
                 "meister_lane_check",
                 "meister_level_compose",
+                "meister_osf_decode",
                 "meister_playtest_define",
                 "meister_playtest_generate",
                 "meister_preflight_run",
@@ -339,6 +341,7 @@
             "meister_emit",
             "meister_lane_check",
             "meister_level_compose",
+            "meister_osf_decode",
             "meister_playtest_define",
             "meister_playtest_generate",
             "meister_preflight_run",
@@ -385,7 +388,7 @@
   "defaultOutputModes": [
     "application/json"
   ],
-  "description": "Qompass SFW game maker MCP: authoring and project state for SFW games, with a live lane gate. Serving is profile-scoped: the default launch serves 4 tools; the other declared launches (canon, systems, tables, narrative, assets, qa, release, niflheim-floor, full) serve their own profile surfaces; together the declared profiles cover the complete 51-tool catalog. Every launch profile is declared under params.profiles with its own invocation (command, args, and environment where the launch is env-selected) and tool set; verification re-fetches every declared launch under its own invocation and diffs each declared set against that launch's live surface. Each skill below declares one profile group's tools.",
+  "description": "Qompass SFW game maker MCP: authoring and project state for SFW games, with a live lane gate. Serving is profile-scoped: the default launch serves 4 tools; the other declared launches (canon, systems, tables, narrative, assets, qa, release, niflheim-floor, full) serve their own profile surfaces; together the declared profiles cover the complete 52-tool catalog. Every launch profile is declared under params.profiles with its own invocation (command, args, and environment where the launch is env-selected) and tool set; verification re-fetches every declared launch under its own invocation and diffs each declared set against that launch's live surface. Each skill below declares one profile group's tools.",
   "documentationUrl": "https://github.com/qompassai/meister",
   "name": "Meister",
   "provider": {
@@ -434,7 +437,7 @@
       ]
     },
     {
-      "description": "Launch profile assets serves these tools beyond the launches before it (meister_asset_chain_get, meister_asset_intake, meister_asset_route, meister_avatar_transfer, meister_sprite_get, meister_sprite_register).",
+      "description": "Launch profile assets serves these tools beyond the launches before it (meister_asset_chain_get, meister_asset_intake, meister_asset_route, meister_avatar_transfer, meister_osf_decode, meister_sprite_get, meister_sprite_register).",
       "id": "assets-pack",
       "name": "assets pack",
       "tags": [

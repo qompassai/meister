@@ -49,6 +49,7 @@ use crate::app;
 use crate::avatar;
 use crate::catalog::{self, Profile, ToolSpec};
 use crate::lane::{self, GateOutcome};
+use crate::osf;
 use crate::production;
 use crate::shotplan;
 use crate::store::{Store, StoreError};
@@ -198,6 +199,13 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
         "meister_asset_route" => store_result(store.asset_route(args)),
         "meister_sprite_register" => store_result(store.sprite_register(args)),
         "meister_sprite_get" => store_result(store.sprite_get(args)),
+        "meister_osf_decode" => match osf::decode_take(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        },
         "meister_avatar_transfer" => match avatar::transfer(args) {
             Ok(body) => text_result(&body, false),
             Err(message) => text_result(
