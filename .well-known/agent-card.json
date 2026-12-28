@@ -8,7 +8,7 @@
           "generatedFrom": {
             "date": "2026-12-28",
             "generator": "gunsmith 0.16.0",
-            "sourceCommit": "0c97d7c"
+            "sourceCommit": "6cf2481"
           },
           "implementation": "rmcp",
           "interface": "mcp",
@@ -350,6 +350,8 @@
             "meister_lane_check",
             "meister_level_compose",
             "meister_osf_decode",
+            "meister_persona_bake",
+            "meister_persona_define",
             "meister_playtest_define",
             "meister_playtest_generate",
             "meister_preflight_run",
