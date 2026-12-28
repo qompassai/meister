@@ -14,9 +14,9 @@
         "packages": "cargo package entry added at 0.6.0 publication: identifier `meister` on crates.io, stdio transport."
       },
       "ai.qompass/meister/generated-from": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "generator": "gunsmith 0.16.0",
-        "sourceCommit": "fc15bc5"
+        "sourceCommit": "0c97d7c"
       }
     }
   },
