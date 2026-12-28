@@ -767,7 +767,7 @@ pub fn specs() -> Vec<ToolSpec> {
             rung: 2,
             record_carrying: true,
             profiles: &[PROFILE_SYSTEMS],
-            description: "Define a game-systems record: schedule, flags, progression DAG, economy, state machine, minigame, or a style-canon/1 document (kind style_canon; the spec is the canon, validated fail-closed under the SC1 loader law, freeze included), as a validated bounded record. Kind pack carries a record of pack_kind, a kind the project's selected genre packs declare.",
+            description: "Define a game-systems record: schedule, flags, progression DAG, economy, state machine, minigame, a style-canon/1 document (kind style_canon; the spec is the canon, validated fail-closed under the SC1 loader law, freeze included), or a param-inject/1 drive profile (kind param_inject; capabilities, custom parameters and seed injections, validated with the spec's named refusals), as a validated bounded record. Kind pack carries a record of pack_kind, a kind the project's selected genre packs declare.",
             input: record_input(
                 &[
                     ("project_id", s()),
@@ -782,6 +782,7 @@ pub fn specs() -> Vec<ToolSpec> {
                             "state_machine",
                             "minigame",
                             "style_canon",
+                            "param_inject",
                             "pack",
                         ]),
                     ),

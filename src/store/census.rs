@@ -580,7 +580,8 @@ pub(super) fn census_references(
     (references, duplicate_ids)
 }
 
-/// The seven system kinds (SYS-02..07 plus style-canon/1). The
+/// The system kinds (SYS-02..07 plus style-canon/1 and, from
+/// 2026-12-28, param_inject — the param-inject/1 drive profile). The
 /// catalog's `meister_system_define` kind enum is these plus
 /// `pack::PACK_SYSTEM_KIND` (RPG-01), the carrier for pack
 /// records. `style_canon` (M1, 2026-12-01) carries a
@@ -594,6 +595,7 @@ pub(crate) const SYSTEM_KINDS: &[&str] = &[
     "state_machine",
     "minigame",
     "style_canon",
+    "param_inject",
 ];
 
 pub(super) const MAX_FLAGS: usize = 1_024;
@@ -643,6 +645,7 @@ pub(super) fn validate_system_spec(
         "style_canon" => {
             crate::style_canon::validate_canon(spec).map_err(|e| StoreError::new(e.code, e.message))
         }
+        "param_inject" => super::emit::validate_param_inject_spec(spec),
         _ => Err(StoreError::invalid(format!("unknown system kind {kind}"))),
     }
 }

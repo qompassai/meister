@@ -72,11 +72,12 @@ pub(super) fn record_hash(record: &Value) -> String {
 
 /// The emitters this build carries (EMT-01..03, M2, M1,
 /// G-L3, and the web kit fold of 2026-12-27).
-pub(crate) const EMITTERS: [&str; 7] = [
+pub(crate) const EMITTERS: [&str; 8] = [
     "bevy-rust-content/1",
     "bevy-shell/1",
     "ink-json/1",
     "lumen-lvn/1",
+    "param-inject/1",
     "renpy-vn/1",
     "style-canon-clip/1",
     "web-bundle/1",
@@ -801,4 +802,298 @@ pub(super) fn genesis_block(args: &Value, project_id: &str) -> StoreResult<Value
         block["ruling_refs"] = refs.clone();
     }
     Ok(block)
+}
+
+// ---------- param-inject/1 (VTuber grill item 1, 2026-12-28) ----------
+//
+// Meister does not drive a model live; it authors the drive
+// profile a produced game ships. A `param_inject` system record
+// carries one plugin's spec {capabilities?, custom_parameters?,
+// injections?}; the `param-inject/1` emitter validates the
+// combined profile against the estate param-inject/1 spec and
+// emits it as one `param-inject.json`. Refusals carry the
+// spec's own errorIDs as store codes.
+
+/// The `estate-faceparams/1` built-ins, fixed: (id, min, max, default).
+pub(super) const BUILTIN_PARAMETERS: [(&str, f64, f64, f64); 11] = [
+    ("ParamAngleX", -30.0, 30.0, 0.0),
+    ("ParamAngleY", -30.0, 30.0, 0.0),
+    ("ParamAngleZ", -30.0, 30.0, 0.0),
+    ("ParamEyeLOpen", 0.0, 1.0, 1.0),
+    ("ParamEyeROpen", 0.0, 1.0, 1.0),
+    ("ParamEyeBallX", -1.0, 1.0, 0.0),
+    ("ParamEyeBallY", -1.0, 1.0, 0.0),
+    ("ParamBrowLY", -1.0, 1.0, 0.0),
+    ("ParamBrowRY", -1.0, 1.0, 0.0),
+    ("ParamMouthOpenY", 0.0, 1.0, 0.0),
+    ("ParamMouthForm", -1.0, 1.0, 0.0),
+];
+
+pub(super) const PARAM_INJECT_WATCHDOG_MS: u64 = 1000;
+pub(super) const PARAM_INJECT_GLOBAL_CAP: usize = 300;
+pub(super) const PARAM_INJECT_PER_PLUGIN_CAP: usize = 100;
+pub(super) const PARAM_INJECT_CAPABILITIES: [&str; 3] =
+    ["create_parameters", "inject_parameters", "subscribe_events"];
+
+fn pi_invalid(message: impl Into<String>) -> StoreError {
+    StoreError::new("parameter_invalid", message)
+}
+
+fn pi_number(value: Option<&Value>, what: &str) -> StoreResult<f64> {
+    value
+        .and_then(Value::as_f64)
+        .filter(|n| n.is_finite())
+        .ok_or_else(|| pi_invalid(format!("{what} must be a finite number")))
+}
+
+/// One spec's custom parameters, validated and returned as authored.
+pub(super) fn pi_custom_parameters(spec: &Value) -> StoreResult<Vec<Value>> {
+    let Some(list) = spec.get("custom_parameters") else {
+        return Ok(Vec::new());
+    };
+    let list = list
+        .as_array()
+        .ok_or_else(|| pi_invalid("custom_parameters must be an array"))?;
+    if list.len() > PARAM_INJECT_PER_PLUGIN_CAP {
+        return Err(StoreError::new(
+            "parameter_cap_exceeded",
+            format!(
+                "{} custom parameters exceeds the per-plugin cap of {PARAM_INJECT_PER_PLUGIN_CAP}",
+                list.len()
+            ),
+        ));
+    }
+    let mut seen: BTreeSet<String> = BUILTIN_PARAMETERS.iter().map(|p| p.0.to_string()).collect();
+    for entry in list {
+        let name = entry["parameterName"]
+            .as_str()
+            .ok_or_else(|| pi_invalid("a custom parameter needs a parameterName string"))?;
+        let valid_name = !name.is_empty()
+            && name.len() <= 64
+            && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+        if !valid_name {
+            return Err(pi_invalid(format!(
+                "parameter name {name:?} must match [A-Za-z0-9_]{{1,64}}"
+            )));
+        }
+        if !entry["explanation"].is_string() {
+            return Err(pi_invalid(format!(
+                "parameter {name} needs an explanation string"
+            )));
+        }
+        if !seen.insert(name.to_string()) {
+            return Err(StoreError::new(
+                "parameter_exists",
+                format!(
+                    "parameter {name} collides with a built-in or an existing custom parameter"
+                ),
+            ));
+        }
+        let min = pi_number(entry.get("min"), &format!("parameter {name} min"))?;
+        let max = pi_number(entry.get("max"), &format!("parameter {name} max"))?;
+        let default = pi_number(
+            entry.get("defaultValue"),
+            &format!("parameter {name} defaultValue"),
+        )?;
+        if min >= max || default < min || default > max {
+            return Err(pi_invalid(format!(
+                "parameter {name} needs min < max with defaultValue inside the range"
+            )));
+        }
+    }
+    Ok(list.clone())
+}
+
+/// One spec's capability set (default: inject only), sorted.
+pub(super) fn pi_capabilities(spec: &Value) -> StoreResult<Vec<String>> {
+    let Some(list) = spec.get("capabilities") else {
+        return Ok(vec!["inject_parameters".to_string()]);
+    };
+    let list = list
+        .as_array()
+        .ok_or_else(|| pi_invalid("capabilities must be an array"))?;
+    let mut out: BTreeSet<String> = BTreeSet::new();
+    for entry in list {
+        let cap = entry
+            .as_str()
+            .ok_or_else(|| pi_invalid("capabilities must be strings"))?;
+        if !PARAM_INJECT_CAPABILITIES.contains(&cap) {
+            return Err(pi_invalid(format!("unknown capability {cap}")));
+        }
+        out.insert(cap.to_string());
+    }
+    Ok(out.into_iter().collect())
+}
+
+/// One spec's seed injections, normalized (weight defaulted to
+/// 1.0), validated against the known parameter ids.
+pub(super) fn pi_injections(spec: &Value, known: &BTreeSet<String>) -> StoreResult<Vec<Value>> {
+    let Some(list) = spec.get("injections") else {
+        return Ok(Vec::new());
+    };
+    let list = list
+        .as_array()
+        .ok_or_else(|| pi_invalid("injections must be an array"))?;
+    let mut out = Vec::new();
+    for entry in list {
+        let mode = entry["mode"].as_str().unwrap_or("set");
+        if !["set", "add"].contains(&mode) {
+            return Err(pi_invalid(format!(
+                "injection mode {mode:?} must be set or add"
+            )));
+        }
+        let face_found = entry.get("faceFound").cloned().unwrap_or(json!(false));
+        if !face_found.is_boolean() {
+            return Err(pi_invalid("injection faceFound must be a boolean"));
+        }
+        let values = entry["values"]
+            .as_array()
+            .ok_or_else(|| pi_invalid("an injection needs a values array"))?;
+        let mut norm_values = Vec::new();
+        for value in values {
+            let id = value["id"]
+                .as_str()
+                .ok_or_else(|| pi_invalid("an injection value needs an id string"))?;
+            if !known.contains(id) {
+                return Err(StoreError::new(
+                    "parameter_unknown",
+                    format!("injection names unknown parameter {id}"),
+                ));
+            }
+            pi_number(value.get("value"), &format!("injection value for {id}"))?;
+            let weight = match value.get("weight") {
+                None => 1.0,
+                Some(w) => {
+                    let w = pi_number(Some(w), &format!("injection weight for {id}"))?;
+                    if !(0.0..=1.0).contains(&w) {
+                        return Err(StoreError::new(
+                            "weight_out_of_range",
+                            format!("injection weight {w} for {id} is outside 0..=1"),
+                        ));
+                    }
+                    w
+                }
+            };
+            norm_values.push(json!({"id": id, "value": value["value"], "weight": weight}));
+        }
+        out.push(json!({"faceFound": face_found, "mode": mode, "values": norm_values}));
+    }
+    Ok(out)
+}
+
+/// Validate one `param_inject` system spec on its own (define time).
+pub(super) fn validate_param_inject_spec(spec: &Value) -> StoreResult<()> {
+    let customs = pi_custom_parameters(spec)?;
+    pi_capabilities(spec)?;
+    let mut known: BTreeSet<String> = BUILTIN_PARAMETERS.iter().map(|p| p.0.to_string()).collect();
+    for entry in &customs {
+        known.insert(
+            entry["parameterName"]
+                .as_str()
+                .unwrap_or_default()
+                .to_string(),
+        );
+    }
+    pi_injections(spec, &known)?;
+    Ok(())
+}
+
+/// Build the emitted drive profile from frozen `param_inject`
+/// system records: combined registry, cross-record collisions,
+/// the global cap, and injections against the combined registry.
+pub(super) fn param_inject_profile(
+    records: &[(String, Value)],
+    set_hash: &str,
+) -> StoreResult<Value> {
+    let mut subjects: Vec<&Value> = Vec::new();
+    for (_, record) in records {
+        if record["record_type"].as_str() != Some("meister_system")
+            || record["kind"].as_str() != Some("param_inject")
+        {
+            return Err(StoreError::new(
+                "subject_kind",
+                format!(
+                    "emitter param-inject/1 takes param_inject system records only; subject {} is {}",
+                    record["envelope"]["record_id"].as_str().unwrap_or("?"),
+                    record["kind"].as_str().unwrap_or("?"),
+                ),
+            ));
+        }
+        subjects.push(record);
+    }
+    subjects.sort_by(|a, b| {
+        a["system_id"]
+            .as_str()
+            .unwrap_or("")
+            .cmp(b["system_id"].as_str().unwrap_or(""))
+    });
+
+    let mut parameters: Vec<Value> = BUILTIN_PARAMETERS
+        .iter()
+        .map(|(id, min, max, default)| {
+            json!({"id": id, "min": min, "max": max, "defaultValue": default, "builtin": true})
+        })
+        .collect();
+    let mut known: BTreeSet<String> = BUILTIN_PARAMETERS.iter().map(|p| p.0.to_string()).collect();
+    let mut capabilities: BTreeSet<String> = BTreeSet::new();
+    let mut specs: Vec<&Value> = Vec::new();
+    let mut custom_total = 0usize;
+    for record in &subjects {
+        let spec = &record["spec"];
+        let customs = pi_custom_parameters(spec)?;
+        custom_total += customs.len();
+        if custom_total > PARAM_INJECT_GLOBAL_CAP {
+            return Err(StoreError::new(
+                "parameter_cap_exceeded",
+                format!(
+                    "{custom_total} custom parameters exceeds the global cap of {PARAM_INJECT_GLOBAL_CAP}"
+                ),
+            ));
+        }
+        for entry in &customs {
+            let name = entry["parameterName"].as_str().unwrap_or_default();
+            if !known.insert(name.to_string()) {
+                return Err(StoreError::new(
+                    "parameter_exists",
+                    format!("parameter {name} is defined by more than one subject"),
+                ));
+            }
+            parameters.push(json!({
+                "id": name,
+                "explanation": entry["explanation"],
+                "min": entry["min"],
+                "max": entry["max"],
+                "defaultValue": entry["defaultValue"],
+                "builtin": false,
+                "plugin": record["system_id"].as_str().unwrap_or(""),
+            }));
+        }
+        capabilities.extend(pi_capabilities(spec)?);
+        specs.push(spec);
+    }
+    let mut injections = Vec::new();
+    for spec in &specs {
+        injections.extend(pi_injections(spec, &known)?);
+    }
+
+    Ok(json!({
+        "format": "param-inject/1",
+        "apiName": "EstateParamInject",
+        "apiVersion": "1.0",
+        "subject_set_hash": set_hash,
+        "transport": {"protocol": "websocket-json", "host": "localhost", "default_port": 8001},
+        "auth": {"token": "consent-token", "token_min_bits": 128,
+                 "refusals": ["not_authenticated", "auth_token_invalid", "permission_denied"]},
+        "message_types": ["AuthenticationTokenRequest", "AuthenticationRequest",
+            "RevokeAuthenticationRequest", "CreateParameterRequest", "DeleteParameterRequest",
+            "ParameterListRequest", "InjectParameterDataRequest", "SubscribeEventsRequest"],
+        "capabilities": capabilities.into_iter().collect::<Vec<_>>(),
+        "parameters": parameters,
+        "custom_parameter_caps": {"global": PARAM_INJECT_GLOBAL_CAP, "per_plugin": PARAM_INJECT_PER_PLUGIN_CAP},
+        "injection": {"modes": ["set", "add"], "watchdog_ms": PARAM_INJECT_WATCHDOG_MS,
+            "weight_min": 0, "weight_max": 1, "weight_default": 1,
+            "value_clamping": "parameter_range", "unknown_parameter_refusal": "parameter_unknown",
+            "set_beats_add": true, "resolved_format": "estate-faceparams/1"},
+        "injections": injections,
+    }))
 }

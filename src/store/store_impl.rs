@@ -7,8 +7,8 @@ use super::descent::{validate_chamber_scenes, validate_descent_layout, validate_
 use super::emit::{
     ASSET_KINDS, CHAIN_FIELDS, EMITTERS, GENESIS_KEYS, WEB_VN_PRESENTER, chain_field_present,
     chain_has_custody_node, content_module, dialogue_nodes, genesis_block, lvn_escape_string,
-    lvn_literal, record_hash, render_lvn_line, render_renpy_line, rpy_escape_string, rpy_ident,
-    rpy_literal, story_nodes,
+    lvn_literal, param_inject_profile, record_hash, render_lvn_line, render_renpy_line,
+    rpy_escape_string, rpy_ident, rpy_literal, story_nodes,
 };
 use super::files::{read_json_file, write_json_atomic};
 use super::identity::{validate_identity, validate_lock};
@@ -2169,6 +2169,13 @@ impl Store {
             "renpy-vn/1" => return self.render_renpy(project_id, records, set_hash),
             "lumen-lvn/1" => return self.render_lumen_lvn(project_id, records, set_hash),
             "web-bundle/1" => return self.render_web_bundle(project_id, records, set_hash),
+            "param-inject/1" => {
+                let profile = param_inject_profile(records, set_hash)?;
+                return Ok(vec![(
+                    "param-inject.json".to_string(),
+                    format!("{}\n", canonical_json(&profile)),
+                )]);
+            }
             "ink-json/1" => return self.render_ink_json(project_id, records),
             "style-canon-clip/1" => return self.render_style_canon_clip(records),
             _ => {}

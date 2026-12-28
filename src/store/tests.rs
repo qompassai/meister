@@ -3238,6 +3238,223 @@ fn adv_web_bundle_emit_refuses_a_non_dialogue_subject() {
     assert_eq!(err.code, "subject_kind");
     let _ = fs::remove_dir_all(&_root);
 }
+fn param_inject_spec() -> Value {
+    json!({"capabilities": ["create_parameters", "inject_parameters"],
+        "custom_parameters": [
+            {"parameterName": "ParamBlinkSpeed", "explanation": "blink rate scale",
+             "min": 0, "max": 2, "defaultValue": 1}],
+        "injections": [
+            {"faceFound": true, "mode": "set", "values": [
+                {"id": "ParamMouthOpenY", "value": 0.5, "weight": 0.5},
+                {"id": "ParamBlinkSpeed", "value": 1.5}]}]})
+}
+
+fn freeze_param_inject(store: &Store, system_id: &str, spec: Value) {
+    store
+        .define_system(&system_args(system_id, "param_inject", spec))
+        .unwrap();
+    // One verdict pack per system: a pack may be recorded once.
+    store
+        .record_verdict(
+            &json!({"envelope": env_id(&format!("rec-verdict-{system_id}")),
+            "project_id": "first-light", "pack_id": format!("pack-{system_id}"),
+            "decision_ref": "D-TEST", "ruling": "adopt",
+            "subjects": json!([subject_now(store, "first-light", &format!("rec-{system_id}"))])}),
+        )
+        .unwrap();
+}
+
+#[test]
+fn param_inject_emit_renders_the_spec_profile() {
+    let (store, _root, emit_root) = emit_store("pi1");
+    freeze_param_inject(&store, "drive-main", param_inject_spec());
+    let body = store
+        .emit(&emit_args(
+            "param-inject/1",
+            "gate-pi",
+            json!(["rec-drive-main"]),
+        ))
+        .unwrap();
+    assert_eq!(body["file_count"], 1);
+    let raw = fs::read_to_string(emit_root.join("gate-pi/param-inject.json")).unwrap();
+    let profile: Value = serde_json::from_str(&raw).unwrap();
+    // Round-trip: the emitted file parses back to the same profile.
+    assert_eq!(format!("{}\n", canonical_json(&profile)), raw);
+    assert_eq!(profile["format"], "param-inject/1");
+    assert_eq!(profile["apiName"], "EstateParamInject");
+    assert_eq!(profile["apiVersion"], "1.0");
+    assert_eq!(profile["transport"]["default_port"], 8001);
+    assert_eq!(
+        profile["capabilities"],
+        json!(["create_parameters", "inject_parameters"])
+    );
+    let params = profile["parameters"].as_array().unwrap();
+    assert_eq!(params.len(), 12, "11 built-ins + 1 custom: {params:?}");
+    let angle = &params[0];
+    assert_eq!(angle["id"], "ParamAngleX");
+    assert_eq!(angle["min"].as_f64(), Some(-30.0));
+    assert_eq!(angle["max"].as_f64(), Some(30.0));
+    assert_eq!(angle["defaultValue"].as_f64(), Some(0.0));
+    let eye = params.iter().find(|p| p["id"] == "ParamEyeLOpen").unwrap();
+    assert_eq!(eye["defaultValue"].as_f64(), Some(1.0));
+    let custom = params
+        .iter()
+        .find(|p| p["id"] == "ParamBlinkSpeed")
+        .unwrap();
+    assert_eq!(custom["builtin"], false);
+    assert_eq!(custom["plugin"], "drive-main");
+    assert_eq!(custom["max"].as_f64(), Some(2.0));
+    assert_eq!(
+        profile["custom_parameter_caps"],
+        json!({"global": 300, "per_plugin": 100})
+    );
+    assert_eq!(profile["injection"]["watchdog_ms"], 1000);
+    assert_eq!(profile["injection"]["modes"], json!(["set", "add"]));
+    assert_eq!(profile["injection"]["weight_min"], 0);
+    assert_eq!(profile["injection"]["weight_max"], 1);
+    assert_eq!(profile["injection"]["weight_default"], 1);
+    assert_eq!(
+        profile["injection"]["resolved_format"],
+        "estate-faceparams/1"
+    );
+    let values = &profile["injections"][0]["values"];
+    assert_eq!(values[0]["weight"].as_f64(), Some(0.5));
+    assert_eq!(
+        values[1]["weight"].as_f64(),
+        Some(1.0),
+        "weight defaults to 1.0"
+    );
+    let _ = fs::remove_dir_all(&_root);
+}
+
+#[test]
+fn param_inject_emit_twice_is_byte_identical() {
+    let (store, _root, emit_root) = emit_store("pi2");
+    freeze_param_inject(&store, "drive-main", param_inject_spec());
+    store
+        .emit(&emit_args(
+            "param-inject/1",
+            "pi-a",
+            json!(["rec-drive-main"]),
+        ))
+        .unwrap();
+    store
+        .emit(&emit_args(
+            "param-inject/1",
+            "pi-b",
+            json!(["rec-drive-main"]),
+        ))
+        .unwrap();
+    let a = fs::read(emit_root.join("pi-a/param-inject.json")).unwrap();
+    let b = fs::read(emit_root.join("pi-b/param-inject.json")).unwrap();
+    assert_eq!(a, b, "param-inject.json differs between emissions");
+    let _ = fs::remove_dir_all(&_root);
+}
+
+#[test]
+fn adv_param_inject_invalid_name_is_parameter_invalid() {
+    let (store, root, _source) = scaffolded("pi-badname");
+    let mut spec = param_inject_spec();
+    spec["custom_parameters"][0]["parameterName"] = json!("Bad Name!");
+    let err = store
+        .define_system(&system_args("drive-bad", "param_inject", spec))
+        .unwrap_err();
+    assert_eq!(err.code, "parameter_invalid");
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn adv_param_inject_collision_is_parameter_exists() {
+    let (store, _root, _emit_root) = emit_store("pi-collide");
+    let mut spec = param_inject_spec();
+    spec["custom_parameters"][0]["parameterName"] = json!("ParamAngleX");
+    let err = store
+        .define_system(&system_args("drive-builtin", "param_inject", spec))
+        .unwrap_err();
+    assert_eq!(
+        err.code, "parameter_exists",
+        "built-in collision at define time"
+    );
+    // Two plugins defining the same custom name pass alone and
+    // collide in the combined profile at emit time.
+    freeze_param_inject(&store, "drive-a", param_inject_spec());
+    freeze_param_inject(&store, "drive-b", param_inject_spec());
+    let err = store
+        .emit(&emit_args(
+            "param-inject/1",
+            "pi-x",
+            json!(["rec-drive-a", "rec-drive-b"]),
+        ))
+        .unwrap_err();
+    assert_eq!(err.code, "parameter_exists");
+    let _ = fs::remove_dir_all(&_root);
+}
+
+#[test]
+fn adv_param_inject_over_cap_is_parameter_cap_exceeded() {
+    let (store, root, _source) = scaffolded("pi-cap");
+    let customs: Vec<Value> = (0..101)
+        .map(|i| {
+            json!({"parameterName": format!("ParamCustom{i}"), "explanation": "cap probe",
+                   "min": 0, "max": 1, "defaultValue": 0})
+        })
+        .collect();
+    let err = store
+        .define_system(&system_args(
+            "drive-cap",
+            "param_inject",
+            json!({"custom_parameters": customs}),
+        ))
+        .unwrap_err();
+    assert_eq!(err.code, "parameter_cap_exceeded");
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn adv_param_inject_unknown_parameter_is_parameter_unknown() {
+    let (store, root, _source) = scaffolded("pi-unknown");
+    let mut spec = param_inject_spec();
+    spec["injections"][0]["values"][0]["id"] = json!("ParamNope");
+    let err = store
+        .define_system(&system_args("drive-unknown", "param_inject", spec))
+        .unwrap_err();
+    assert_eq!(err.code, "parameter_unknown");
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn adv_param_inject_weight_out_of_range_is_weight_out_of_range() {
+    let (store, root, _source) = scaffolded("pi-weight");
+    let mut spec = param_inject_spec();
+    spec["injections"][0]["values"][0]["weight"] = json!(1.5);
+    let err = store
+        .define_system(&system_args("drive-weight", "param_inject", spec))
+        .unwrap_err();
+    assert_eq!(err.code, "weight_out_of_range");
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn adv_param_inject_emit_refuses_a_non_param_inject_subject() {
+    let (store, _root, _emit_root) = emit_store("pi-kind");
+    store
+        .record_verdict(&verdict_args(
+            "pack-1",
+            "adopt",
+            json!([subject_now(&store, "first-light", "rec-cast-warden")]),
+        ))
+        .unwrap();
+    let err = store
+        .emit(&emit_args(
+            "param-inject/1",
+            "pi-x",
+            json!(["rec-cast-warden"]),
+        ))
+        .unwrap_err();
+    assert_eq!(err.code, "subject_kind");
+    let _ = fs::remove_dir_all(&_root);
+}
+
 #[test]
 fn adv_renpy_emit_refuses_a_non_dialogue_subject() {
     let (store, _root, _emit_root) = emit_store("vn3");
