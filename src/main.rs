@@ -35,6 +35,7 @@ mod hash;
 mod ink;
 mod lane;
 mod osf;
+mod rig;
 mod pack;
 mod production;
 mod server;

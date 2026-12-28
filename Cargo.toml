@@ -22,6 +22,9 @@ persona-core = { path = "crates/persona-core" }
 # The folded avatar-transfer core (crates/avatar-transfer-core):
 # one capability, in-tree, shared with no other org's tree.
 avatar-transfer-core = { path = "crates/avatar-transfer-core" }
+# The folded rig core (crates/meister-rig): the estate-rig/1
+# format, measurement rigger, and driven render (item 7).
+meister-rig = { path = "crates/meister-rig" }
 # Fleet pin (D-113): one rmcp version across every estate server;
 # modern era only (2026-07-28). Bumps are single fleet events.
 rmcp = { version = "=3.8.0", default-features = false, features = ["server"] }
@@ -40,6 +43,7 @@ members = ["crates/avatar-transfer-core"]
 # be swept into workspace membership (and their own profiles ignored).
 exclude = [
     "crates/canon-core",
+    "crates/meister-rig",
     "crates/cinematic-core",
     "crates/curse-depth-core",
     "crates/schisma",

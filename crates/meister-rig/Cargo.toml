@@ -1,0 +1,20 @@
+[package]
+name = "meister-rig"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+description = "estate-rig/1 rig core for meister: format types + fail-fast validator + writer, the deterministic pixel-measurement rigger over role-named PNG layers, and a deterministic CPU driven render. Native Rust rebuild of the iki mechanism (zeikar/iki, MIT) under the 2026-12-28 item-7 ruling. MECHANISM ONLY - this crate contains no character content."
+
+[lib]
+name = "meister_rig"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[workspace]
+
+[lints.rust]
+unsafe_code = "forbid"

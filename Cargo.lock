@@ -730,6 +730,7 @@ dependencies = [
  "avatar-transfer-core",
  "canon-core",
  "cinematic-core",
+ "meister-rig",
  "persona-core",
  "rmcp",
  "schisma",
@@ -739,6 +740,14 @@ dependencies = [
  "tables-core",
  "tokio",
  "toml",
+]
+
+[[package]]
+name = "meister-rig"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

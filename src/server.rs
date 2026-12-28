@@ -50,6 +50,7 @@ use crate::avatar;
 use crate::catalog::{self, Profile, ToolSpec};
 use crate::lane::{self, GateOutcome};
 use crate::osf;
+use crate::rig;
 use crate::production;
 use crate::shotplan;
 use crate::store::{Store, StoreError};
@@ -210,6 +211,48 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
             ),
         },
         "meister_turn_replay" => match turn::replay_turn(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        },
+        "meister_rig_validate" => match rig::validate(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        }
+        "meister_rig_describe" => match rig::describe(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        }
+        "meister_rig_measure_layers" => match rig::measure_layers(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        }
+        "meister_rig_auto_from_layers" => match rig::auto_from_layers(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        }
+        "meister_rig_render_poses" => match rig::render_poses(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        }
+        "meister_rig_probe" => match rig::probe(args) {
             Ok(body) => text_result(&body, false),
             Err(message) => text_result(
                 &json!({"error": {"code": "document_invalid", "message": message}}),

@@ -311,6 +311,12 @@ pub const PROFILES: &[Profile] = &[
                 "meister_asset_chain_get",
                 "meister_avatar_transfer",
                 "meister_osf_decode",
+                "meister_rig_validate",
+                "meister_rig_describe",
+                "meister_rig_measure_layers",
+                "meister_rig_auto_from_layers",
+                "meister_rig_render_poses",
+                "meister_rig_probe",
                 "meister_sprite_register",
                 "meister_turn_replay",
                 "meister_sprite_get",
@@ -1284,6 +1290,148 @@ pub fn specs() -> Vec<ToolSpec> {
             annotations: read_ann(),
         },
         ToolSpec {
+            name: "meister_rig_validate",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Validate an estate-rig/1 model (object or JSON string) against the folded meister-rig validator: valid with its part and parameter counts, or the one path-qualified refusal.",
+            input: read_input(
+                &[("model", json!({"type": ["object", "string"]}))],
+                &["model"],
+            ),
+            output: out_schema(&[
+                ("valid", boolean()),
+                ("name", s()),
+                ("parts", integer()),
+                ("parameters", integer()),
+            ]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_rig_describe",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Describe an estate-rig/1 model: parts with rest boxes and warp stops, parameters, deformers, and the expressions/motions/loops summary (the patch-writer's view).",
+            input: read_input(
+                &[("model", json!({"type": ["object", "string"]}))],
+                &["model"],
+            ),
+            output: out_schema(&[("summary", free_obj())]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_rig_measure_layers",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Measure a role-named PNG layer set (layers as {role, png_hex}) without building a rig: alpha boxes and centroids, head half-width at the eye row, iris/eye fit, mouth dark-interior measures, the clamped turn fit, and cropped-edge flags.",
+            input: read_input(
+                &[(
+                    "layers",
+                    arr(obj_schema(
+                        &[("role", s()), ("png_hex", s())],
+                        &["role", "png_hex"],
+                    )),
+                )],
+                &["layers"],
+            ),
+            output: out_schema(&[("report", free_obj())]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_rig_auto_from_layers",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Auto-rig a role-named PNG layer set into an estate-rig/1 model with the deterministic pixel-measurement rigger: the model and its byte-stable JSON, written to output_path when one is given. Refusals by name: missing required role, partial or mixed lip set, size mismatch, empty layer.",
+            input: read_input(
+                &[
+                    (
+                        "layers",
+                        arr(obj_schema(
+                            &[("role", s()), ("png_hex", s())],
+                            &["role", "png_hex"],
+                        )),
+                    ),
+                    ("name", s()),
+                    ("output_path", s()),
+                ],
+                &["layers"],
+            ),
+            output: out_schema(&[
+                ("model", free_obj()),
+                ("model_json", s()),
+                ("written_path", s()),
+                ("parts", integer()),
+                ("parameters", integer()),
+            ]),
+            annotations: write_ann(),
+        },
+        ToolSpec {
+            name: "meister_rig_render_poses",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Driven-render an estate-rig/1 model at named poses (parameter sets and/or expression names) with the meister-rig CPU render: one PNG frame (base64) plus its sha256 per pose. A gate render, not the production renderer.",
+            input: read_input(
+                &[
+                    ("model", json!({"type": ["object", "string"]})),
+                    (
+                        "poses",
+                        arr(obj_schema(
+                            &[
+                                ("name", s()),
+                                ("parameters", free_obj()),
+                                ("expression", s()),
+                            ],
+                            &["name"],
+                        )),
+                    ),
+                ],
+                &["model", "poses"],
+            ),
+            output: out_schema(&[(
+                "frames",
+                arr(obj_schema(
+                    &[
+                        ("name", s()),
+                        ("png_base64", s()),
+                        ("width", integer()),
+                        ("height", integer()),
+                        ("sha256", s()),
+                    ],
+                    &["name", "png_base64", "width", "height", "sha256"],
+                )),
+            )]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_rig_probe",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Probe an estate-rig/1 model with the driven render: rest and per-parameter extreme poses, reporting degenerate/folded triangles (a part shut on purpose is reported, not failed) and out-of-canvas vertices per part and pose.",
+            input: read_input(
+                &[("model", json!({"type": ["object", "string"]}))],
+                &["model"],
+            ),
+            output: out_schema(&[("report", free_obj())]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
             name: "meister_sprite_register",
             seam: false,
             group: 7,
@@ -1886,7 +2034,7 @@ mod tests {
     #[test]
     fn catalog_is_complete_and_bounded() {
         let all = specs();
-        assert_eq!(all.len(), 55);
+        assert_eq!(all.len(), 61);
         // Every group 1..=10 carries at least two tools.
         for group in 1..=10u8 {
             let count = all.iter().filter(|s| s.group == group).count();
@@ -1896,7 +2044,7 @@ mod tests {
         let mut names: Vec<&str> = all.iter().map(|s| s.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 55);
+        assert_eq!(names.len(), 61);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
     }
 
@@ -1930,7 +2078,7 @@ mod tests {
     fn served_definitions_carry_the_seam_marker() {
         let full = profile_named(PROFILE_FULL).expect("the full profile");
         let defs = tool_definitions(full);
-        assert_eq!(defs.len(), 55);
+        assert_eq!(defs.len(), 61);
         for def in &defs {
             let spec = spec_named(&def.name).expect("a catalog spec");
             match (&def.meta, spec.seam) {
@@ -2090,11 +2238,11 @@ mod tests {
                 ("systems", 19),
                 ("tables", 7),
                 ("narrative", 14),
-                ("assets", 12),
+                ("assets", 18),
                 ("qa", 10),
                 ("release", 10),
                 ("niflheim-floor", 29),
-                ("full", 55)
+                ("full", 61)
             ]
         );
         // Core is four tools, all read-only.
