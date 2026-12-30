@@ -1,0 +1,24 @@
+[package]
+name = "autorig-core"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "Meister authoring surface for the lumen auto-rig front end: the slot table, measured anchors and strand list of a lumen-autorig-report/1 document as inspectable, editable data (lib through code, CLI by hand). Meister's own tree; no code shared with the lumen crate or with any other org's build — the shared thing is the report shape. Clean-room, from the estate grill record (Anime2.5DRig GRILL 2026-12-29 sections 2, 3)."
+
+[lib]
+name = "autorig_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "meister-autorig"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"
+
+[workspace]
+
+[lints.rust]
+unsafe_code = "forbid"

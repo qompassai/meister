@@ -25,6 +25,9 @@ avatar-transfer-core = { path = "crates/avatar-transfer-core" }
 # The folded rig core (crates/meister-rig): the estate-rig/1
 # format, measurement rigger, and driven render (item 7).
 meister-rig = { path = "crates/meister-rig" }
+# The auto-rig authoring core (crates/autorig-core): the
+# lumen-autorig-report/1 slot/anchor/strand surface.
+autorig-core = { path = "crates/autorig-core" }
 # Fleet pin (D-113): one rmcp version across every estate server;
 # modern era only (2026-07-28). Bumps are single fleet events.
 rmcp = { version = "=3.8.0", default-features = false, features = ["server"] }
@@ -44,6 +47,7 @@ members = ["crates/avatar-transfer-core"]
 exclude = [
     "crates/canon-core",
     "crates/meister-rig",
+    "crates/autorig-core",
     "crates/cinematic-core",
     "crates/curse-depth-core",
     "crates/schisma",
