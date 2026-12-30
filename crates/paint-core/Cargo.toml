@@ -1,0 +1,25 @@
+[package]
+name = "paint-core"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+description = "Paint inspection surface for meister: lumen-paint/1 stroke specs as inspectable, editable data — fail-closed validation, the 11 standard brushes as data, and set-* edits that refuse without mutating. Implemented on serde_json::Value in meister's own tree; the shared thing with lumen is the lumen-paint/1 spec shape, not code."
+
+[lib]
+name = "paint_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "meister-paint"
+path = "src/bin/meister-paint.rs"
+
+[dependencies]
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"
+
+[profile.release]
+debug = false
+
+[lints.rust]
+unsafe_code = "forbid"

@@ -19,6 +19,9 @@ tables-core = { path = "crates/tables-core" }
 # The persona authoring core (crates/persona-core): persona-emotion/1
 # spec validation and the persona bake, in-tree like tables-core.
 persona-core = { path = "crates/persona-core" }
+# The paint inspection core (crates/paint-core): lumen-paint/1 stroke
+# spec validation and editing, in-tree like persona-core.
+paint-core = { path = "crates/paint-core" }
 # The folded avatar-transfer core (crates/avatar-transfer-core):
 # one capability, in-tree, shared with no other org's tree.
 avatar-transfer-core = { path = "crates/avatar-transfer-core" }
@@ -49,5 +52,6 @@ exclude = [
     "crates/schisma",
     "crates/tables-core",
     "crates/persona-core",
+    "crates/paint-core",
 ]
 resolver = "2"
