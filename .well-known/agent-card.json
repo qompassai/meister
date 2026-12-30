@@ -6,9 +6,9 @@
         "params": {
           "defaultProfile": "core",
           "generatedFrom": {
-            "date": "2026-12-28",
+            "date": "2026-12-30",
             "generator": "gunsmith 0.16.0",
-            "sourceCommit": "f05c82c"
+            "sourceCommit": "edad597"
           },
           "implementation": "rmcp",
           "interface": "mcp",
