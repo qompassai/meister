@@ -109,6 +109,15 @@ pub(super) fn sprite_body(project_id: &str, character_id: &str, file: &Path) -> 
     })
 }
 
+pub(super) fn map_body(project_id: &str, map_id: &str, file: &Path) -> Value {
+    json!({
+        "project_id": project_id,
+        "map_id": map_id,
+        "status": "candidate",
+        "record_path": file.display().to_string(),
+    })
+}
+
 /// An id: `[a-z0-9]` then up to 63 of `[a-z0-9_-]`. Ids name
 /// files, so anything else — dots, slashes, uppercase — is
 /// refused before it can become a path.

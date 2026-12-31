@@ -101,6 +101,7 @@ const RECORD_DIRS: &[&str] = &[
     "handoffs",
     "tables",
     "sprites",
+    "maps",
     "persona",
 ];
 const MAX_SOURCE_BYTES: u64 = 33_554_432;

@@ -16,7 +16,7 @@ use super::qa::validate_screenshots;
 use super::stage::{stage_shape, stage_verdict};
 use super::support::{
     ENGINES, GENRE_PACKS, arg_id, canon_facts, canonical_json, is_hex64, lock_body, lock_store,
-    req_text, secondary_packs, slugify, sprite_body, valid_id,
+    map_body, req_text, secondary_packs, slugify, sprite_body, valid_id,
 };
 use super::timing::{
     MAX_TIMING_AUDIO_BYTES, MAX_TIMING_MARKERS, MAX_TIMING_OFFSET_MS, TIMING_MARKER_KINDS,
@@ -3029,9 +3029,9 @@ channel = \"nightly-2026-10-30\"
             .filter(|v| v.is_object())
             .ok_or_else(|| StoreError::invalid_record("manifest must be an object"))?;
         let kind = manifest["kind"].as_str().unwrap_or("");
-        if kind != "sprite-motion" {
+        if kind != "sprite-motion" && kind != "sprite-set" {
             return Err(StoreError::invalid_record(format!(
-                "manifest kind is {kind:?}, not \"sprite-motion\""
+                "manifest kind is {kind:?}, not \"sprite-motion\" or \"sprite-set\""
             )));
         }
         let character_id = valid_id(manifest["character_id"].as_str().ok_or_else(|| {
@@ -3072,6 +3072,9 @@ channel = \"nightly-2026-10-30\"
             }
             Ok(h.to_string())
         };
+        if kind == "sprite-set" {
+            Self::validate_sprite_set_actions(manifest)?;
+        } else {
         check_hash("rig_hash", &manifest["rig_hash"])?;
         let check_hashes = |key: &str| -> StoreResult<Vec<String>> {
             let arr = manifest[key].as_array().ok_or_else(|| {
@@ -3090,6 +3093,7 @@ channel = \"nightly-2026-10-30\"
             return Err(StoreError::invalid_record(
                 "manifest registers no art and no frozen clips".to_string(),
             ));
+        }
         }
         if !manifest["provenance"].is_string() {
             return Err(StoreError::invalid_record(
@@ -3118,7 +3122,7 @@ channel = \"nightly-2026-10-30\"
             .cloned()
             .ok_or_else(|| StoreError::invalid("envelope is required"))?;
         let record = json!({
-            "record_type": "meister_sprite_motion",
+            "record_type": if kind == "sprite-set" { "meister_sprite_set" } else { "meister_sprite_motion" },
             "schema_version": 1,
             "project_id": project_id,
             "character_id": character_id,
@@ -3147,6 +3151,223 @@ channel = \"nightly-2026-10-30\"
             "character_id": character_id,
             "status": record["status"].as_str().unwrap_or(""),
             "manifest": record["manifest"].clone(),
+            "record_path": file.display().to_string(),
+        }))
+    }
+
+
+    /// Validate the per-action entries of a `sprite-set`
+    /// manifest (sprite-forge M20): each action carries the
+    /// single-manifest fields (rig hash, art hashes, frozen-clip
+    /// hashes, provenance) plus a production status of
+    /// candidate, accepted, or retake. The same hash discipline
+    /// as the single-manifest path applies, per action.
+    pub(super) fn validate_sprite_set_actions(manifest: &Value) -> StoreResult<()> {
+        let check_hash = |what: &str, h: &Value| -> StoreResult<()> {
+            let h = h.as_str().ok_or_else(|| {
+                StoreError::invalid_record(format!("{what} holds a non-string hash"))
+            })?;
+            if h.len() != 64
+                || !h.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+            {
+                return Err(StoreError::invalid_record(format!(
+                    "{what} hash is not a sha256 hex digest: {h:?}"
+                )));
+            }
+            Ok(())
+        };
+        let actions = manifest["actions"].as_array().ok_or_else(|| {
+            StoreError::invalid_record("sprite-set manifest actions is missing or not an array")
+        })?;
+        if actions.is_empty() || actions.len() > MAX_CHAIN_ENTRIES {
+            return Err(StoreError::invalid_record(format!(
+                "sprite-set carries {} actions, outside 1..={MAX_CHAIN_ENTRIES}",
+                actions.len()
+            )));
+        }
+        let mut seen = std::collections::BTreeSet::new();
+        for action in actions {
+            let action_id = valid_id(action["action_id"].as_str().ok_or_else(|| {
+                StoreError::invalid_record("sprite-set action action_id must be a string")
+            })?)?;
+            if !seen.insert(action_id.clone()) {
+                return Err(StoreError::invalid_record(format!(
+                    "sprite-set action {action_id} appears twice"
+                )));
+            }
+            let status = action["status"].as_str().unwrap_or("");
+            if !matches!(status, "candidate" | "accepted" | "retake") {
+                return Err(StoreError::invalid_record(format!(
+                    "sprite-set action {action_id} status is {status:?}, not candidate, accepted, or retake"
+                )));
+            }
+            check_hash("rig_hash", &action["rig_hash"])?;
+            let mut any_art = false;
+            for key in ["art_hashes", "frozen_clip_hashes"] {
+                let arr = action[key].as_array().ok_or_else(|| {
+                    StoreError::invalid_record(format!(
+                        "sprite-set action {action_id} {key} is missing or not an array"
+                    ))
+                })?;
+                if arr.len() > MAX_CHAIN_ENTRIES {
+                    return Err(StoreError::invalid_record(format!(
+                        "sprite-set action {action_id} {key} exceeds the {MAX_CHAIN_ENTRIES}-entry bound"
+                    )));
+                }
+                for h in arr {
+                    check_hash(key, h)?;
+                }
+                any_art |= !arr.is_empty();
+            }
+            if !any_art {
+                return Err(StoreError::invalid_record(format!(
+                    "sprite-set action {action_id} registers no art and no frozen clips"
+                )));
+            }
+            if !action["provenance"].is_string() {
+                return Err(StoreError::invalid_record(format!(
+                    "sprite-set action {action_id} provenance is missing or not a string"
+                )));
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn map_file(&self, project_id: &str, map_id: &str) -> PathBuf {
+        self.project_dir(project_id)
+            .join("maps")
+            .join(format!("{map_id}.json"))
+    }
+
+    pub(super) fn read_map(&self, project_id: &str, map_id: &str) -> StoreResult<Value> {
+        let raw = fs::read_to_string(self.map_file(project_id, map_id)).map_err(|_| {
+            StoreError::new(
+                "not_found",
+                format!("no map bundle registered as {map_id} in {project_id}"),
+            )
+        })?;
+        serde_json::from_str(&raw)
+            .map_err(|e| StoreError::invalid_record(format!("map record: {e}")))
+    }
+
+    /// `meister_map_register`: persist one validated map bundle
+    /// (sprite-forge M23) on the project spine, under
+    /// `maps/<map_id>.json`. The bundle is validated in full
+    /// before anything is written: structure, navigation
+    /// reachability (every portal and spawn reachable from the
+    /// first spawn), chunk stitching, parallax order, and —
+    /// when the caller declares controller physics — the
+    /// side-scroll layout grammar. A bundle that fails any
+    /// validator is refused with the failures named.
+    /// Re-registering the identical bundle is idempotent; a
+    /// changed bundle under the same id is a conflict, never an
+    /// overwrite, exactly as sprite registration.
+    pub fn map_register(&self, args: &Value) -> StoreResult<Value> {
+        self.mutate(|| self.plan_map_register(args))
+    }
+
+    pub(super) fn plan_map_register(&self, args: &Value) -> StoreResult<Planned> {
+        let project_id = arg_id(args, "project_id")?;
+        self.read_project(&project_id)?;
+        let raw_bundle = args
+            .get("bundle")
+            .filter(|v| v.is_object())
+            .ok_or_else(|| StoreError::invalid_record("bundle must be an object"))?;
+        let bundle: crate::map::MapBundle = serde_json::from_value(raw_bundle.clone())
+            .map_err(|e| StoreError::invalid_record(format!("bundle does not parse: {e}")))?;
+        let map_id = valid_id(&bundle.id)?;
+        let structural = crate::map::validate_bundle(&bundle);
+        if !structural.ok {
+            return Err(StoreError::invalid_record(format!(
+                "map bundle fails validation: {}",
+                structural.errors.join("; ")
+            )));
+        }
+        if !bundle.spawns.is_empty() {
+            let nav = crate::map::nav_check(&bundle)
+                .map_err(StoreError::invalid_record)?;
+            if !nav.unreachable.is_empty() || !nav.blocked_points.is_empty() {
+                return Err(StoreError::invalid_record(format!(
+                    "map bundle has unreachable points {:?} and blocked points {:?}",
+                    nav.unreachable, nav.blocked_points
+                )));
+            }
+        }
+        let chunks = crate::map::validate_chunks(&bundle);
+        if !chunks.ok {
+            return Err(StoreError::invalid_record(format!(
+                "map bundle fails chunk validation: {}",
+                chunks.errors.join("; ")
+            )));
+        }
+        let parallax = crate::map::validate_parallax(&bundle);
+        if !parallax.ok {
+            return Err(StoreError::invalid_record(format!(
+                "map bundle fails parallax validation: {}",
+                parallax.errors.join("; ")
+            )));
+        }
+        if let Some(raw_physics) = args.get("physics").filter(|v| v.is_object()) {
+            let physics: crate::map::Physics = serde_json::from_value(raw_physics.clone())
+                .map_err(|e| StoreError::invalid_record(format!("physics does not parse: {e}")))?;
+            let layout = crate::map::validate_layout(&bundle, &physics);
+            if !layout.ok {
+                return Err(StoreError::invalid_record(format!(
+                    "map bundle fails layout validation: {}",
+                    layout.errors.join("; ")
+                )));
+            }
+        }
+        let file = self.map_file(&project_id, &map_id);
+        self.refuse_if_frozen_file(&project_id, &file)?;
+        if file.exists() {
+            let existing = self.read_map(&project_id, &map_id)?;
+            if existing["bundle"] == *raw_bundle {
+                return Ok(Planned {
+                    write: None,
+                    body: map_body(&project_id, &map_id, &file),
+                });
+            }
+            return Err(StoreError::new(
+                "conflict",
+                format!(
+                    "map {map_id} already carries a different bundle in {project_id}; a changed bundle needs a new ruling, not an overwrite"
+                ),
+            ));
+        }
+        let envelope = args
+            .get("envelope")
+            .cloned()
+            .ok_or_else(|| StoreError::invalid("envelope is required"))?;
+        let record = json!({
+            "record_type": "meister_map_bundle",
+            "schema_version": 1,
+            "project_id": project_id,
+            "map_id": map_id,
+            "status": "candidate",
+            "envelope": envelope,
+            "bundle": raw_bundle.clone(),
+        });
+        let body = map_body(&project_id, &map_id, &file);
+        Ok(Planned {
+            write: Some((file, record)),
+            body,
+        })
+    }
+
+    /// `meister_map_get`: read one registered map bundle back
+    /// from the spine, exactly as registered.
+    pub fn map_get(&self, args: &Value) -> StoreResult<Value> {
+        let project_id = arg_id(args, "project_id")?;
+        let map_id = arg_id(args, "map_id")?;
+        self.read_project(&project_id)?;
+        let record = self.read_map(&project_id, &map_id)?;
+        let file = self.map_file(&project_id, &map_id);
+        Ok(json!({
+            "project_id": project_id,
+            "map_id": map_id,
+            "status": record["status"].as_str().unwrap_or(""),
+            "bundle": record["bundle"].clone(),
             "record_path": file.display().to_string(),
         }))
     }

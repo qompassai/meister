@@ -317,6 +317,12 @@ pub const PROFILES: &[Profile] = &[
                 "meister_rig_auto_from_layers",
                 "meister_rig_render_poses",
                 "meister_rig_probe",
+                "meister_map_register",
+                "meister_map_get",
+                "meister_map_check",
+                "meister_map_export",
+                "meister_map_autotile",
+                "meister_map_extract",
                 "meister_sprite_register",
                 "meister_turn_replay",
                 "meister_commentary_run",
@@ -1466,7 +1472,7 @@ pub fn specs() -> Vec<ToolSpec> {
             rung: 5,
             record_carrying: true,
             profiles: &[PROFILE_ASSETS],
-            description: "Register one character's sprite-motion manifest entry (DESIGN §7: rig, art, and frozen-clip hashes, content label, freeze-chain provenance) on the project spine. SFW entries only; a changed re-registration is a conflict, never an overwrite.",
+            description: "Register one character's sprite-motion manifest entry (DESIGN §7: rig, art, and frozen-clip hashes, content label, freeze-chain provenance) on the project spine, or a sprite-set manifest (kind sprite-set: per-action entries with candidate/accepted/retake status). SFW entries only; a changed re-registration is a conflict, never an overwrite.",
             input: record_input(
                 &[("project_id", s()), ("manifest", free_obj())],
                 &["project_id", "manifest"],
@@ -1498,6 +1504,120 @@ pub fn specs() -> Vec<ToolSpec> {
                 ("manifest", free_obj()),
                 ("record_path", s()),
             ]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_map_register",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: true,
+            profiles: &[PROFILE_ASSETS],
+            description: "Register one validated map bundle (meister-map-bundle/1: tilesets, layers, props, portals, spawns, blocking gids, chunks) on the project spine. The bundle is fully validated first (structure, nav reachability, chunk stitching, parallax order, and the layout grammar when physics is declared); failures refuse with the defects named. Identical re-register is idempotent; a changed bundle is a conflict, never an overwrite.",
+            input: record_input(
+                &[
+                    ("project_id", s()),
+                    ("bundle", free_obj()),
+                    ("physics", free_obj()),
+                ],
+                &["project_id", "bundle"],
+            ),
+            output: out_schema(&[
+                ("project_id", s()),
+                ("map_id", s()),
+                ("status", s()),
+                ("record_path", s()),
+            ]),
+            annotations: write_ann(),
+        },
+        ToolSpec {
+            name: "meister_map_get",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Read one registered map bundle back from the spine: the bundle exactly as registered, with its record status and path.",
+            input: read_input(
+                &[("project_id", s()), ("map_id", s())],
+                &["project_id", "map_id"],
+            ),
+            output: out_schema(&[
+                ("project_id", s()),
+                ("map_id", s()),
+                ("status", s()),
+                ("bundle", free_obj()),
+                ("record_path", s()),
+            ]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_map_check",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Validate one map bundle without registering it: structural verdict, BFS nav report naming unreachable or blocked portals and spawns, chunk socket-stitching verdict, parallax verdict, and (when physics is declared) the side-scroll layout verdict against the declared jump height and gap.",
+            input: read_input(
+                &[("bundle", free_obj()), ("physics", free_obj())],
+                &["bundle"],
+            ),
+            output: out_schema(&[("report", free_obj())]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_map_export",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Export one valid map bundle to an interchange format (tiled TMJ, tiled-tsx, godot text resource, or ldtk JSON). The report names the classes the format does not carry (nav grid, collision, materials, lights) — nothing is silently dropped.",
+            input: read_input(
+                &[("bundle", free_obj()), ("format", s())],
+                &["bundle", "format"],
+            ),
+            output: out_schema(&[("report", free_obj())]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_map_autotile",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Derive an autotile set (wang16: the 16 four-neighbour masks; blob47: the 47 canonical eight-neighbour masks) from first_gid, with the exhaustive 2x2 seam proof run over the set and its block count reported.",
+            input: read_input(
+                &[
+                    ("kind", s()),
+                    ("first_gid", json!({"type": "integer", "minimum": 1})),
+                ],
+                &["kind", "first_gid"],
+            ),
+            output: out_schema(&[("report", free_obj())]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_map_extract",
+            seam: false,
+            group: 7,
+            rung: 5,
+            record_carrying: false,
+            profiles: &[PROFILE_ASSETS],
+            description: "Extract game data from a caller-supplied painting (RGBA bytes as hex, width, height, grid cell): mode tiles slices the painting into a deduplicated tileset plus the tile layer referencing it; mode props returns connected occupied-cell groups as prop boxes in cell units.",
+            input: read_input(
+                &[
+                    ("width", json!({"type": "integer", "minimum": 1})),
+                    ("height", json!({"type": "integer", "minimum": 1})),
+                    ("rgba_hex", s()),
+                    ("cell", json!({"type": "integer", "minimum": 1})),
+                    ("mode", s()),
+                ],
+                &["width", "height", "rgba_hex", "cell"],
+            ),
+            output: out_schema(&[("report", free_obj())]),
             annotations: read_ann(),
         },
         // ---- Freeze (Rung 3, FRZ-01): verdict records ----
@@ -2062,7 +2182,7 @@ mod tests {
     #[test]
     fn catalog_is_complete_and_bounded() {
         let all = specs();
-        assert_eq!(all.len(), 62);
+        assert_eq!(all.len(), 68);
         // Every group 1..=10 carries at least two tools.
         for group in 1..=10u8 {
             let count = all.iter().filter(|s| s.group == group).count();
@@ -2072,7 +2192,7 @@ mod tests {
         let mut names: Vec<&str> = all.iter().map(|s| s.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 62);
+        assert_eq!(names.len(), 68);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
     }
 
@@ -2106,7 +2226,7 @@ mod tests {
     fn served_definitions_carry_the_seam_marker() {
         let full = profile_named(PROFILE_FULL).expect("the full profile");
         let defs = tool_definitions(full);
-        assert_eq!(defs.len(), 62);
+        assert_eq!(defs.len(), 68);
         for def in &defs {
             let spec = spec_named(&def.name).expect("a catalog spec");
             match (&def.meta, spec.seam) {
@@ -2266,11 +2386,11 @@ mod tests {
                 ("systems", 19),
                 ("tables", 7),
                 ("narrative", 14),
-                ("assets", 19),
+                ("assets", 25),
                 ("qa", 10),
                 ("release", 10),
                 ("niflheim-floor", 29),
-                ("full", 62)
+                ("full", 68)
             ]
         );
         // Core is four tools, all read-only.

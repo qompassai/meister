@@ -35,6 +35,7 @@ mod guard;
 mod hash;
 mod ink;
 mod lane;
+mod map;
 mod osf;
 mod rig;
 mod pack;
