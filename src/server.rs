@@ -204,6 +204,36 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
         "meister_asset_route" => store_result(store.asset_route(args)),
         "meister_sprite_register" => store_result(store.sprite_register(args)),
         "meister_sprite_get" => store_result(store.sprite_get(args)),
+        "meister_map_register" => store_result(store.map_register(args)),
+        "meister_map_get" => store_result(store.map_get(args)),
+        "meister_map_check" => match crate::map::tool_check(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        },
+        "meister_map_export" => match crate::map::tool_export(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        },
+        "meister_map_autotile" => match crate::map::tool_autotile(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        },
+        "meister_map_extract" => match crate::map::tool_extract(args) {
+            Ok(body) => text_result(&body, false),
+            Err(message) => text_result(
+                &json!({"error": {"code": "document_invalid", "message": message}}),
+                true,
+            ),
+        },
         "meister_osf_decode" => match osf::decode_take(args) {
             Ok(body) => text_result(&body, false),
             Err(message) => text_result(

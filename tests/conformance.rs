@@ -146,8 +146,8 @@ fn discover_and_list_serve_the_full_annotated_surface() {
     let tools = resps[1]["result"]["tools"].as_array().unwrap();
     assert_eq!(
         tools.len(),
-        62,
-        "the full surface (31 at Rung 0, 33 since Rung 3, 34 since M2, 35 since TIMING-01, 38 since the tables layer, 41 since the sprite-motion registration landing, 45 since the shotplan landing, 51 since the character-production landing, 52 since the OpenSeeFace source landing, 54 since the persona authoring landing, 55 since the companion turn pipeline landing, 61 since the estate-rig/1 surface landing, 62 since the game-commentary mode landing)"
+        68,
+        "the full surface (31 at Rung 0, 33 since Rung 3, 34 since M2, 35 since TIMING-01, 38 since the tables layer, 41 since the sprite-motion registration landing, 45 since the shotplan landing, 51 since the character-production landing, 52 since the OpenSeeFace source landing, 54 since the persona authoring landing, 55 since the companion turn pipeline landing, 61 since the estate-rig/1 surface landing, 62 since the game-commentary mode landing, 68 since the sprite-forge map/set landing)"
     );
     for tool in tools {
         let name = tool["name"].as_str().unwrap();
@@ -853,11 +853,17 @@ const NARRATIVE_OWN: [&str; 10] = [
     "meister_verdict_record",
     "meister_emit",
 ];
-const ASSETS_OWN: [&str; 15] = [
+const ASSETS_OWN: [&str; 21] = [
     "meister_asset_chain_get",
     "meister_asset_intake",
     "meister_asset_route",
     "meister_avatar_transfer",
+    "meister_map_autotile",
+    "meister_map_check",
+    "meister_map_export",
+    "meister_map_extract",
+    "meister_map_get",
+    "meister_map_register",
     "meister_osf_decode",
     "meister_rig_auto_from_layers",
     "meister_rig_describe",
