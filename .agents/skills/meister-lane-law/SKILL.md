@@ -17,7 +17,6 @@ compatibility: >-
   This law is meister's only; it does not apply to any other
   server, repository, or lane.
 metadata:
-  content_label: sfw
   origin_lane: qompass
 allowed-tools: meister_lane_check
 ---
