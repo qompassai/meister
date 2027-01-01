@@ -232,6 +232,30 @@
                 "args": [],
                 "command": "/opt/meister/bin/meister",
                 "env": {
+                  "MEISTER_PROFILE": "uiref"
+                },
+                "protocolEra": "2026-07-28",
+                "transport": "stdio"
+              },
+              "name": "uiref",
+              "tools": [
+                "meister_canon_check",
+                "meister_lane_check",
+                "meister_project_inspect",
+                "meister_project_list",
+                "meister_uiref_enrol_set",
+                "meister_uiref_get_screen",
+                "meister_uiref_get_set",
+                "meister_uiref_list_types",
+                "meister_uiref_search_screens",
+                "meister_uiref_search_sets"
+              ]
+            },
+            {
+              "invocation": {
+                "args": [],
+                "command": "/opt/meister/bin/meister",
+                "env": {
                   "MEISTER_PROFILE": "niflheim-floor"
                 },
                 "protocolEra": "2026-07-28",
@@ -349,6 +373,12 @@
                 "meister_tables_export",
                 "meister_tables_validate",
                 "meister_turn_replay",
+                "meister_uiref_enrol_set",
+                "meister_uiref_get_screen",
+                "meister_uiref_get_set",
+                "meister_uiref_list_types",
+                "meister_uiref_search_screens",
+                "meister_uiref_search_sets",
                 "meister_verdict_record"
               ]
             }
@@ -422,6 +452,12 @@
             "meister_tables_export",
             "meister_tables_validate",
             "meister_turn_replay",
+            "meister_uiref_enrol_set",
+            "meister_uiref_get_screen",
+            "meister_uiref_get_set",
+            "meister_uiref_list_types",
+            "meister_uiref_search_screens",
+            "meister_uiref_search_sets",
             "meister_verdict_record"
           ]
         },
@@ -506,6 +542,14 @@
       "description": "Launch profile release serves these tools beyond the launches before it (meister_account_inspect, meister_account_register, meister_account_verify, meister_channel_list, meister_preflight_run, meister_release_prepare).",
       "id": "release-pack",
       "name": "release pack",
+      "tags": [
+        "mcp"
+      ]
+    },
+    {
+      "description": "Launch profile uiref serves these tools beyond the launches before it (meister_uiref_enrol_set, meister_uiref_get_screen, meister_uiref_get_set, meister_uiref_list_types, meister_uiref_search_screens, meister_uiref_search_sets).",
+      "id": "uiref-pack",
+      "name": "uiref pack",
       "tags": [
         "mcp"
       ]

@@ -56,6 +56,7 @@ use crate::production;
 use crate::shotplan;
 use crate::store::{Store, StoreError};
 use crate::turn;
+use crate::uiref;
 
 fn text_result(value: &Value, is_error: bool) -> CallToolResult {
     let content = vec![ContentBlock::text(value.to_string())];
@@ -331,6 +332,12 @@ fn call_tool(profile: &Profile, name: &str, args: &Value) -> CallToolResult {
         "meister_account_register" => store_result(store.register_account(args)),
         "meister_account_inspect" => store_result(store.inspect_account(args)),
         "meister_account_verify" => store_result(store.verify_account(args)),
+        "meister_uiref_list_types" => store_result(uiref::list_types(&store, args)),
+        "meister_uiref_search_sets" => store_result(uiref::search_sets(&store, args)),
+        "meister_uiref_search_screens" => store_result(uiref::search_screens(&store, args)),
+        "meister_uiref_get_set" => store_result(uiref::get_set(&store, args)),
+        "meister_uiref_get_screen" => store_result(uiref::get_screen(&store, args)),
+        "meister_uiref_enrol_set" => store_result(uiref::enrol_set(&store, args)),
         _ => seam_result(&spec),
     }
 }

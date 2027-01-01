@@ -36,4 +36,4 @@ eflo:
         --profile core --profile canon --profile systems \
         --profile tables \
         --profile narrative --profile assets --profile qa \
-        --profile release --profile niflheim-floor --profile full
+        --profile release --profile uiref --profile niflheim-floor --profile full

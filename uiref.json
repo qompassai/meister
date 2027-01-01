@@ -1,0 +1,1044 @@
+{
+ "format": "meister-uiref/1",
+ "sets": [
+  {
+   "slug": "light-show",
+   "title": "Light Show",
+   "project": "light-show",
+   "style": "2d",
+   "genres": [
+    "puzzle",
+    "educational"
+   ],
+   "platforms": [
+    "desktop",
+    "android"
+   ],
+   "stack_class": "single",
+   "view": "side",
+   "look": "A companion-guided fiber-splicing puzzle board.",
+   "avg_colour": null,
+   "clip": null,
+   "screens": [
+    {
+     "slug": "title",
+     "type": "title",
+     "label": "Light Show title over a lit fiber strand",
+     "media_hash": "1d7bcc64897f0edcbedef780e05a03c0c76172033b72985160f952624ffcb141",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "main-menu",
+     "type": "main-menu",
+     "label": "Main menu: continue, new game, settings",
+     "media_hash": "0da72dd3c503471b9c7ad6935d180e0125f1312cfc60223f757be4e6f4424d68",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "gameplay",
+     "type": "gameplay",
+     "label": "Splice board with the companion alongside",
+     "media_hash": "fb6055243e8e299a0c0388ba0288284a95787cd73de335975a6855be81324c8d",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "hud",
+     "type": "hud",
+     "label": "Signal strength and splice count overlay",
+     "media_hash": "ea7d051530adc6435cb43b048af87a5172b738520527862d53c208a1c0b65f79",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "pause",
+     "type": "pause",
+     "label": "Paused over the dimmed board",
+     "media_hash": "8c925ff4140cd40d0b2f27012c405f2b7851d9ee87237930d144b5a69ef944af",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "tutorial",
+     "type": "tutorial",
+     "label": "First splice, guided step by step",
+     "media_hash": "353bfee29932bb4717343accb305952effbe9fe5202ac053e137b4bcc7266086",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "results",
+     "type": "results",
+     "label": "Level results: loss budget and stars",
+     "media_hash": "b049865345915f7c29366bedeb6da2889e1ff4933752a27510f96134751e2a16",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "settings",
+     "type": "settings",
+     "label": "Audio, text size, and input settings",
+     "media_hash": "422d888ff5fff9ca2d400a6e5190dfb4cbd2e63f1300c66b000c5084a4017949",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "niflheim",
+   "title": "Niflheim",
+   "project": "niflheim",
+   "style": "2d",
+   "genres": [
+    "role_playing",
+    "educational"
+   ],
+   "platforms": [
+    "desktop"
+   ],
+   "stack_class": "single",
+   "view": "side",
+   "look": "A descent through strata of verified Rust.",
+   "avg_colour": null,
+   "clip": {
+    "source_screen": "gameplay",
+    "media_hash": "4d741b309bf3b0c62594f3b9eb01ac84590bdc6c70eb9aa4591ca7b9a0d15cf8",
+    "seconds": 96,
+    "has_sound": true,
+    "generated_with": {
+     "tool": "meister-uiref-seed",
+     "version": "1"
+    }
+   },
+   "screens": [
+    {
+     "slug": "title",
+     "type": "title",
+     "label": "Niflheim title above the first stratum",
+     "media_hash": "e3585d274624152bb8221607a1920eb7043bd1c45fc3a4962ee1a7eb90be1ef1",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "main-menu",
+     "type": "main-menu",
+     "label": "Main menu: descend, continue, settings",
+     "media_hash": "48f307f89979a4c08794c8ca19f01d4356bfe6a5c7d822d218c4d9dd8077de05",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "gameplay",
+     "type": "gameplay",
+     "label": "Stratum room with a build terminal",
+     "media_hash": "61a5f305e1794713fa62a70321e62587227a4e5eee84d832b9d2978a03aea6c9",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "hud",
+     "type": "hud",
+     "label": "Depth, build state, and domain overlay",
+     "media_hash": "503bc50f25b7a4eeb4a70a09b7c2202ef914f5af8de7538a3deef5361310128f",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "dialogue",
+     "type": "dialogue",
+     "label": "A domain keeper speaks before the gate",
+     "media_hash": "d3c5ec91ff6e9f7fd477a4a1d196844a15f985bae095b70981530852e1052bcf",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "inventory",
+     "type": "inventory",
+     "label": "Crates and tools carried",
+     "media_hash": "bff3cb23ea0edb415c25cd13348b571f1c7b98ef093f52a881282cda240d762f",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "skills",
+     "type": "skills",
+     "label": "The seventeen domains as a skill tree",
+     "media_hash": "f8741a28ade6c8a90dcc731fddfca731e90582c6ce53346d59a8b922ab256aaf",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "map",
+     "type": "map",
+     "label": "Four strata, seventeen domains",
+     "media_hash": "fac1542f328a987ad434c931aa99d2fbd83eeb825218af9acf604e9b26453c1b",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "save",
+     "type": "save",
+     "label": "Save / load descent state",
+     "media_hash": "8f80b99072dcb26f3764981802ecd7f84bf2074b1d74c9d3449cc3645e408ed9",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "settings",
+     "type": "settings",
+     "label": "Editor, audio, and text settings",
+     "media_hash": "dcf99c518dee891d46280ba02d12063c2b276ffffc5f6cf93a36daacaad8ce1e",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "versemend",
+   "title": "Versemend",
+   "project": "versemend",
+   "style": "2d",
+   "genres": [
+    "role_playing",
+    "educational"
+   ],
+   "platforms": [
+    "desktop",
+    "android"
+   ],
+   "stack_class": "hybrid",
+   "view": "side",
+   "look": "A kingdom whose failing magic is mended in Lua.",
+   "avg_colour": null,
+   "clip": {
+    "source_screen": "gameplay",
+    "media_hash": "ecd2f03a52e25a6b83e7c0b2c84fba90aa3a5e02901801595ea74cba096c6802",
+    "seconds": 74,
+    "has_sound": true,
+    "generated_with": {
+     "tool": "meister-uiref-seed",
+     "version": "1"
+    }
+   },
+   "screens": [
+    {
+     "slug": "title",
+     "type": "title",
+     "label": "Versemend title over the mended gate",
+     "media_hash": "7b4173d48f33db3995570034ed0905177b977ad9813c314e185b2ff5d29ca2e6",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "main-menu",
+     "type": "main-menu",
+     "label": "Main menu: mend, continue, settings",
+     "media_hash": "dd44232d7cb249504474d5f292e34fac158cf6b133f3ef044e9dc76bf64f2f0e",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "gameplay",
+     "type": "gameplay",
+     "label": "A failing ward, its Lua contract open",
+     "media_hash": "11f0f4f4b85a80113b1dc23844a7454702627b955ae8bd28cf789c0b99e21196",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "dialogue",
+     "type": "dialogue",
+     "label": "The ward-keeper names the failure",
+     "media_hash": "05580e0ec3072c8358f4e7a15c0b3cb173078b92167fe17f8f133a7799c817bb",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "inventory",
+     "type": "inventory",
+     "label": "Reagents and written contracts",
+     "media_hash": "fb7e77315c0109137490a09f8232be7882f4a1d79e265b8beaa7a9b019ce2520",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "quests",
+     "type": "quests",
+     "label": "Wards awaiting mending, by village",
+     "media_hash": "e2cc1ccb868cb75a5a0ea0ce56316f4d58e00274a601f7a03b31950b1a90e281",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "journal",
+     "type": "journal",
+     "label": "Mended wards and their contracts",
+     "media_hash": "8474a011111aa1bfadc4c305c5bc7e40b396a4c93cfe69a37e792c32c5ad3461",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "progression",
+     "type": "progression",
+     "label": "Villages restored, circle by circle",
+     "media_hash": "f6f13efb71970e4bfe5c36413c8bc89feff14ae0d1c94f0e1e9d12021e521ba2",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "save",
+     "type": "save",
+     "label": "Save / load kingdom state",
+     "media_hash": "35bc15475a8d85dcd3b76e928f8a0ced118130ffc089207fea4ce54d58532773",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "hands-on",
+   "title": "Hands-On",
+   "project": "hands-on",
+   "style": "2d",
+   "genres": [
+    "educational"
+   ],
+   "platforms": [
+    "desktop"
+   ],
+   "stack_class": "single",
+   "view": "side",
+   "look": "Studio game systems codified as teaching levels.",
+   "avg_colour": null,
+   "clip": null,
+   "screens": [
+    {
+     "slug": "title",
+     "type": "title",
+     "label": "Hands-On title over the studio bench",
+     "media_hash": "9371b085405421031bdf8a20951c50a5331ffc282b824da06b95ef2d8c915ba8",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "gameplay",
+     "type": "gameplay",
+     "label": "A level beside the module it twins",
+     "media_hash": "8c237a73e32f2143dc40bf2d6e744ca8d6a56b9a0c1dff781b776d72910fe1c5",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "hud",
+     "type": "hud",
+     "label": "Level goal and module state overlay",
+     "media_hash": "abdd53701782f1ef8a210bcfa3863d28572ae84dd0af4f76f5a0a16946e5c0c3",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "tutorial",
+     "type": "tutorial",
+     "label": "The system, taught inside its level",
+     "media_hash": "a75ca991e373723add1ffda5a87a660a40f893f8d20f8cc17c8c11a1f52b2038",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "progression",
+     "type": "progression",
+     "label": "Systems mastered, level by level",
+     "media_hash": "abb34a252acd8188b330b7d98d9572407688532555658ecc304a302576e41f87",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "results",
+     "type": "results",
+     "label": "Level results against the twin module",
+     "media_hash": "1eb364e027f937eb2e012057736b574993efd8a071a653951ac2475aa8a7b2a1",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "godot-vn",
+   "title": "Godot VN pipeline",
+   "project": "pipeline-godot-vn",
+   "style": "2d",
+   "genres": [
+    "narrative"
+   ],
+   "platforms": [
+    "desktop"
+   ],
+   "stack_class": "single",
+   "view": "side",
+   "look": "Dialogic timelines emitted from canon story data.",
+   "avg_colour": null,
+   "clip": null,
+   "screens": [
+    {
+     "slug": "title",
+     "type": "title",
+     "label": "A VN title screen in the pipeline house style",
+     "media_hash": "6db60b1e68f5d5045edd3637a54d1bdb053fd43d5c3c48395c8d5800472a8fb2",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "main-menu",
+     "type": "main-menu",
+     "label": "Main menu: start, continue, gallery",
+     "media_hash": "11d1870d267a2832fc50e02a4955e2dbc76ff7a03f6145ccdb3b75e49d49340f",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "dialogue",
+     "type": "dialogue",
+     "label": "A timeline line over its background",
+     "media_hash": "413169ada8a586f9832950cb46b3623ec80e3cf5a596a2a28e10ab25946be988",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "journal",
+     "type": "journal",
+     "label": "Backlog of spoken lines",
+     "media_hash": "86386a353c47f618be17172f04a72f3977e2e68529a4896dce1de2bf6b572f8f",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "save",
+     "type": "save",
+     "label": "Save / load story state",
+     "media_hash": "2ad18d1e4999fe90a703c1af53523627fd707151dbd9706338805535704f6e3e",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "settings",
+     "type": "settings",
+     "label": "Text speed, audio, and display settings",
+     "media_hash": "f4743fe4c800c82edb32b23940a79597c93ac0d0779c14a1f889d96da43cc201",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "renpy-vn",
+   "title": "Ren'Py VN pipeline",
+   "project": "pipeline-renpy-vn",
+   "style": "2d",
+   "genres": [
+    "narrative"
+   ],
+   "platforms": [
+    "desktop"
+   ],
+   "stack_class": "single",
+   "view": "side",
+   "look": "Ren'Py titles emitted from canon story data.",
+   "avg_colour": null,
+   "clip": null,
+   "screens": [
+    {
+     "slug": "title",
+     "type": "title",
+     "label": "A VN title screen in Ren'Py layout",
+     "media_hash": "2048cc922138dbbb614d0a56bcc4cc67db146ff1c322a010c816176ecb1a0dce",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "main-menu",
+     "type": "main-menu",
+     "label": "Main menu: start, load, preferences",
+     "media_hash": "d872d2c2d2f26d65537391d5728b4ea4223b3a2e3591a120180cb017e7eb123a",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "dialogue",
+     "type": "dialogue",
+     "label": "A script line over its scene",
+     "media_hash": "ac9ecdc2938f1ff6a076804570e6d4fed9c6335b185e19d9adb8ad0298554b07",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "loading",
+     "type": "loading",
+     "label": "Loading the next script block",
+     "media_hash": "1fb950c8ed33db89a55a31310e83f7f38d2d058d2058b6a9d7b1a39d252b2b2d",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "save",
+     "type": "save",
+     "label": "Save / load story state",
+     "media_hash": "8e9cdb01ff6943341c3ff3794d04cd733df245419bb5dc87fb5265c389006956",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "settings",
+     "type": "settings",
+     "label": "Preferences: text, audio, display",
+     "media_hash": "fea6326f7f6266df0afd071b65c1a990ac0181a1f055963e51526c1a205c2534",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "twine",
+   "title": "Twine pipeline",
+   "project": "pipeline-twine",
+   "style": "text",
+   "genres": [
+    "narrative"
+   ],
+   "platforms": [
+    "web"
+   ],
+   "stack_class": "hybrid",
+   "view": "text",
+   "look": "Hypertext fiction compiled to a single page.",
+   "avg_colour": null,
+   "clip": null,
+   "screens": [
+    {
+     "slug": "title",
+     "type": "title",
+     "label": "The story's opening passage as its title",
+     "media_hash": "b45c4bf87d9c117067b1cfed52c8e6eb65fb057bc035f385fb5fe4dfec73eb90",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "gameplay",
+     "type": "gameplay",
+     "label": "A passage with its links",
+     "media_hash": "e716bd09064997cdb1abc1162b1079f4b14d44f4a5e851e02db3a8866726abb2",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "journal",
+     "type": "journal",
+     "label": "Passages visited, as a history",
+     "media_hash": "02280ae1423acffff5e7c63ec4421ef592185c3a98cb255d9ac01b6f8b18d203",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "save",
+     "type": "save",
+     "label": "Save / load reading state",
+     "media_hash": "4338102330ddf3a2cf128dba89d022806c31587716842a0c71c5d8a4b09d28c6",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "settings",
+     "type": "settings",
+     "label": "Type size and theme settings",
+     "media_hash": "36aaf83c3a4020f2e40c55ea0734f267c504c55db7d2a9ba27bdec148204200a",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "pack-role-playing",
+   "title": "Pack: Role Playing",
+   "project": "pack-role-playing",
+   "style": "2d",
+   "genres": [
+    "role_playing"
+   ],
+   "platforms": [
+    "desktop"
+   ],
+   "stack_class": "single",
+   "view": "side",
+   "look": "Foe, encounter, and portrait-set record kinds.",
+   "avg_colour": null,
+   "clip": null,
+   "screens": [
+    {
+     "slug": "character-select",
+     "type": "character-select",
+     "label": "Portrait-set picker for an encounter",
+     "media_hash": "4a0060d0c2e9bfae8cdcf1e1aeddd6209d2786861fd0bad271c782e21e236861",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "roster",
+     "type": "roster",
+     "label": "Foes and cast on the pack roster",
+     "media_hash": "9b3090a91677b6c3cee51c700d25af9a8812098512515386aa542bba3c7de9b5",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "loadout",
+     "type": "loadout",
+     "label": "Encounter-table loadout for a foe kind",
+     "media_hash": "429c5e9d58d7f84f74d74049397990c4db98d891ff68e196de98901946121c1f",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "skills",
+     "type": "skills",
+     "label": "Combat-effect kinds as a skill list",
+     "media_hash": "af55222fe1c44aea92300d145ff9a5e6dfe41cc7402c8e36d39440f494cdcc6e",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "shop",
+     "type": "shop",
+     "label": "The pack's record-kind exchange",
+     "media_hash": "bff59882775678bc4933638cda8796345d72d0e816d5cd72072215f1fe55c936",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "pack-educational",
+   "title": "Pack: Educational",
+   "project": "pack-educational",
+   "style": "2d",
+   "genres": [
+    "educational"
+   ],
+   "platforms": [
+    "desktop"
+   ],
+   "stack_class": "single",
+   "view": "side",
+   "look": "Curriculum and assessment-encounter record kinds.",
+   "avg_colour": null,
+   "clip": null,
+   "screens": [
+    {
+     "slug": "mode-select",
+     "type": "mode-select",
+     "label": "Curriculum or assessment mode",
+     "media_hash": "cf2c0e488fc669c8db12b009ed6f78c9292b6761019743a989e5068cac73014b",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "briefing",
+     "type": "briefing",
+     "label": "The lesson's briefing card",
+     "media_hash": "ef2f2363eb657e0e6ecb26663c659dfeafa638b3d0c726372273ebd81c62b2b4",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "progression",
+     "type": "progression",
+     "label": "Learner progress across the curriculum",
+     "media_hash": "a16a9c91cbaf78f5c1e6b3ac307a4cae21b95e922f8bc569f612572e679df4f5",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "records",
+     "type": "records",
+     "label": "Assessment records by learner",
+     "media_hash": "903b4741cb48d59970bc4e66003b0b53acb9a5932dabf563aeb2dc4b9b5e4653",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "tutorial",
+     "type": "tutorial",
+     "label": "The systems template, taught",
+     "media_hash": "9403835e622e2184a600e4543befcf0c85d981f8f407c39af38e301ace269d50",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "night-ferry",
+   "title": "Night Ferry",
+   "project": null,
+   "style": "2d",
+   "genres": [
+    "narrative"
+   ],
+   "platforms": [
+    "desktop"
+   ],
+   "stack_class": "single",
+   "view": "side",
+   "look": "The Godot VN pipeline's trial title.",
+   "avg_colour": null,
+   "clip": null,
+   "screens": [
+    {
+     "slug": "title",
+     "type": "title",
+     "label": "Night Ferry title over the harbour",
+     "media_hash": "70252252c953882c2825eed5fd776087a211c397736c82a0f22e38f81ccad34c",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "dialogue",
+     "type": "dialogue",
+     "label": "The ferryman's first line",
+     "media_hash": "b1ac49ec848e413641376f3e7aff95baef3022e2b5c97aefabd1e4ae679fa3bd",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "save",
+     "type": "save",
+     "label": "Save / load crossing state",
+     "media_hash": "aab66992b9776d4a71764974ae3c8574d2febedcc21e1f715aff22ff5040b8dd",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "settings",
+     "type": "settings",
+     "label": "Text and audio settings",
+     "media_hash": "728d180341775b97861a754f3286050f9dbe03d58f72c2467f40583b26fd073c",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "glass-observatory",
+   "title": "The Glass Observatory",
+   "project": null,
+   "style": "text",
+   "genres": [
+    "narrative"
+   ],
+   "platforms": [
+    "web"
+   ],
+   "stack_class": "hybrid",
+   "view": "text",
+   "look": "The Twine pipeline's trial title.",
+   "avg_colour": null,
+   "clip": null,
+   "screens": [
+    {
+     "slug": "title",
+     "type": "title",
+     "label": "The observatory door, as a passage",
+     "media_hash": "d90cbd1a054ed73e9e1a4cb2b3d3a3386512dd016c5cf40168ce2e35e319163e",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "gameplay",
+     "type": "gameplay",
+     "label": "A lens passage with its links",
+     "media_hash": "60f6a503ec31d22cd8dbeec97737d8e410f22b91e2431b3d9042b778b3f8abc0",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "journal",
+     "type": "journal",
+     "label": "Observations recorded so far",
+     "media_hash": "9b6d60ce15d9039ea407be219570f89e5cd43374f48c6c1d6773949b0374accd",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "map",
+     "type": "map",
+     "label": "The observatory's floors as a passage map",
+     "media_hash": "1a1d17da56cca63444c086f452f0b5268dcec6fafe8290ebfa3fdbf3aced9a44",
+     "generated_with": {
+      "tool": "meister-uiref-seed",
+      "version": "1"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "uiref-fixture-workshop",
+   "title": "Fixture: workshop",
+   "project": null,
+   "style": "pixel_sprite",
+   "genres": [
+    "simulation"
+   ],
+   "platforms": [
+    "desktop"
+   ],
+   "stack_class": "single",
+   "view": "top_down",
+   "look": "Labelled synthetic set covering the workshop types.",
+   "avg_colour": null,
+   "clip": null,
+   "screens": [
+    {
+     "slug": "garage",
+     "type": "garage",
+     "label": "Fixture garage bay",
+     "media_hash": "539dac6a219f8de60a1173845997af288ca0084a66f374e1a0a726cd1534b41e",
+     "generated_with": {
+      "tool": "meister-uiref-seed-fixture",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "customize",
+     "type": "customize",
+     "label": "Fixture customize bench",
+     "media_hash": "74dbe83eebae57f68340d998258e6c69dfd8e43611b5f4e8c5f9ef4178887d49",
+     "generated_with": {
+      "tool": "meister-uiref-seed-fixture",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "build",
+     "type": "build",
+     "label": "Fixture build queue",
+     "media_hash": "555ee4258d4aa27daf87d1ac5125938ba35460fec7dd09e32824d7d7ee461e6c",
+     "generated_with": {
+      "tool": "meister-uiref-seed-fixture",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "loadout",
+     "type": "loadout",
+     "label": "Fixture loadout rack",
+     "media_hash": "651dc4cb9427208c11a0360dac2f3737bef5552d626819c05108ee161f5f6883",
+     "generated_with": {
+      "tool": "meister-uiref-seed-fixture",
+      "version": "1"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "uiref-fixture-arena",
+   "title": "Fixture: arena",
+   "project": null,
+   "style": "3d",
+   "genres": [
+    "fighting"
+   ],
+   "platforms": [
+    "desktop"
+   ],
+   "stack_class": "single",
+   "view": "third_person",
+   "look": "Labelled synthetic set covering the arena types.",
+   "avg_colour": null,
+   "clip": {
+    "source_screen": "replay",
+    "media_hash": "21545569201feae2fe0721b8b53ac98798406612ffb2b32d659b6408b5e30da3",
+    "seconds": 45,
+    "has_sound": false,
+    "generated_with": {
+     "tool": "meister-uiref-seed-fixture",
+     "version": "1"
+    }
+   },
+   "screens": [
+    {
+     "slug": "lobby",
+     "type": "lobby",
+     "label": "Fixture match lobby",
+     "media_hash": "5791380ffa87e1298a082146e428abe8a24928b57eb8b84de8fc6534e1676f93",
+     "generated_with": {
+      "tool": "meister-uiref-seed-fixture",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "mode-select",
+     "type": "mode-select",
+     "label": "Fixture mode select",
+     "media_hash": "57a013cef0d7ac4cf7d4f0f4338a9eb94e4ec06662dbeb90021d5ed6cf5bbb66",
+     "generated_with": {
+      "tool": "meister-uiref-seed-fixture",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "replay",
+     "type": "replay",
+     "label": "Fixture replay viewer",
+     "media_hash": "bd6e625c3338a2c41f53fd2d801a9a11080d4262e68fa5c14b6cc72a757b9188",
+     "generated_with": {
+      "tool": "meister-uiref-seed-fixture",
+      "version": "1"
+     }
+    },
+    {
+     "slug": "results",
+     "type": "results",
+     "label": "Fixture match results",
+     "media_hash": "f4994348e1e31f83c88859fae2305d9ea35461e67cfc0c0c5b1a446da1970092",
+     "generated_with": {
+      "tool": "meister-uiref-seed-fixture",
+      "version": "1"
+     }
+    }
+   ]
+  }
+ ]
+}

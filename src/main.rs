@@ -46,6 +46,7 @@ mod store;
 mod style_canon;
 mod teach;
 mod turn;
+mod uiref;
 
 use std::process::ExitCode;
 use std::sync::Arc;

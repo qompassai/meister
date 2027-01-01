@@ -200,6 +200,23 @@ form is specified here and the NSFW form stays in Ardor, unshared.
     refuses a handoff when the target channel's auth is missing or
     unverified. Channels with no API get honest login-reference
     records, never invented token flows.
+11. **UI reference corpus** — a searchable corpus of game UI
+    screens kept as design reference for the titles Meister
+    authors: one set of screens per title or scaffold, each screen
+    classified by exactly one type from a closed taxonomy (eight
+    categories, twenty-nine types), each set carrying the facets a
+    search filters on — style, genre, platform, stack class, view.
+    Screens and clips are address-only records: a hash names the
+    media and the addresses derive from it; Meister hosts,
+    generates, and transcodes none of it, and reports honestly
+    whether an addressed file exists. Every screen names the tool
+    that generated it. Enrolment is a record like any other:
+    lane-stamped, validated whole before it is written, and refused
+    by name when it is not, leaving the corpus byte-identical. The
+    corpus carries no per-user library: dispatch is stateless, the
+    served protocol carries no caller identity, and Meister holds
+    credential references, never values (group 10's rule) — there
+    is no identity to key one on.
 
 ## The media map — what lumen provides
 

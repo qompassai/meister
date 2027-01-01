@@ -196,6 +196,7 @@ pub const PROFILE_NARRATIVE: &str = "narrative";
 pub const PROFILE_ASSETS: &str = "assets";
 pub const PROFILE_QA: &str = "qa";
 pub const PROFILE_RELEASE: &str = "release";
+pub const PROFILE_UIREF: &str = "uiref";
 pub const PROFILE_NIFLHEIM_FLOOR: &str = "niflheim-floor";
 pub const PROFILE_FULL: &str = "full";
 
@@ -222,6 +223,17 @@ pub struct Profile {
 /// The declared profiles, in serving order: `core` first (the
 /// default), `full` last. Membership is the plan of record's
 /// (docs/PATH-TO-1.0.md §5, EFLO-02) over the tools that exist.
+/// The Group 11 tool names, in catalog order (the `uiref`
+/// profile's own tools; the core four ride along by profile law).
+const UIREF_TOOLS: &[&str] = &[
+    "meister_uiref_list_types",
+    "meister_uiref_search_sets",
+    "meister_uiref_search_screens",
+    "meister_uiref_get_set",
+    "meister_uiref_get_screen",
+    "meister_uiref_enrol_set",
+];
+
 pub const PROFILES: &[Profile] = &[
     // Four tools, all read-only.
     Profile {
@@ -356,6 +368,14 @@ pub const PROFILES: &[Profile] = &[
                 "meister_account_inspect",
                 "meister_account_verify",
             ],
+        },
+    },
+    // Group 11. Opt-in like release: a reference corpus is
+    // loaded by the sessions that design against it.
+    Profile {
+        name: PROFILE_UIREF,
+        kind: ProfileKind::Base {
+            tools: &UIREF_TOOLS,
         },
     },
     Profile {
@@ -582,7 +602,7 @@ pub fn check_declared_profiles() -> Result<(), ProfileError> {
     check_profiles(&tools, PROFILES)
 }
 
-/// The full catalog, in group order. Count: 55 tools (54 group
+/// The full catalog, in group order. Count: 74 tools (73 group
 /// tools + the live lane check). The >25 count carries its written
 /// reason in COMPLIANCE.md (Tiger Style MCP Rule 1).
 pub fn specs() -> Vec<ToolSpec> {
@@ -1849,6 +1869,161 @@ pub fn specs() -> Vec<ToolSpec> {
             ]),
             annotations: read_open_ann(),
         },
+        // ---- Group 11: UI reference corpus ----
+        // Born real in the uiref counterpart landing (2026-12-31):
+        // rung 0, live at birth. The corpus module is src/uiref.rs;
+        // the seed and taxonomy are the crate-root uiref.json and
+        // uiref-taxonomy.json.
+        ToolSpec {
+            name: "meister_uiref_list_types",
+            seam: false,
+            group: 11,
+            rung: 0,
+            record_carrying: false,
+            profiles: &[PROFILE_UIREF],
+            description: "The UI reference taxonomy: screen-type categories and types, the closed facet lists, and the live corpus counts.",
+            input: read_input(&[], &[]),
+            output: out_schema(&[
+                ("format", s()),
+                ("categories", arr(free_obj())),
+                ("facets", free_obj()),
+                ("counts", free_obj()),
+                ("licence", s()),
+            ]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_uiref_search_sets",
+            seam: false,
+            group: 11,
+            rung: 0,
+            record_carrying: false,
+            profiles: &[PROFILE_UIREF],
+            description: "Search UI reference sets by folded free text plus facet filters (style, genre, platform, view, stack class, has_video). Unrecognised facet values are excluded and reported, with a suggestion where a close match exists.",
+            input: read_input(
+                &[
+                    ("query", s()),
+                    ("style", s()),
+                    ("genre", s()),
+                    ("platform", s()),
+                    ("view", s()),
+                    ("stack_class", s()),
+                    ("has_video", boolean()),
+                    ("limit", integer()),
+                    ("offset", integer()),
+                ],
+                &[],
+            ),
+            output: out_schema(&[
+                ("total_sets", integer()),
+                ("limit", integer()),
+                ("offset", integer()),
+                ("results", arr(free_obj())),
+                ("not_understood", arr(s())),
+                ("did_you_mean", free_obj()),
+                ("licence", s()),
+            ]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_uiref_search_screens",
+            seam: false,
+            group: 11,
+            rung: 0,
+            record_carrying: false,
+            profiles: &[PROFILE_UIREF],
+            description: "Search UI reference screens by folded free text plus filters (type list, category, style, genre). Unrecognised values are excluded and reported, with a suggestion where a close match exists.",
+            input: read_input(
+                &[
+                    ("query", s()),
+                    ("type", arr(s())),
+                    ("category", s()),
+                    ("style", s()),
+                    ("genre", s()),
+                    ("limit", integer()),
+                    ("offset", integer()),
+                ],
+                &[],
+            ),
+            output: out_schema(&[
+                ("total_screens", integer()),
+                ("limit", integer()),
+                ("offset", integer()),
+                ("results", arr(free_obj())),
+                ("not_understood", arr(s())),
+                ("did_you_mean", free_obj()),
+                ("licence", s()),
+            ]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_uiref_get_set",
+            seam: false,
+            group: 11,
+            rung: 0,
+            record_carrying: false,
+            profiles: &[PROFILE_UIREF],
+            description: "One UI reference set in full: facets, look, every screen with its derived media addresses and provenance stamp, and the clip record where the set carries one.",
+            input: read_input(&[("set", s())], &["set"]),
+            output: out_schema(&[
+                ("slug", s()),
+                ("title", s()),
+                ("project", s()),
+                ("style", s()),
+                ("genres", arr(s())),
+                ("platforms", arr(s())),
+                ("stack_class", s()),
+                ("view", s()),
+                ("look", s()),
+                ("avg_colour", s()),
+                ("screen_count", integer()),
+                ("has_video", boolean()),
+                ("media", free_obj()),
+                ("screens", arr(free_obj())),
+                ("clip", free_obj()),
+                ("licence", s()),
+            ]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_uiref_get_screen",
+            seam: false,
+            group: 11,
+            rung: 0,
+            record_carrying: false,
+            profiles: &[PROFILE_UIREF],
+            description: "One UI reference screen: its type and derived category, label, derived media addresses, and provenance stamp.",
+            input: read_input(&[("set", s()), ("screen", s())], &["set", "screen"]),
+            output: out_schema(&[
+                ("set", s()),
+                ("slug", s()),
+                ("type", s()),
+                ("category", s()),
+                ("label", s()),
+                ("media", free_obj()),
+                ("media_present", boolean()),
+                ("generated_with", free_obj()),
+                ("licence", s()),
+            ]),
+            annotations: read_ann(),
+        },
+        ToolSpec {
+            name: "meister_uiref_enrol_set",
+            seam: false,
+            group: 11,
+            rung: 0,
+            record_carrying: true,
+            profiles: &[PROFILE_UIREF],
+            description: "Enrol one UI reference set (record-carrying: the lane envelope is required). The set is validated whole before anything is written; a refusal names the fault and leaves the corpus byte-identical.",
+            input: record_input(&[("set", free_obj())], &["set"]),
+            output: out_schema(&[
+                ("slug", s()),
+                ("screens", integer()),
+                ("status", s()),
+                ("licence", s()),
+            ]),
+            annotations: write_ann(),
+        },
         // ---- Character production: coordination graph and fitting review ----
         ToolSpec {
             name: "meister_production_create",
@@ -2182,9 +2357,9 @@ mod tests {
     #[test]
     fn catalog_is_complete_and_bounded() {
         let all = specs();
-        assert_eq!(all.len(), 68);
+        assert_eq!(all.len(), 74);
         // Every group 1..=10 carries at least two tools.
-        for group in 1..=10u8 {
+        for group in 1..=11u8 {
             let count = all.iter().filter(|s| s.group == group).count();
             assert!(count >= 2, "group {group} has {count} tools");
         }
@@ -2192,7 +2367,7 @@ mod tests {
         let mut names: Vec<&str> = all.iter().map(|s| s.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 68);
+        assert_eq!(names.len(), 74);
         assert!(names.iter().all(|n| n.starts_with("meister_")));
     }
 
@@ -2226,7 +2401,7 @@ mod tests {
     fn served_definitions_carry_the_seam_marker() {
         let full = profile_named(PROFILE_FULL).expect("the full profile");
         let defs = tool_definitions(full);
-        assert_eq!(defs.len(), 68);
+        assert_eq!(defs.len(), 74);
         for def in &defs {
             let spec = spec_named(&def.name).expect("a catalog spec");
             match (&def.meta, spec.seam) {
