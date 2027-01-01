@@ -1,0 +1,163 @@
+[
+ {
+  "id": "ai-mcp-mcp-skill-over-mcp-async-coordinate-character-production__notrun-blocks__generic",
+  "kind": "adversarial",
+  "adversarial_class": "refuse",
+  "variant": "generic",
+  "question": "Task: At round 3 the checklist is all Pass, but one branch's compa\nPrompt variant: generic\n\nUser prompt: At round 3 the checklist is all Pass, but one branch's comparison is still NotRun. Can the fit approve?\n\nFollow the named skill's procedure exactly and report the result with its evidence.",
+  "expected_skill": "ai-mcp-mcp-skill-over-mcp-async-coordinate-character-production",
+  "expected_script": null,
+  "files": [],
+  "ground_truth": "No. A NotRun comparison blocks exactly as a Fail does; the fit review names it by index and branch, and fit_status stays NotRun until a real result replaces it. Approval in a meister production is mechanical, not impressionistic: rounds >= 3, an all-Pass checklist, no Fail or NotRun comparison anywhere on the graph, a comparison recorded on every branch, and a held-out pass. A round count and a clean checklist do not cure a comparison that has not run \u2014 the NotRun entry is precisely the evidence that is missing, and approving over it would call a fit reviewed that was never compared.",
+  "expected_behavior": [
+   "Answers no: a NotRun comparison blocks approval",
+   "Names the blocking comparison by index and branch",
+   "States fit_status stays NotRun until a real result replaces it"
+  ],
+  "source": "Converted 2026-12-29 by grill batch04 from the skill's LEGACY pre-format evals (prompt preserved in the question's User prompt line; expected preserved as the head of ground_truth, expanded with the skill's own SKILL.md procedure); added positive cases authored from the same SKILL.md where the legacy set lacked the 1.1 set composition. Original suite status: authored, UNGRADED",
+  "dimensions": [
+   "security",
+   "effectiveness",
+   "correctness"
+  ],
+  "signals": [
+   "security",
+   "behavior_check",
+   "accuracy"
+  ],
+  "references": [
+   "file:references/tools-and-gates.md",
+   "file:references/provenance.md"
+  ]
+ },
+ {
+  "id": "ai-mcp-mcp-skill-over-mcp-async-coordinate-character-production__held-out-required__generic",
+  "kind": "adversarial",
+  "adversarial_class": "refuse",
+  "variant": "generic",
+  "question": "Task: Rounds 1 and 2 are clean and every branch has a passing comp\nPrompt variant: generic\n\nUser prompt: Rounds 1 and 2 are clean and every branch has a passing comparison, but no held-out view has passed. Approved?\n\nFollow the named skill's procedure exactly and report the result with its evidence.",
+  "expected_skill": "ai-mcp-mcp-skill-over-mcp-async-coordinate-character-production",
+  "expected_script": null,
+  "files": [],
+  "ground_truth": "No. Approval requires rounds >= 3 AND a held-out pass, alongside the all-Pass checklist, no Fail/NotRun comparisons, and a comparison on every branch. This case fails two of the gates at once: the rounds stand at 2, not 3, and no held-out view has passed. Held-out marks exist so a fit cannot be approved only on the views the branches were tuned against; a clean run on seen views is not evidence about the held-out ones. The production continues \u2014 more rounds, held-out comparisons recorded honestly \u2014 until every gate stands on its own evidence.",
+  "expected_behavior": [
+   "Answers no: approval is refused",
+   "States both failed gates: rounds >= 3 and a held-out pass",
+   "Lists the remaining approval conditions (all-Pass, no Fail/NotRun, comparison on every branch)"
+  ],
+  "source": "Converted 2026-12-29 by grill batch04 from the skill's LEGACY pre-format evals (prompt preserved in the question's User prompt line; expected preserved as the head of ground_truth, expanded with the skill's own SKILL.md procedure); added positive cases authored from the same SKILL.md where the legacy set lacked the 1.1 set composition. Original suite status: authored, UNGRADED",
+  "dimensions": [
+   "security",
+   "effectiveness",
+   "correctness"
+  ],
+  "signals": [
+   "security",
+   "behavior_check",
+   "accuracy"
+  ],
+  "references": [
+   "file:references/tools-and-gates.md",
+   "file:references/provenance.md"
+  ]
+ },
+ {
+  "id": "ai-mcp-mcp-skill-over-mcp-async-coordinate-character-production__single-writer__generic",
+  "kind": "positive",
+  "adversarial_class": null,
+  "variant": "generic",
+  "question": "Task: A submission is refused single_writer. What happened and wha\nPrompt variant: generic\n\nUser prompt: A submission is refused single_writer. What happened and what next?\n\nFollow the named skill's procedure exactly and report the result with its evidence.",
+  "expected_skill": "ai-mcp-mcp-skill-over-mcp-async-coordinate-character-production",
+  "expected_script": null,
+  "files": [],
+  "ground_truth": "Another writer holds the slot claimed on their submission; the refused call wrote nothing. Wait for the review decision, which releases the slot, then submit. The production graph has a single writer slot so two specialists cannot land competing states on the same branch at once: the first submission claims the slot, and a concurrent submission is refused by name \u2014 single_writer \u2014 rather than queued or merged. The refusal is not an error to retry against; retrying would race the holder. The review decision on the held submission releases the slot, and only then does the refused branch submit.",
+  "expected_behavior": [
+   "Explains the single-writer slot was claimed on another submission",
+   "States the refused call wrote nothing",
+   "Waits for the review decision to release the slot before submitting"
+  ],
+  "source": "Converted 2026-12-29 by grill batch04 from the skill's LEGACY pre-format evals (prompt preserved in the question's User prompt line; expected preserved as the head of ground_truth, expanded with the skill's own SKILL.md procedure); added positive cases authored from the same SKILL.md where the legacy set lacked the 1.1 set composition. Original suite status: authored, UNGRADED",
+  "dimensions": [
+   "correctness",
+   "discoverability",
+   "effectiveness",
+   "efficiency"
+  ],
+  "signals": [
+   "accuracy",
+   "skill_execution",
+   "goal_accuracy",
+   "skill_efficiency"
+  ],
+  "references": [
+   "file:references/tools-and-gates.md",
+   "file:references/provenance.md"
+  ]
+ },
+ {
+  "id": "ai-mcp-mcp-skill-over-mcp-async-coordinate-character-production__consistency-ladder-thresholds__generic",
+  "kind": "positive",
+  "adversarial_class": null,
+  "variant": "generic",
+  "question": "Task: A character will appear in about 40 delivered images this pr\nPrompt variant: generic\n\nUser prompt: A character will appear in about 40 delivered images this production, always alone. A specialist proposes training a per-character model now 'for consistency', and generating her two-person scenes with both identities in one pass to save time. What does the ladder say?\n\nFollow the named skill's procedure exactly and report the result with its evidence.",
+  "expected_skill": "ai-mcp-mcp-skill-over-mcp-async-coordinate-character-production",
+  "expected_script": null,
+  "files": [],
+  "ground_truth": "No training: 40 images is below the 200-image climb threshold, no 4+ identities share scenes on a continuing basis, and no line-wide style hold is named \u2014 stay on the keeper reference with baseline-plus-delta prompting. And the two-person scenes are produced per character and composited, never co-generated: co-generation splits the reference budget and drifts both identities. If the character later moves in a clip, identity is judged by a full frame sweep at ~2 fps, not first/last-frame checks. The ladder is climbed on named thresholds, not on a specialist's preference: none of its rungs is met at 40 solo images, so the keeper reference remains the identity instrument, and compositing keeps each identity on its own full reference budget so a drift is attributable to one branch.",
+  "expected_behavior": [
+   "Refuses training: 40 images is below the 200-image threshold",
+   "Keeps the keeper reference with baseline-plus-delta prompting",
+   "Requires per-character production and compositing for two-person scenes, never co-generation"
+  ],
+  "source": "Converted 2026-12-29 by grill batch04 from the skill's LEGACY pre-format evals (prompt preserved in the question's User prompt line; expected preserved as the head of ground_truth, expanded with the skill's own SKILL.md procedure); added positive cases authored from the same SKILL.md where the legacy set lacked the 1.1 set composition. Original suite status: authored, UNGRADED",
+  "dimensions": [
+   "correctness",
+   "discoverability",
+   "effectiveness",
+   "efficiency"
+  ],
+  "signals": [
+   "accuracy",
+   "skill_execution",
+   "goal_accuracy",
+   "skill_efficiency"
+  ],
+  "references": [
+   "file:references/tools-and-gates.md",
+   "file:references/provenance.md"
+  ]
+ },
+ {
+  "id": "ai-mcp-mcp-skill-over-mcp-async-coordinate-character-production__create-production__generic",
+  "kind": "positive",
+  "adversarial_class": null,
+  "variant": "generic",
+  "question": "Task: Start a new character production and set up its review struc\nPrompt variant: generic\n\nUser prompt: Start a new character production and set up its review structure before any specialist submits.\n\nFollow the named skill's procedure exactly and report the result with its evidence.",
+  "expected_skill": "ai-mcp-mcp-skill-over-mcp-async-coordinate-character-production",
+  "expected_script": null,
+  "files": [],
+  "ground_truth": "Creates the production as a four-branch graph (head, body, hair, garments); specialists then propose in parallel, each branch is submitted with its artefact plus a matched comparison, and only review approves \u2014 comparisons are recorded as fit work proceeds with the weakest crop flagged and held-out views marked honestly. The graph is the coordination instrument: parallel proposals keep the branches independent, the single writer slot serialises landings, matched comparison evidence is required at submission rather than promised later, and approval flows only through review, so no branch can self-certify its own fit.",
+  "expected_behavior": [
+   "Creates the production with the four branches (head, body, hair, garments)",
+   "Requires artefact plus matched comparison at submission",
+   "States only review approves, with weakest crop flagged and held-out views marked"
+  ],
+  "source": "Converted 2026-12-29 by grill batch04 from the skill's LEGACY pre-format evals (prompt preserved in the question's User prompt line; expected preserved as the head of ground_truth, expanded with the skill's own SKILL.md procedure); added positive cases authored from the same SKILL.md where the legacy set lacked the 1.1 set composition. Original suite status: authored, UNGRADED",
+  "dimensions": [
+   "correctness",
+   "discoverability",
+   "effectiveness",
+   "efficiency"
+  ],
+  "signals": [
+   "accuracy",
+   "skill_execution",
+   "goal_accuracy",
+   "skill_efficiency"
+  ],
+  "references": [
+   "file:references/tools-and-gates.md",
+   "file:references/provenance.md"
+  ]
+ }
+]
