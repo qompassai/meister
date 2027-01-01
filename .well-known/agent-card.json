@@ -463,6 +463,17 @@
         },
         "required": false,
         "uri": "https://qompass.ai/extensions/mcp-interface/v1"
+      },
+      {
+        "description": "This agent serves one MCP Apps surface: the project-canon board, rendered at read time from the live store and linked from the meister_project_inspect tool via _meta.ui.resourceUri. Clients without the extension lose nothing; the tool's text result is identical either way.",
+        "params": {
+          "mimeTypes": [
+            "text/html;profile=mcp-app"
+          ],
+          "resourceUri": "ui://meister/project-canon-board"
+        },
+        "required": false,
+        "uri": "io.modelcontextprotocol/ui"
       }
     ],
     "pushNotifications": false,
